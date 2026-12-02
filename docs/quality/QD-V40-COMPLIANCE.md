@@ -10,6 +10,12 @@ CI. The workflow exists (`.github/workflows/ci.yml`, ADR-006) but has not
 run on GitHub yet. The local evidence in §3 supports the expectation; it is
 not the verdict (E-006).
 
+Toolchain amended 2026-12-02: the SBOM runs from KaririCode Devkit 1.3.1
+(`kcode sbom`), and `composer security` adds `composer validate --strict`
+and `kcode secret:scan` with its self-test; CI pins kcode 1.3.1 by
+version and SHA-256. The copy in `tools/` is gone; the tool versions
+pinned in `devkit.php` do not change.
+
 ## 1. Gates required for PASS
 
 | Gate | Command | CI result |

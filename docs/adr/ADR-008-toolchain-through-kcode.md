@@ -1,6 +1,6 @@
 # ADR-008: Quality toolchain through KaririCode Devkit
 
-- **Status:** Accepted; amends ADR-006 (lock file and CI rows)
+- **Status:** Accepted; amended 2026-12-02 (KaririCode Devkit 1.3.1); amends ADR-006 (lock file and CI rows)
 - **Date:** 2026-11-27
 - **Component:** kariricode/contract 2.12.x
 - **Authors:** Walmir Silva <walmir.silva@kariricode.org>
@@ -24,7 +24,7 @@ level 1 (strict), PER-CS, and the four test suites.
 |---|---|---|
 | Toolchain | `require-dev`, pinned by `composer.lock` | `devkit.php` → `tools`, pinned to the versions 2.12.0 passed with: PHPUnit 11.5.56, PHPStan 2.2.16, Psalm 6.19.1, PHP-CS-Fixer 3.95.27 |
 | Configs | root files | the same root files, used through `'root_configs' => true` |
-| kcode itself | — | CI downloads kcode 1.2.1 and checks its SHA-256 before running it |
+| kcode itself | — | CI downloads kcode 1.3.1 and checks its SHA-256 before running it |
 | Lock file | pins the toolchain | committed and empty: the package has no runtime dependency |
 | Known vulnerabilities | `composer audit --locked` | `composer audit --locked --working-dir=.kcode`, over the toolchain kcode installed |
 | SBOM | development components from `composer.lock` | development components from `.kcode/composer.lock` |
@@ -32,6 +32,13 @@ level 1 (strict), PER-CS, and the four test suites.
 
 Actions stay pinned by commit SHA, and the dependency review stays on every
 pull request.
+
+Amended 2026-12-02: the SBOM runs from KaririCode Devkit 1.3.1
+(`kcode sbom`), which ships it since 1.3.0, so the copy in `tools/` is
+gone; `composer security` adds `composer validate --strict` and
+`kcode secret:scan` with its self-test, as in the other components. CI
+pins kcode 1.3.1 by version and SHA-256, and the tool versions pinned in
+`devkit.php` do not change.
 
 ## Alternatives Considered
 

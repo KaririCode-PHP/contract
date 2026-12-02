@@ -30,8 +30,8 @@
         "phpstan": "kcode run phpstan analyse --no-progress",
         "psalm": "kcode run psalm --no-cache",
         "psalm-strict": "kcode run psalm -c psalm-strict.xml --no-cache",
-        "security": "@composer audit --locked --working-dir=.kcode",
-        "sbom": "php tools/sbom.php sbom.cdx.json",
+        "security": ["@composer validate --strict", "@composer audit --locked", "@composer audit --locked --working-dir=.kcode", "kcode secret:scan", "kcode secret:scan --self-test"],
+        "sbom": "kcode sbom sbom.cdx.json",
         "cs-check": "kcode cs:fix --check",
         "cs-fix": "kcode cs:fix",
         "check": ["@cs-check", "@phpstan", "@psalm", "@psalm-strict", "@test"]

@@ -7,7 +7,7 @@ declare(strict_types=1);
 $inherited = ['DI', 'DataStructure', 'Logging', 'Processor', 'Sanitizer', 'Serializer', 'Transformer', 'Validator'];
 
 $finder = (new PhpCsFixer\Finder())
-    ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/tools'])
+    ->in([__DIR__ . '/src', __DIR__ . '/tests'])
     ->exclude($inherited)
     ->notPath('ImmutableValue.php')
     // Files added since 2.11.0 inside a frozen directory are new code.

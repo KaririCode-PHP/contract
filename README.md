@@ -407,7 +407,7 @@ docs/adr/  docs/spec/  docs/quality/
   PHPStan and Psalm baselines hold only findings in inherited files.
 
 - Supply chain (ADR-006, ADR-008): KaririCode Devkit installs the toolchain
-  pinned in `devkit.php` and runs the root configs; `tools/sbom.php` writes
+  pinned in `devkit.php` and runs the root configs; `kcode sbom` writes
   a CycloneDX 1.5 SBOM; `.github/workflows/ci.yml` runs every gate with
   actions pinned by commit SHA and kcode pinned by SHA-256.
 
@@ -418,7 +418,7 @@ The package has no QA tool in `require-dev`. [KaririCode Devkit](https://github.
 Install `kcode` once (PHP 8.4+):
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/latest/download/kcode.phar
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```
