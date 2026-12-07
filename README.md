@@ -1,15 +1,35 @@
-# KaririCode\Contract
+# KaririCode Contract
 
-**The interfaces KaririCode components share, so that components depend on contracts instead of on each other.**
-
-[![PHP Version](https://img.shields.io/badge/php-%3E%3D8.4-blue)](https://www.php.net/)
+[![CI](https://github.com/KaririCode-PHP/contract/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/contract/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/kariricode/contract)](https://packagist.org/packages/kariricode/contract)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-orange)](docs/spec/SPEC-001-contract.md)
-[![Runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](composer.json)
 
-Part of the [KaririCode Framework](https://kariricode.org) ecosystem.
+The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
-## Why
+## Contents
+
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Resilience](#resilience)
+- [Environment and configuration](#environment-and-configuration)
+- [Cross-cutting contracts](#cross-cutting-contracts)
+- [Property inspection](#property-inspection)
+- [Inherited contracts](#inherited-contracts)
+- [All contracts](#all-contracts)
+- [Architecture](#architecture)
+- [Ecosystem](#ecosystem)
+- [Conformance](#conformance)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
+
+## Overview
 
 When one component needs a capability of another, depending on that other
 package couples their release cycles and, sooner or later, creates cycles.
@@ -39,6 +59,10 @@ chain (ADR-006). 2.12.0 adds the property inspection contracts that the
 data-processing components share with `kariricode/property-inspector`
 (ADR-007).
 
+## Requirements
+
+- PHP ^8.4
+
 ## Installation
 
 ```bash
@@ -50,7 +74,7 @@ declare properties.
 Projects on PHP 8.3 keep resolving 2.8.x within the same `^2.x`
 constraint.
 
-## Quick Start
+## Usage
 
 Type against the contract; the implementation is injected.
 
@@ -148,7 +172,7 @@ Requests`, both with `Retry-After` (RFC 9110, RFC 6585):
 }
 ```
 
-## Environment and Configuration
+## Environment and configuration
 
 ### Environment
 
@@ -219,7 +243,7 @@ final readonly class QueueConfigProvider implements ConfigProvider
 }
 ```
 
-## Cross-cutting Contracts
+## Cross-cutting contracts
 
 Five families added in 2.11.0 (ADR-005), required by Spec V4.3.3 §8.4, §9,
 §12 and §31.
@@ -248,7 +272,7 @@ $identity = $context->find(Identity::class);     // any component that decides
 $context->clear();                               // runtime, end of request
 ```
 
-## Property Inspection
+## Property inspection
 
 Three contracts added in 2.12.0 (ADR-007), promoted from
 `kariricode/property-inspector` so that the data-processing components
@@ -278,7 +302,7 @@ $clean = $applier->applyChanges($signUp, $result->sanitizedData); // a copy; val
 - `AttributeAnalyzer`, `PropertyAccessor` and the 2.x handler getters stay
   in property-inspector: no other package needs them (ADR-007).
 
-## Inherited Contracts
+## Inherited contracts
 
 The 54 types of 2.8.6 and those added in 2.9.0, 2.10.0 and 2.11.0 keep
 their names, namespaces and signatures. `tests/Compatibility` compares them
@@ -307,7 +331,7 @@ One of them affects users today: `Logging\LoggerExtendedInterface` is
 declared in `LoggerExtended.php`, so Composer's PSR-4 autoloader cannot load
 it (the case since 2.8.6). Do not type against it.
 
-## All Contracts
+## All contracts
 
 79 types in 21 namespaces; the full signatures are in SPEC-001 §3.
 
@@ -335,30 +359,31 @@ it (the case since 2.8.6). Do not type against it.
 | `Transformer` | `Transformer` | ≤ 2.8.6 |
 | `Validator` | `Validator` | ≤ 2.8.6 |
 
-## ARFA 1.3 Compliance
+## Architecture
 
-Conformance level 1 (`extra.arfa` in `composer.json`).
+```
+src/<Namespace>/<Type>.php     one interface per file, PSR-4
+tests/<2.8.6 namespaces>/      inherited tests (suite "inherited")
+tests/Unit/                    minimal implementations of each new interface
+tests/Compatibility/           2.8.6 API snapshot and the comparison test
+tests/Conformance/             ARFA 1.3 / Spec V4.0 rules
+docs/adr/  docs/spec/  docs/quality/
+```
 
-| Principle | In this package |
-|---|---|
-| P1 Immutable State Transformation | contracts declare no mutable state; properties are read-only (`{ get; }`); `PropertyChangeApplier` returns a copy instead of writing in place |
-| P2 Reactive Flow Composition | not required at level 1; contracts are synchronous, asynchronous composition lives in `KaririCode\Async` |
-| P3 Adaptive Context Awareness | not required at level 1; `CallNotPermittedException` lets callers choose their fallback |
-| P4 Protocol Agnosticism | no transport types: a rejection carries seconds, not an HTTP status |
-| P5 Continuous Observability | belongs to implementations (the breaker publishes PSR-14 events); interfaces emit nothing |
+- The package depends on PHP only; every other package depends on it, never
+  the reverse.
+- The API snapshots (`tests/Compatibility/fixtures/2.8.6.json`,
+  `2.9.0.json`, `2.10.0.json` and `2.11.0.json`) were captured by Reflection
+  before the next release changed anything; `dump-api.php` regenerates them.
+- Inherited source and tests are frozen: PHP CS Fixer skips them, and the
+  PHPStan and Psalm baselines hold only findings in inherited files.
 
-The Spec V4.0 rules checked by `tests/Conformance/ArfaConformanceTest`:
-interfaces only, no `Interface`/`Manager`/`Helper`/`Util` names, no getters
-without parameters, no `toArray()`/`jsonSerialize()`, one type per file named
-after it, typed constants, no hooks in readonly types (E-013), no authorship
-tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
-for the types added since 2.10.0, documentation criteria C1–C5 (Spec V4.3.3
-§17) and synchronous signatures; exception families as markers without
-members under one root; deprecations that name their removal. The quality
-record is **PENDING**
-until the gates run in CI.
+- Supply chain (ADR-006, ADR-008): KaririCode Devkit installs the toolchain
+  pinned in `devkit.php` and runs the root configs; `kcode sbom` writes
+  a CycloneDX 1.5 SBOM; `.github/workflows/ci.yml` runs every gate with
+  actions pinned by commit SHA and kcode pinned by SHA-256.
 
-## Ecosystem Position
+## Ecosystem
 
 ```
  implemented by                     contract                  consumed by
@@ -387,29 +412,49 @@ data-structure `^2.0`, configurator and logging `^2.6`, validator `^2.7`,
 processor-pipeline and property-inspector `^2.8`. 2.11.0 and 2.12.0 satisfy
 all of them on PHP 8.4. Migration of the consumers: SPEC-001 §8.
 
-## Architecture
+## Conformance
 
-```
-src/<Namespace>/<Type>.php     one interface per file, PSR-4
-tests/<2.8.6 namespaces>/      inherited tests (suite "inherited")
-tests/Unit/                    minimal implementations of each new interface
-tests/Compatibility/           2.8.6 API snapshot and the comparison test
-tests/Conformance/             ARFA 1.3 / Spec V4.0 rules
-docs/adr/  docs/spec/  docs/quality/
-```
+### ARFA 1.3 compliance
 
-- The package depends on PHP only; every other package depends on it, never
-  the reverse.
-- The API snapshots (`tests/Compatibility/fixtures/2.8.6.json`,
-  `2.9.0.json`, `2.10.0.json` and `2.11.0.json`) were captured by Reflection
-  before the next release changed anything; `dump-api.php` regenerates them.
-- Inherited source and tests are frozen: PHP CS Fixer skips them, and the
-  PHPStan and Psalm baselines hold only findings in inherited files.
+Conformance level 1 (`extra.arfa` in `composer.json`).
 
-- Supply chain (ADR-006, ADR-008): KaririCode Devkit installs the toolchain
-  pinned in `devkit.php` and runs the root configs; `kcode sbom` writes
-  a CycloneDX 1.5 SBOM; `.github/workflows/ci.yml` runs every gate with
-  actions pinned by commit SHA and kcode pinned by SHA-256.
+| Principle | In this package |
+|---|---|
+| P1 Immutable State Transformation | contracts declare no mutable state; properties are read-only (`{ get; }`); `PropertyChangeApplier` returns a copy instead of writing in place |
+| P2 Reactive Flow Composition | not required at level 1; contracts are synchronous, asynchronous composition lives in `KaririCode\Async` |
+| P3 Adaptive Context Awareness | not required at level 1; `CallNotPermittedException` lets callers choose their fallback |
+| P4 Protocol Agnosticism | no transport types: a rejection carries seconds, not an HTTP status |
+| P5 Continuous Observability | belongs to implementations (the breaker publishes PSR-14 events); interfaces emit nothing |
+
+The Spec V4.0 rules checked by `tests/Conformance/ArfaConformanceTest`:
+interfaces only, no `Interface`/`Manager`/`Helper`/`Util` names, no getters
+without parameters, no `toArray()`/`jsonSerialize()`, one type per file named
+after it, typed constants, no hooks in readonly types (E-013), no authorship
+tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
+for the types added since 2.10.0, documentation criteria C1–C5 (Spec V4.3.3
+§17) and synchronous signatures; exception families as markers without
+members under one root; deprecations that name their removal. The quality
+record is **PENDING**
+until the gates run in CI.
+
+### Metrics
+
+Measured on 2026-10-27 in a local sandbox with PHP 8.4.23 and the locked
+toolchain, not in CI.
+
+| Metric | Value |
+|---|---|
+| Types | 79 (78 interfaces, 1 inherited abstract class), 21 namespaces |
+| Public methods | 175 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0); interface properties: 10 |
+| PHP lines in `src/` | 3,285 (172 new in 2.12.0) |
+| Runtime dependencies | 0 |
+| Tests | 287 tests, 4,001 assertions, all passing |
+| PHPStan (level max) | 0 errors; baseline of 46 findings in 17 inherited files |
+| Psalm (error level 2) | 0 errors; baseline of 10 findings in 6 inherited files |
+| Psalm (error level 1, strict) | 0 errors, no baseline, over the source added since 2.9.0 (`composer psalm-strict`) |
+| Known vulnerabilities | none in the locked toolchain (`composer security`) |
+| SBOM | CycloneDX 1.5: 0 runtime, 95 development components (`composer sbom`) |
+| Line coverage | not measured (no coverage driver available) |
 
 ## Development
 
@@ -433,25 +478,29 @@ composer security      # known vulnerabilities in the toolchain
 composer sbom          # CycloneDX 1.5 SBOM
 ```
 
-## Metrics
+## Documentation
 
-Measured on 2026-10-27 in a local sandbox with PHP 8.4.23 and the locked
-toolchain, not in CI.
+- [SPEC-001: kariricode/contract 2.12.0](docs/spec/SPEC-001-contract.md)
+- [Architecture decision records](docs/adr) (8)
+- [QD-V40 Compliance — kariricode/contract 2.12.0](docs/quality/QD-V40-COMPLIANCE.md)
+- [kariricode/contract — Documentation](docs/README.md)
 
-| Metric | Value |
-|---|---|
-| Types | 79 (78 interfaces, 1 inherited abstract class), 21 namespaces |
-| Public methods | 175 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0); interface properties: 10 |
-| PHP lines in `src/` | 3,285 (172 new in 2.12.0) |
-| Runtime dependencies | 0 |
-| Tests | 287 tests, 4,001 assertions, all passing |
-| PHPStan (level max) | 0 errors; baseline of 46 findings in 17 inherited files |
-| Psalm (error level 2) | 0 errors; baseline of 10 findings in 6 inherited files |
-| Psalm (error level 1, strict) | 0 errors, no baseline, over the source added since 2.9.0 (`composer psalm-strict`) |
-| Known vulnerabilities | none in the locked toolchain (`composer security`) |
-| SBOM | CycloneDX 1.5: 0 runtime, 95 development components (`composer sbom`) |
-| Line coverage | not measured (no coverage driver available) |
+## Security
+
+Report a vulnerability privately through
+[GitHub security advisories](https://github.com/KaririCode-PHP/contract/security/advisories/new);
+please do not open a public issue.
+
+## Contributing
+
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/contract/issues); pull
+requests must pass `composer check`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE) © Walmir Silva
