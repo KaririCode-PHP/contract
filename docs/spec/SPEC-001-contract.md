@@ -579,7 +579,7 @@ Its circuit breaker integration can now type against
 6. Documentation: Configurator ADR-007 (version and names) and
    SPEC-CONFIGURATOR §2.1 and §12.3.
 7. Until 2.9.0 is tagged, resolve it from a path repository:
-   `"repositories": [{"type": "path", "url": "../kariricode-contract"}]`.
+   `"repositories": [{"type": "path", "url": "../contract"}]`.
 
 ### 8.3 CircuitBreaker
 

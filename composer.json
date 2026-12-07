@@ -9,8 +9,8 @@
         {"name": "Walmir Silva", "email": "walmir.silva@kariricode.org"}
     ],
     "support": {
-        "issues": "https://github.com/KaririCode-Framework/kariricode-contract/issues",
-        "source": "https://github.com/KaririCode-Framework/kariricode-contract"
+        "issues": "https://github.com/KaririCode-PHP/contract/issues",
+        "source": "https://github.com/KaririCode-PHP/contract"
     },
     "require": {
         "php": "^8.4"
