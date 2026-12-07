@@ -5,6 +5,28 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.12.2] — 2026-12-07
+
+Metadata only: the public API and the source are the same as in 2.12.1.
+
+### Fixed
+
+- The `support` links in `composer.json` point at
+  `github.com/KaririCode-PHP/contract`. They named
+  `github.com/KaririCode-Framework`, an organization name nobody owns since
+  the move, and Packagist and every lock file that requires this package
+  show them.
+
+### Changed
+
+- `composer sbom` calls `kcode sbom` from KaririCode Devkit 1.3.1, and the
+  copy in `tools/sbom.php` is gone. `composer security` adds
+  `composer validate --strict` and `kcode secret:scan`, and still audits
+  only the toolchain lock, because the contract has no runtime dependency.
+  CI pins kcode 1.3.1 by version and SHA-256.
+- The README follows the KaririCode README standard, and SPEC-001 names the
+  clone folder `contract`.
+
 ## [2.12.1] — 2026-11-27
 
 Toolchain only: the public API, the source and the gates are the same as
