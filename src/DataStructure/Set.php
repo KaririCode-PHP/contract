@@ -14,12 +14,11 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  *
  * @category  DataStructure
  *
+ * @api
  * @see       https://kariricode.org/
  *
  * @template TValue The type of the values the set holds.
  *
- * @extends Modifiable<TValue>
- * @extends Searchable<TValue>
  * @extends \Traversable<int, TValue>
  */
 interface Set extends Modifiable, Searchable, \Traversable

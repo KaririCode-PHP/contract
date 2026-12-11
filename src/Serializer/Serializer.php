@@ -11,6 +11,7 @@ namespace KaririCode\Contract\Serializer;
  *
  * @category  Serializer
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Serializer

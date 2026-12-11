@@ -14,6 +14,7 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  *
  * @category  DataStructure
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Tree extends Modifiable, Searchable

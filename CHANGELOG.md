@@ -3,29 +3,48 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased]
+## [2.12.3] — 2026-12-11
+
+The public API and the source are the same as in 2.12.2: docblocks,
+declarations, configuration and documentation change. The package now
+conforms to KaririCode Specification 4.5.0.
+
+### Added
+
+- Every type carries the tier `@api`, and the README's *Compatibility*
+  section states what the version number promises (ADR-009, Spec 4.5.0
+  §32.3). `ArfaConformanceTest` checks one tier per type.
+- README sections *Limits* and *Compatibility*, the declarations table
+  under *Conformance*, and the ARFA and ASVS badges; SECURITY.md.
+- Quality record QD-V450-COMPLIANCE.
+
+### Changed
+
+- The ARFA and ASVS levels move from `extra.arfa` and `extra.asvs` to
+  `extra.kariricode.arfa` and `extra.kariricode.asvs` in `composer.json`,
+  the place errata E-044 sets for gate G4, and `extra.kariricode.spec`
+  declares 4.5.0. The values are the same: ARFA 1.3 level 1, ASVS 5.0
+  level 1. The lock file's content hash changes with `extra`; no package
+  changes.
+- Static analysis runs without baselines: PHPStan at level max and Psalm at
+  error level 1 over the whole `src/`. The docblocks of the inherited
+  `array` parameters, returns and properties state
+  `array<array-key, mixed>`, which narrows nothing; `LogProcessor`,
+  `ProcessorRegistry`, `Set`, `IterableCollection` and
+  `BaseProcessorAttribute` get docblock types that match their signatures.
+  `psalm-strict.xml` and `composer psalm-strict` are gone.
+- PHPUnit fails on notices and deprecations; PHP-CS-Fixer uses PER-CS 3.0.
+- The README examples run under `kcode docs:examples:run`, or open with
+  `// illustrative` when they are fragments (§17.3).
+- CI: KaririCode Devkit 1.6.0, verified by SHA-256, with `kcode spec:check`
+  and `kcode docs:examples:run`.
 
 ### Fixed
 
 - The docblocks of `DataStructure\Set` and
   `Processor\Attribute\BaseProcessorAttribute`, and two comments of the
   compiler test, were in Portuguese; they are in English now, like the rest
-  of the package. The code is the same.
-
-## [2.12.3] — 2026-12-10
-
-Metadata only: the public API and the source are the same as in 2.12.2.
-
-### Changed
-
-- The ARFA and ASVS levels move from `extra.arfa` and `extra.asvs` to
-  `extra.kariricode.arfa` and `extra.kariricode.asvs` in `composer.json`,
-  the place errata E-044 of Spec V4.3.3 sets for gate G4 and the one the
-  other KaririCode packages and the ARFA specification page use. The values
-  are the same: ARFA 1.3 level 1, ASVS 5.0 level 1. The conformance test
-  reads the new place and fails if a declaration is left directly under
-  `extra`. The lock file's content hash changes with `extra`; no package
-  changes.
+  of the package.
 
 ## [2.12.2] — 2026-12-07
 

@@ -35,6 +35,7 @@ use KaririCode\Contract\Exception\NotFound;
  * References: PHP-FIG PSR-11; Fowler, "Inversion of Control Containers and
  * the Dependency Injection pattern" (2004).
  *
+ * @api
  * @see https://www.php-fig.org/psr/psr-11/
  */
 interface BindableContainer

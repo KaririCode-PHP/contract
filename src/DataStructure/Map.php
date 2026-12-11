@@ -14,6 +14,7 @@ use KaririCode\Contract\DataStructure\Behavioral\IterableCollection;
  *
  * @category  DataStructure
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Map extends Countable, IterableCollection
@@ -56,14 +57,14 @@ interface Map extends Countable, IterableCollection
     /**
      * Returns all keys in the map.
      *
-     * @return array The keys in the map
+     * @return array<array-key, mixed> The keys in the map
      */
     public function keys(): array;
 
     /**
      * Returns all values in the map.
      *
-     * @return array The values in the map
+     * @return array<array-key, mixed> The values in the map
      */
     public function values(): array;
 

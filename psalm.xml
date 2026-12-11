@@ -1,12 +1,11 @@
 <?xml version="1.0"?>
 <psalm
-    errorLevel="2"
+    errorLevel="1"
     findUnusedCode="false"
     resolveFromConfigFile="true"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="https://getpsalm.org/schema/config"
-    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
-    errorBaseline="psalm-baseline.xml"
+    xsi:schemaLocation="https://getpsalm.org/schema/config .kcode/vendor/vimeo/psalm/config.xsd"
 >
     <projectFiles>
         <directory name="src"/>
@@ -19,5 +18,18 @@
                 <file name="src/DI/Provider.php"/>
             </errorLevel>
         </DeprecatedInterface>
+        <MissingOverrideAttribute>
+            <errorLevel type="suppress">
+                <!-- Inherited from 2.8.6 and frozen until 3.0.0 (ADR-002); the code added since 2.9.0 carries #[\Override]. -->
+                <file name="src/Logging/LoggerExtended.php"/>
+                <file name="src/Processor/Attribute/BaseProcessorAttribute.php"/>
+            </errorLevel>
+        </MissingOverrideAttribute>
+        <ParamNameMismatch>
+            <errorLevel type="suppress">
+                <!-- Renaming the parameter would break callers that pass it by name: it waits for 3.0.0 (ADR-002). -->
+                <file name="src/Processor/Attribute/BaseProcessorAttribute.php"/>
+            </errorLevel>
+        </ParamNameMismatch>
     </issueHandlers>
 </psalm>

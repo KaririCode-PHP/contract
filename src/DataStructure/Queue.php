@@ -13,6 +13,7 @@ use KaririCode\Contract\DataStructure\Behavioral\Modifiable;
  *
  * @category  DataStructure
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Queue extends Modifiable

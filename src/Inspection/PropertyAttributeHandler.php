@@ -46,6 +46,7 @@ namespace KaririCode\Contract\Inspection;
  * Segregation Principle; PHP RFC "Asymmetric Visibility v2" (the example's
  * private(set)); ADR-007 of this package.
  *
+ * @api
  * @see https://wiki.php.net/rfc/asymmetric-visibility-v2
  */
 interface PropertyAttributeHandler

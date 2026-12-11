@@ -11,6 +11,7 @@ namespace KaririCode\Contract\DataStructure\Structural;
  *
  * @category  Interfaces
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Serializable

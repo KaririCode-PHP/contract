@@ -31,6 +31,7 @@ namespace KaririCode\Contract\Context;
  * References: KaririCode Spec V4.3.3 §12; OpenTelemetry Specification,
  * "Context".
  *
+ * @api
  * @see https://opentelemetry.io/docs/specs/otel/context/
  */
 interface ContextStorage

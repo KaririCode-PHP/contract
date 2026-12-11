@@ -15,6 +15,7 @@ use Psr\Log\LoggerInterface;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Loggable
@@ -24,7 +25,7 @@ interface Loggable
      *
      * @param LogLevel $level the log level
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      *
      */
     public function log(LogLevel $level, string|\Stringable $message, array $context = []): void;
@@ -33,7 +34,7 @@ interface Loggable
      * Logs a debug message.
      *
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      */
     public function debug(string|\Stringable $message, array $context = []): void;
 
@@ -41,7 +42,7 @@ interface Loggable
      * Logs an info message.
      *
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      */
     public function info(string|\Stringable $message, array $context = []): void;
 
@@ -49,7 +50,7 @@ interface Loggable
      * Logs a notice message.
      *
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      */
     public function notice(string|\Stringable $message, array $context = []): void;
 
@@ -57,7 +58,7 @@ interface Loggable
      * Logs a warning message.
      *
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      */
     public function warning(string|\Stringable $message, array $context = []): void;
 
@@ -65,7 +66,7 @@ interface Loggable
      * Logs an error message.
      *
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      */
     public function error(string|\Stringable $message, array $context = []): void;
 
@@ -73,7 +74,7 @@ interface Loggable
      * Logs a critical message.
      *
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      */
     public function critical(string|\Stringable $message, array $context = []): void;
 
@@ -81,7 +82,7 @@ interface Loggable
      * Logs an alert message.
      *
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      */
     public function alert(string|\Stringable $message, array $context = []): void;
 
@@ -89,7 +90,7 @@ interface Loggable
      * Logs an emergency message.
      *
      * @param string|\Stringable $message the log message
-     * @param array $context additional context for the log message
+     * @param array<array-key, mixed> $context additional context for the log message
      */
     public function emergency(string|\Stringable $message, array $context = []): void;
 }

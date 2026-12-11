@@ -11,14 +11,17 @@ namespace KaririCode\Contract\DataStructure\Behavioral;
  *
  * @category  DataStructure\Behavioral
  *
+ * @api
  * @see      https://kariricode.org/
+ *
+ * @extends \Traversable<mixed, mixed>
  */
 interface IterableCollection extends \Traversable
 {
     /**
      * Gets an iterator for the collection.
      *
-     * @return \Iterator an iterator for the collection
+     * @return \Iterator<mixed, mixed> an iterator for the collection
      */
     public function getIterator(): \Iterator;
 }

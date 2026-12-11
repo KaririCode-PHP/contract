@@ -17,6 +17,7 @@ namespace KaririCode\Contract\Processor;
  *
  * @category  ProcessorPipeline
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ProcessorValidator
@@ -30,9 +31,9 @@ interface ProcessorValidator
      *
      * @param Processor $processor the processor to be validated
      * @param string $processorName the unique name of the processor, used to identify it in the context of validation
-     * @param array $messages an array of custom messages for validation errors, keyed by processor name
+     * @param array<array-key, mixed> $messages an array of custom messages for validation errors, keyed by processor name
      *
-     * @return array|null the validation error details, or null if validation passes
+     * @return array<array-key, mixed>|null the validation error details, or null if validation passes
      */
     public function validate(Processor $processor, string $processorName, array $messages): ?array;
 }

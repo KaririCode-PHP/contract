@@ -16,6 +16,7 @@ use KaririCode\Contract\ImmutableValue;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface LogProcessor
@@ -27,9 +28,9 @@ interface LogProcessor
      * adding additional information, modifying existing information, or filtering out
      * certain log records.
      *
-     * @param array $record the log record to be processed, represented as an associative array
+     * @param ImmutableValue $record the log record to be processed
      *
-     * @return array the processed log record
+     * @return ImmutableValue the processed log record
      */
     public function process(ImmutableValue $record): ImmutableValue;
 }

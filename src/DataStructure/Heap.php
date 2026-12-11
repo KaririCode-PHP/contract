@@ -12,6 +12,7 @@ namespace KaririCode\Contract\DataStructure;
  *
  * @category  DataStructure
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Heap

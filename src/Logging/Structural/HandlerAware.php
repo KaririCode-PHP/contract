@@ -15,6 +15,7 @@ use KaririCode\Contract\Logging\LogLevel;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface HandlerAware

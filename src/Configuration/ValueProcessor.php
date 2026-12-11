@@ -18,6 +18,8 @@ namespace KaririCode\Contract\Configuration;
  * Symfony's environment variable processors, without the container.
  *
  * Example: `$value = $processor->supports($raw) ? $processor->process($raw) : $raw;`
+ *
+ * @api
  */
 interface ValueProcessor
 {

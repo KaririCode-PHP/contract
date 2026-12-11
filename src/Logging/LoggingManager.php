@@ -20,6 +20,7 @@ use KaririCode\Contract\Logging\Structural\ProcessorAware;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface LoggingManager extends

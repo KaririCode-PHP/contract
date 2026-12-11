@@ -11,6 +11,7 @@ use KaririCode\Contract\Logging\Logger;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface LoggerAware

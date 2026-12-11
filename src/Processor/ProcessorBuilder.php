@@ -13,6 +13,7 @@ namespace KaririCode\Contract\Processor;
  *
  * @category  ProcessorPipeline
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ProcessorBuilder
@@ -25,7 +26,7 @@ interface ProcessorBuilder
      *
      * @param string $context The context in which the processor is being built
      * @param string $name The name of the processor to build
-     * @param array $processorConfig Configuration options for the processor
+     * @param array<array-key, mixed> $processorConfig Configuration options for the processor
      *
      * @throws \RuntimeException If the processor cannot be built or configured
      *
@@ -40,7 +41,7 @@ interface ProcessorBuilder
      * processors based on the provided specifications and context.
      *
      * @param string $context The context in which the pipeline is being built
-     * @param array $processorSpecs An array of processor specifications
+     * @param array<array-key, mixed> $processorSpecs An array of processor specifications
      *
      * @throws \RuntimeException If the pipeline cannot be built or if any processor fails to construct
      *

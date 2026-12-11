@@ -11,6 +11,7 @@ namespace KaririCode\Contract\Transformer;
  *
  * @category  Transformer
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Transformer

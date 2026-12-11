@@ -16,6 +16,7 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  *
  * @category  DataStructure\Structural
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Collection extends Countable, Indexable, Modifiable, Searchable
@@ -30,7 +31,7 @@ interface Collection extends Countable, Indexable, Modifiable, Searchable
     /**
      * Returns an array containing all elements in the collection.
      *
-     * @return array The elements in the collection
+     * @return array<array-key, mixed> The elements in the collection
      */
     public function getItems(): array;
 }

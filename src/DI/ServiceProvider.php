@@ -34,6 +34,7 @@ namespace KaririCode\Contract\DI;
  * References: Spec V4.3.3 §31 (the Provider/ directory of every component);
  * Laravel, "Service Providers" (the two-phase register/boot life cycle).
  *
+ * @api
  * @see https://laravel.com/docs/providers
  */
 interface ServiceProvider

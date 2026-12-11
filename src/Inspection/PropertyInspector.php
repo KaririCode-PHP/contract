@@ -45,6 +45,7 @@ namespace KaririCode\Contract\Inspection;
  * SPEC-001 (invariants INV-001 to INV-013), ADR-008 (object parameters) and
  * ADR-010 (handler and hook exceptions propagate); ADR-007 of this package.
  *
+ * @api
  * @see https://www.php.net/manual/en/reflectionproperty.getattributes.php
  */
 interface PropertyInspector

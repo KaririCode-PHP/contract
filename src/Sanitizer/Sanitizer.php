@@ -11,6 +11,7 @@ namespace KaririCode\Contract\Sanitizer;
  *
  * @category  Sanitizer
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Sanitizer

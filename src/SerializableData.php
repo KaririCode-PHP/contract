@@ -29,6 +29,7 @@ namespace KaririCode\Contract;
  *
  * References: KaririCode Spec V4.3.3 §9 and errata E-001.
  *
+ * @api
  * @see https://www.php.net/manual/en/function.json-encode.php
  */
 interface SerializableData {}

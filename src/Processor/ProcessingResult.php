@@ -11,6 +11,7 @@ namespace KaririCode\Contract\Processor;
  *
  * @category  Processor
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ProcessingResult

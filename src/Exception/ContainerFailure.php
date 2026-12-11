@@ -24,6 +24,7 @@ namespace KaririCode\Contract\Exception;
  *
  * References: Spec V4.3.3 §8.4; PHP-FIG PSR-11 §1.3.
  *
+ * @api
  * @see https://www.php-fig.org/psr/psr-11/
  */
 interface ContainerFailure extends ExceptionInterface {}

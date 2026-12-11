@@ -11,6 +11,7 @@ use KaririCode\Contract\Logging\Behavioral\Loggable;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Logger extends Loggable

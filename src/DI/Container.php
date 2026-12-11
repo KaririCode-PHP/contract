@@ -12,6 +12,8 @@ namespace KaririCode\Contract\DI;
  * @category  DependencyInjection
  *
  * @deprecated 2.11.0 Removed in 3.0.0; providers bind through BindableContainer, and applications resolve through PSR-11 (ADR-005).
+ *
+ * @api
  */
 interface Container
 {
@@ -55,7 +57,7 @@ interface Container
      *
      * @param string $abstract The abstract type or identifier
      * @param mixed $concrete The concrete implementation (class name or closure)
-     * @param array $parameters Optional parameters for instantiation
+     * @param array<array-key, mixed> $parameters Optional parameters for instantiation
      */
     public function bind(string $abstract, mixed $concrete, array $parameters = []): void;
 
@@ -64,7 +66,7 @@ interface Container
      *
      * @param string $abstract The abstract type or identifier
      * @param mixed $concrete The concrete implementation (class name or closure)
-     * @param array $parameters Optional parameters
+     * @param array<array-key, mixed> $parameters Optional parameters
      */
     public function singleton(string $abstract, mixed $concrete, array $parameters = []): void;
 
@@ -73,7 +75,7 @@ interface Container
      *
      * @param string $abstract The abstract type or identifier
      * @param mixed $concrete The concrete implementation (class name or closure)
-     * @param array $parameters Optional parameters
+     * @param array<array-key, mixed> $parameters Optional parameters
      */
     public function factory(string $abstract, mixed $concrete, array $parameters = []): void;
 
@@ -81,7 +83,7 @@ interface Container
      * Assigns multiple abstracts to a specific tag.
      *
      * @param string $tag Tag name
-     * @param array $abstracts List of abstract identifiers
+     * @param array<array-key, mixed> $abstracts List of abstract identifiers
      */
     public function tag(string $tag, array $abstracts): void;
 
@@ -90,7 +92,7 @@ interface Container
      *
      * @param string $tag Tag name
      *
-     * @return array Abstract identifiers tagged
+     * @return array<array-key, mixed> Abstract identifiers tagged
      */
     public function tagged(string $tag): array;
 
@@ -98,7 +100,7 @@ interface Container
      * Executes a callable or method with provided parameters.
      *
      * @param callable|string $callback The callable or method name
-     * @param array $parameters Parameters to pass
+     * @param array<array-key, mixed> $parameters Parameters to pass
      *
      * @return mixed Result of the callable execution
      */

@@ -12,6 +12,8 @@ namespace KaririCode\Contract\DI;
  * @category  DependencyInjection
  *
  * @deprecated 2.11.0 Removed in 3.0.0 without replacement: binding definitions are internal to the container (ADR-005).
+ *
+ * @api
  */
 interface Definition
 {
@@ -25,14 +27,14 @@ interface Definition
     /**
      * Gets the instantiation parameters.
      *
-     * @return array Parameters used for service instantiation
+     * @return array<array-key, mixed> Parameters used for service instantiation
      */
     public function getParameters(): array;
 
     /**
      * Gets tags associated with the definition.
      *
-     * @return array List of tags associated with this definition
+     * @return array<array-key, mixed> List of tags associated with this definition
      */
     public function getTags(): array;
 

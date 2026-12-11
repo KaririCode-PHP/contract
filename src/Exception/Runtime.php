@@ -23,6 +23,7 @@ namespace KaririCode\Contract\Exception;
  *
  * References: Spec V4.3.3 §8.4; RFC 9110 §15.6.4 (503) and §10.2.3.
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4
  */
 interface Runtime extends ExceptionInterface {}

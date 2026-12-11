@@ -19,6 +19,8 @@ namespace KaririCode\Contract\Configuration;
  * User configuration therefore always wins over component defaults.
  *
  * Example: `$builder->withProvider(new CacheConfigProvider());`
+ *
+ * @api
  */
 interface ConfigProvider
 {

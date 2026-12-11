@@ -22,6 +22,7 @@ namespace KaririCode\Contract\Resilience;
  *         $rates = $fallback->lastKnownRates();
  *     }
  *
+ * @api
  * @see https://martinfowler.com/bliki/CircuitBreaker.html
  */
 interface CircuitBreaker

@@ -16,6 +16,7 @@ namespace KaririCode\Contract\Processor;
  *
  * @category  ProcessorPipeline
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ValidatableProcessor extends Processor

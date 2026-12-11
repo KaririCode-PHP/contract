@@ -11,6 +11,7 @@ namespace KaririCode\Contract\Validator;
  *
  * @category  Validator
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Validator

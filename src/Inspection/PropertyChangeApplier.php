@@ -46,6 +46,7 @@ namespace KaririCode\Contract\Inspection;
  * ADR-006 (copy-on-write) and ADR-010 (hook exceptions propagate); ADR-007
  * of this package.
  *
+ * @api
  * @see https://wiki.php.net/rfc/readonly_properties_v2
  */
 interface PropertyChangeApplier

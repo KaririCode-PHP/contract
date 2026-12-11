@@ -5,8 +5,8 @@ declare(strict_types=1);
 /**
  * KaririCode Devkit — project overrides (ADR-008).
  *
- * The Spec V4.3.3 gates live in the root configs (phpunit.xml.dist,
- * phpstan.neon, psalm.xml, psalm-strict.xml, .php-cs-fixer.dist.php), so
+ * The Spec 4.5.0 gates live in the root configs (phpunit.xml.dist,
+ * phpstan.neon, psalm.xml, .php-cs-fixer.dist.php), so
  * kcode runs them instead of its generated defaults. The tools are pinned to
  * the versions the 2.12.0 gates passed with (Spec V4.3.3 §32).
  */
