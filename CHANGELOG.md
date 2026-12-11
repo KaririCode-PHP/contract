@@ -5,6 +5,10 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.12.3] — 2026-12-10
+
+Metadata only: the public API and the source are the same as in 2.12.2.
+
 ### Changed
 
 - The ARFA and ASVS levels move from `extra.arfa` and `extra.asvs` to
