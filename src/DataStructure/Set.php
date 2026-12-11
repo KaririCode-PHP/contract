@@ -16,7 +16,7 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  *
  * @see       https://kariricode.org/
  *
- * @template TValue O tipo de valor que o conjunto irá conter.
+ * @template TValue The type of the values the set holds.
  *
  * @extends Modifiable<TValue>
  * @extends Searchable<TValue>
@@ -25,29 +25,29 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
 interface Set extends Modifiable, Searchable, \Traversable
 {
     /**
-     * Realiza a união deste conjunto com outro.
+     * Returns the union of this set and another: the values that are in either set.
      *
-     * @param Set<TValue> $other o outro conjunto para a união
+     * @param Set<TValue> $other the other set of the union
      *
-     * @return Set<TValue> o conjunto resultante da união
+     * @return Set<TValue> the set that results from the union
      */
     public function union(Set $other): Set;
 
     /**
-     * Realiza a interseção deste conjunto com outro.
+     * Returns the intersection of this set and another: the values that are in both sets.
      *
-     * @param Set<TValue> $other o outro conjunto para a interseção
+     * @param Set<TValue> $other the other set of the intersection
      *
-     * @return Set<TValue> o conjunto resultante da interseção
+     * @return Set<TValue> the set that results from the intersection
      */
     public function intersection(Set $other): Set;
 
     /**
-     * Realiza a diferença deste conjunto com outro.
+     * Returns the difference of this set and another: the values of this set that are not in the other.
      *
-     * @param Set<TValue> $other o outro conjunto para a diferença
+     * @param Set<TValue> $other the set whose values are left out
      *
-     * @return Set<TValue> o conjunto resultante da diferença
+     * @return Set<TValue> the set that results from the difference
      */
     public function difference(Set $other): Set;
 }
