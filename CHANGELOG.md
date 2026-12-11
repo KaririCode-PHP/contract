@@ -5,6 +5,17 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- The ARFA and ASVS levels move from `extra.arfa` and `extra.asvs` to
+  `extra.kariricode.arfa` and `extra.kariricode.asvs` in `composer.json`,
+  the place errata E-044 of Spec V4.3.3 sets for gate G4 and the one the
+  other KaririCode packages and the ARFA specification page use. The values
+  are the same: ARFA 1.3 level 1, ASVS 5.0 level 1. The conformance test
+  reads the new place and fails if a declaration is left directly under
+  `extra`. The lock file's content hash changes with `extra`; no package
+  changes.
+
 ## [2.12.2] — 2026-12-07
 
 Metadata only: the public API and the source are the same as in 2.12.1.

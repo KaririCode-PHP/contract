@@ -287,7 +287,8 @@ final class ArfaConformanceTest extends TestCase
         self::assertIsArray($composer);
 
         self::assertSame(['php' => '^8.4'], $composer['require']);
-        self::assertSame(['arfa' => ['version' => '1.3', 'level' => 1]], array_intersect_key($composer['extra'], ['arfa' => true]));
+        self::assertIsArray($composer['extra']['kariricode'] ?? null);
+        self::assertSame(['arfa' => ['version' => '1.3', 'level' => 1]], array_intersect_key($composer['extra']['kariricode'], ['arfa' => true]));
     }
 
     #[Test]
@@ -382,13 +383,17 @@ final class ArfaConformanceTest extends TestCase
     #[Test]
     public function composerDeclaresTheArfaAndAsvsLevels(): void
     {
-        /** @var array{extra?: array{arfa?: array{version?: string, level?: int}, asvs?: array{version?: string, level?: int}}} $composer */
+        /** @var array{extra?: array{kariricode?: array{arfa?: array{version?: string, level?: int}, asvs?: array{version?: string, level?: int}}, arfa?: mixed, asvs?: mixed}} $composer */
         $composer = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame('1.3', $composer['extra']['arfa']['version'] ?? null, 'Spec V4.3.3 §29.3 G4: arfa.version');
-        self::assertSame(1, $composer['extra']['arfa']['level'] ?? null, 'G4: arfa.level');
-        self::assertSame('5.0', $composer['extra']['asvs']['version'] ?? null, 'G4: asvs.version');
-        self::assertContains($composer['extra']['asvs']['level'] ?? null, [1, 2, 3], 'G4: asvs.level');
+        // Errata E-044: the declarations live in extra.kariricode, as in the
+        // other KaririCode packages; none may remain directly under extra.
+        self::assertSame('1.3', $composer['extra']['kariricode']['arfa']['version'] ?? null, 'Spec V4.3.3 §29.3 G4, E-044: kariricode.arfa.version');
+        self::assertSame(1, $composer['extra']['kariricode']['arfa']['level'] ?? null, 'G4: kariricode.arfa.level');
+        self::assertSame('5.0', $composer['extra']['kariricode']['asvs']['version'] ?? null, 'G4: kariricode.asvs.version');
+        self::assertContains($composer['extra']['kariricode']['asvs']['level'] ?? null, [1, 2, 3], 'G4: kariricode.asvs.level');
+        self::assertArrayNotHasKey('arfa', $composer['extra'] ?? [], 'E-044: no extra.arfa beside extra.kariricode.arfa');
+        self::assertArrayNotHasKey('asvs', $composer['extra'] ?? [], 'E-044: no extra.asvs beside extra.kariricode.asvs');
     }
 
     #[Test]

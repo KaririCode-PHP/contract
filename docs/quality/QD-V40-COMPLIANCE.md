@@ -87,7 +87,8 @@ because the sandbox could not download its dist archive.
   (`db76ea7`), not yet released; that review found the fixture defect of
   §3 (a redeclared property written twice), fixed before publication.
 - `asvs.level` is 1 because the package has no runtime code of its own; the
-  declaration exists for gate G4.
+  declaration exists for gate G4 and, like the ARFA level, sits in
+  `extra.kariricode` (errata E-044).
 
 ## 5. Items for 3.0.0
 
