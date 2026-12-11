@@ -67,7 +67,7 @@ final class CompilerTest extends TestCase
         $compiledContainer = $this->createMock(Container::class);
         $path = '/path/to/compiled/container.php';
 
-        // Usando um array para rastrear a ordem das chamadas
+        // Records the order of the calls
         $callOrder = [];
 
         $this->compiler->expects($this->once())
@@ -89,7 +89,7 @@ final class CompilerTest extends TestCase
         $result = $this->compiler->compile($this->container);
         $this->compiler->writeToFile($path);
 
-        // Verifica se os métodos foram chamados na ordem correta
+        // The methods ran in the expected order
         $this->assertEquals(['compile', 'writeToFile'], $callOrder);
         $this->assertSame($compiledContainer, $result);
     }

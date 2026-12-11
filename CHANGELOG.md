@@ -5,6 +5,13 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- The docblocks of `DataStructure\Set` and
+  `Processor\Attribute\BaseProcessorAttribute`, and two comments of the
+  compiler test, were in Portuguese; they are in English now, like the rest
+  of the package. The code is the same.
+
 ## [2.12.3] — 2026-12-10
 
 Metadata only: the public API and the source are the same as in 2.12.2.

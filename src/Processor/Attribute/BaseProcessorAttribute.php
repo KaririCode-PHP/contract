@@ -5,37 +5,36 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Processor\Attribute;
 
 /**
- * Classe BaseProcessorAttribute.
+ * Class BaseProcessorAttribute.
  *
- * Classe abstrata que implementa atributos de processamento, fornecendo funcionalidades
- * para registrar processadores e mensagens customizadas associadas a cada um. Esta classe
- * é projetada para servir como base para a criação de atributos de processamento que
- * suportam personalização de mensagens.
+ * Abstract base of the processing attributes: it registers the processors of an
+ * attribute and the custom message tied to each of them. Processing attributes
+ * that support custom messages extend it.
  *
  * @category  Processor
  */
 abstract class BaseProcessorAttribute implements ProcessableAttribute, CustomizableMessageAttribute
 {
     /**
-     * @var array Lista de processadores associados ao atributo.
-     *            Somente processadores válidos são armazenados nesta lista.
+     * @var array The processors of the attribute.
+     *            Only valid processors are kept in this list.
      */
     private readonly array $processors;
 
     /**
-     * @var array Lista de mensagens customizadas para os processadores.
-     *            As mensagens são associadas ao nome do processador e são opcionais.
+     * @var array The custom messages of the processors.
+     *            Each message is keyed by the name of its processor; all are optional.
      */
     private readonly array $messages;
 
     /**
-     * Construtor da classe BaseProcessorAttribute.
+     * Constructor of BaseProcessorAttribute.
      *
-     * Inicializa a lista de processadores e, opcionalmente, as mensagens customizadas.
-     * Os processadores inválidos (nulos ou false) são automaticamente filtrados.
+     * Keeps the processors and, optionally, the custom messages.
+     * Invalid processors (null or false) are filtered out.
      *
-     * @param array $processors Lista de processadores a serem associados ao atributo
-     * @param array|null $messages (Opcional) Lista de mensagens customizadas associadas aos processadores
+     * @param array $processors The processors of the attribute
+     * @param array|null $messages (Optional) The custom messages, keyed by processor name
      */
     public function __construct(array $processors, ?array $messages = null)
     {
@@ -44,9 +43,9 @@ abstract class BaseProcessorAttribute implements ProcessableAttribute, Customiza
     }
 
     /**
-     * Retorna a lista de processadores associados ao atributo.
+     * Returns the processors of the attribute.
      *
-     * @return array A lista de processadores válidos
+     * @return array The valid processors
      */
     public function getProcessors(): array
     {
@@ -54,11 +53,11 @@ abstract class BaseProcessorAttribute implements ProcessableAttribute, Customiza
     }
 
     /**
-     * Obtém uma mensagem customizada para um processador específico, caso esteja definida.
+     * Returns the custom message of a processor, when one is set.
      *
-     * @param string $processorName O nome do processador para o qual a mensagem é requisitada
+     * @param string $processorName The name of the processor whose message is asked for
      *
-     * @return string|null A mensagem customizada associada ao processador, ou null se não existir
+     * @return string|null The custom message of the processor, or null when there is none
      */
     public function getMessage(string $processorName): ?string
     {
@@ -66,14 +65,14 @@ abstract class BaseProcessorAttribute implements ProcessableAttribute, Customiza
     }
 
     /**
-     * Filtra e retorna somente os processadores válidos.
+     * Keeps only the valid processors.
      *
-     * Este método estático remove processadores nulos ou definidos como false,
-     * garantindo que apenas processadores utilizáveis sejam armazenados.
+     * Removes the processors that are null or false, so that only usable
+     * processors are stored.
      *
-     * @param array $processors Lista de processadores a serem filtrados
+     * @param array $processors The processors to filter
      *
-     * @return array A lista de processadores válidos
+     * @return array The valid processors
      */
     private static function filterValidProcessors(array $processors): array
     {
