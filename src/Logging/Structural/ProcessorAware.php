@@ -14,6 +14,7 @@ use KaririCode\Contract\Logging\LogProcessor;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ProcessorAware

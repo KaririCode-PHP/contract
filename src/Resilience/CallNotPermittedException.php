@@ -27,6 +27,7 @@ use KaririCode\Contract\Exception\Runtime;
  * References: Nygard, Release It! (2nd ed.), ch. 5; RFC 9110 §10.2.3
  * (Retry-After); Spec V4.3.3 §8.4.
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3
  */
 interface CallNotPermittedException extends Runtime

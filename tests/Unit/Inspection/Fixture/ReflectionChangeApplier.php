@@ -83,7 +83,7 @@ final class ReflectionChangeApplier implements PropertyChangeApplier
     {
         try {
             return $class->newInstanceWithoutConstructor();
-        } catch (ReflectionException | Error $cause) {
+        } catch (ReflectionException|Error $cause) {
             throw new ChangeRejected(sprintf('%s cannot be copied without its constructor.', $class->getName()), previous: $cause);
         }
     }

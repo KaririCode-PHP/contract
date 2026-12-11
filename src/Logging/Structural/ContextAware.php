@@ -12,6 +12,7 @@ namespace KaririCode\Contract\Logging\Structural;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ContextAware
@@ -19,7 +20,7 @@ interface ContextAware
     /**
      * Sets the context for the current instance.
      *
-     * @param array $context the context data to set
+     * @param array<array-key, mixed> $context the context data to set
      *
      * @return self returns the current instance to allow method chaining
      */
@@ -28,7 +29,7 @@ interface ContextAware
     /**
      * Retrieves the current context.
      *
-     * @return array the current context data
+     * @return array<array-key, mixed> the current context data
      */
     public function getContext(): array;
 }

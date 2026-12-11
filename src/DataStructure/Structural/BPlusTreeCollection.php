@@ -14,6 +14,7 @@ use KaririCode\Contract\DataStructure\Tree;
  *
  * @category  DataStructure\Structural
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface BPlusTreeCollection extends Collection, Tree, Sortable
@@ -31,7 +32,7 @@ interface BPlusTreeCollection extends Collection, Tree, Sortable
      * @param mixed $start The start of the range (inclusive)
      * @param mixed $end The end of the range (inclusive)
      *
-     * @return array An array of values within the specified range
+     * @return array<array-key, mixed> An array of values within the specified range
      */
     public function rangeSearch(mixed $start, mixed $end): array;
 

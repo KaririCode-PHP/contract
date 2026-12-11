@@ -27,6 +27,7 @@ namespace KaririCode\Contract\Resilience;
  *
  * References: RFC 9110 §10.2.3 (Retry-After); RFC 6585 §4 (429).
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3
  */
 interface RateLimitDecision

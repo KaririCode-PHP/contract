@@ -12,17 +12,19 @@ namespace KaririCode\Contract\Processor\Attribute;
  * that support custom messages extend it.
  *
  * @category  Processor
+ *
+ * @api
  */
 abstract class BaseProcessorAttribute implements ProcessableAttribute, CustomizableMessageAttribute
 {
     /**
-     * @var array The processors of the attribute.
+     * @var array<array-key, mixed> The processors of the attribute.
      *            Only valid processors are kept in this list.
      */
     private readonly array $processors;
 
     /**
-     * @var array The custom messages of the processors.
+     * @var array<string, string> The custom messages of the processors.
      *            Each message is keyed by the name of its processor; all are optional.
      */
     private readonly array $messages;
@@ -33,8 +35,8 @@ abstract class BaseProcessorAttribute implements ProcessableAttribute, Customiza
      * Keeps the processors and, optionally, the custom messages.
      * Invalid processors (null or false) are filtered out.
      *
-     * @param array $processors The processors of the attribute
-     * @param array|null $messages (Optional) The custom messages, keyed by processor name
+     * @param array<array-key, mixed> $processors The processors of the attribute
+     * @param array<string, string>|null $messages (Optional) The custom messages, keyed by processor name
      */
     public function __construct(array $processors, ?array $messages = null)
     {
@@ -45,7 +47,7 @@ abstract class BaseProcessorAttribute implements ProcessableAttribute, Customiza
     /**
      * Returns the processors of the attribute.
      *
-     * @return array The valid processors
+     * @return array<array-key, mixed> The valid processors
      */
     public function getProcessors(): array
     {
@@ -70,9 +72,9 @@ abstract class BaseProcessorAttribute implements ProcessableAttribute, Customiza
      * Removes the processors that are null or false, so that only usable
      * processors are stored.
      *
-     * @param array $processors The processors to filter
+     * @param array<array-key, mixed> $processors The processors to filter
      *
-     * @return array The valid processors
+     * @return array<array-key, mixed> The valid processors
      */
     private static function filterValidProcessors(array $processors): array
     {

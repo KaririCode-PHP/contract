@@ -21,6 +21,7 @@ use KaririCode\Contract\ImmutableValue;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Configurable

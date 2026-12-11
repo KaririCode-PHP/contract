@@ -35,6 +35,7 @@ namespace KaririCode\Contract\Resilience;
  *
  * References: Resilience4j, "RateLimiter"; IETF draft-ietf-httpapi-ratelimit-headers.
  *
+ * @api
  * @see https://resilience4j.readme.io/docs/ratelimiter
  */
 interface RateLimiter

@@ -11,6 +11,7 @@ namespace KaririCode\Contract\DataStructure\Behavioral;
  *
  * @category  DataStructure\Behavioral
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface Iterator

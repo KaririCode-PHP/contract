@@ -1,6 +1,6 @@
 # kariricode/contract — Documentation
 
-Index of the design records for version 2.12.0. Read them in this order: the
+Index of the design records for version 2.12.3. Read them in this order: the
 specification states what the package contains and promises, the ADRs state
 why, and the quality record states what has been verified.
 
@@ -15,11 +15,13 @@ why, and the quality record states what has been verified.
 | [ADR-006](adr/ADR-006-supply-chain.md) | Decision | supply chain: committed lock file, SBOM, audit, CI with pinned actions |
 | [ADR-007](adr/ADR-007-property-inspection-contracts.md) | Decision | property inspection contracts promoted from property-inspector: attribute class as a parameter, handler without getters, copy-on-write applier |
 | [ADR-008](adr/ADR-008-toolchain-through-kcode.md) | Decision | toolchain through KaririCode Devkit with the root configs; tools pinned in devkit.php; amends ADR-006 |
-| [QD-V40-COMPLIANCE](quality/QD-V40-COMPLIANCE.md) | Quality record | gates, local evidence, 3.0.0 items — **PENDING** |
+| [ADR-009](adr/ADR-009-compatibility-promise.md) | Decision | every type is `@api`; analysis without baselines; the inherited deviations that stay until 3.0.0 |
+| [QD-V450-COMPLIANCE](quality/QD-V450-COMPLIANCE.md) | Quality record | gates against Spec 4.5.0, the examples run, the tiers, open documentation items |
+| [QD-V40-COMPLIANCE](quality/QD-V40-COMPLIANCE.md) | Quality record | gates and local evidence for 2.12.0, 3.0.0 items |
 
 ## Architecture at a glance
 
-```
+```text
              implements                            types against
  packages ───────────────▶  kariricode/contract  ◀──────────────── packages
                             interfaces only

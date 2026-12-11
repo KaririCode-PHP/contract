@@ -42,6 +42,7 @@ use Throwable;
  * References: Brooker, "Exponential Backoff And Jitter", AWS Architecture
  * Blog (2015); Resilience4j, "Retry"; Nygard, Release It! (2nd ed.), ch. 5.
  *
+ * @api
  * @see https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/
  * @see https://resilience4j.readme.io/docs/retry
  */

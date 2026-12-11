@@ -12,12 +12,15 @@ namespace KaririCode\Contract\Logging\Behavioral;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface LoggerConfigurable
 {
     /**
      * Configures the logger.
+     *
+     * @param array<array-key, mixed> $config the logger's settings
      */
     public function configure(array $config): void;
 }

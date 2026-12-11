@@ -12,6 +12,8 @@ namespace KaririCode\Contract\DI;
  * @category  DependencyInjection
  *
  * @deprecated 2.11.0 Removed in 3.0.0; use ServiceProvider with BindableContainer (ADR-005).
+ *
+ * @api
  */
 interface Provider
 {

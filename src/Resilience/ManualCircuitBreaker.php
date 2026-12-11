@@ -53,6 +53,7 @@ use Throwable;
  * References: Nygard, Release It! (2nd ed.), ch. 5 "Circuit Breaker";
  * Fowler, "CircuitBreaker" (2014); Resilience4j, "CircuitBreaker".
  *
+ * @api
  * @see https://martinfowler.com/bliki/CircuitBreaker.html
  * @see https://resilience4j.readme.io/docs/circuitbreaker
  */

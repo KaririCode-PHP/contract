@@ -27,6 +27,7 @@ namespace KaririCode\Contract\Resilience;
  * References: Resilience4j, "CircuitBreaker" (permissions); Kleppmann,
  * Designing Data-Intensive Applications, ch. 8 (fencing tokens).
  *
+ * @api
  * @see https://resilience4j.readme.io/docs/circuitbreaker
  */
 interface CallPermit {}

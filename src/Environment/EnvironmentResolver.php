@@ -20,6 +20,8 @@ namespace KaririCode\Contract\Environment;
  * exactly when get($name) is not null.
  *
  * Example: `$dsn = $environment->get('DATABASE_URL') ?? 'sqlite::memory:';`
+ *
+ * @api
  */
 interface EnvironmentResolver
 {

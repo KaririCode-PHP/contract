@@ -689,7 +689,7 @@ renumbering.
 | Additive minor release | 2.8.6 API unchanged | `BackwardCompatibilityTest` |
 | E-003 backed enums | no enum is declared | not applicable |
 | E-006 measured claims only | README metrics measured; QD stays PENDING | `docs/quality/QD-V40-COMPLIANCE.md` |
-| Static analysis | PHPStan max and Psalm 2: 0 errors in new code; inherited findings in baselines. Psalm 1 (strict, no baseline) over the source added since 2.9.0: 0 errors | `staticAnalysisBaselinesCoverInheritedFilesOnly`, `composer psalm-strict` |
+| Static analysis | PHPStan max and Psalm 1 over the whole `src/`: 0 errors, no baseline; three inherited issues suppressed by file in `psalm.xml` (ADR-009) | `staticAnalysisRunsWithoutBaselines`, `composer phpstan`, `composer psalm` |
 | Documentation criteria C1–C5 (Spec V4.3.3 §17) on the types added since 2.10.0 | preconditions and thread-safety (C2), side effects (C3), example (C4), references (C5) | `theTypesAddedSince210DocumentTheFiveCriteria` |
 | Level 1: nothing asynchronous | no promise, fiber or generator in the signatures of the types added since 2.10.0 | `theTypesAddedSince210AreSynchronousInterfaces` |
 | Additive over 2.9.0, 2.10.0 and 2.11.0 | their APIs unchanged | `BackwardCompatibilityTest` (2.9.0, 2.10.0 and 2.11.0 snapshots) |

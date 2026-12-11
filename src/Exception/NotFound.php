@@ -22,6 +22,7 @@ namespace KaririCode\Contract\Exception;
  *
  * References: Spec V4.3.3 §8.4 and §9.3 (E-036); RFC 9110 §15.5.5.
  *
+ * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.5.5
  */
 interface NotFound extends ExceptionInterface {}

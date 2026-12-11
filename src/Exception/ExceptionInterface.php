@@ -28,6 +28,7 @@ use Throwable;
  *
  * References: KaririCode Spec V4.3.3 §8.4 and errata E-035.
  *
+ * @api
  * @see https://www.php.net/manual/en/class.throwable.php
  */
 interface ExceptionInterface extends Throwable {}

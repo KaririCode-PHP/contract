@@ -11,6 +11,7 @@ namespace KaririCode\Contract\Processor\Attribute;
  *
  * @category  Processor
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface CustomizableMessageAttribute

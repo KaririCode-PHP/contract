@@ -15,6 +15,7 @@ use KaririCode\Contract\DataStructure\Map;
  *
  * @category  ProcessorPipeline
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ProcessorRegistry
@@ -58,7 +59,7 @@ interface ProcessorRegistry
      *
      * @throws \RuntimeException If the specified context is not found in the registry
      *
-     * @return HashMap A HashMap containing all processors in the specified context
+     * @return Map A map of the processors in the specified context, keyed by name
      */
     public function getContextProcessors(string $context): Map;
 }

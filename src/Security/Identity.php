@@ -30,6 +30,7 @@ namespace KaririCode\Contract\Security;
  * References: OpenID Connect Core 1.0 §2 (ID Token, `sub`); RFC 6749 §3.3
  * (scope); RFC 9068 (JWT access tokens).
  *
+ * @api
  * @see https://openid.net/specs/openid-connect-core-1_0.html#IDToken
  */
 interface Identity

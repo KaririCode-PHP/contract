@@ -11,6 +11,7 @@ namespace KaririCode\Contract\Processor;
  *
  * @category  Processor
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ConfigurableProcessor extends Processor
@@ -18,7 +19,7 @@ interface ConfigurableProcessor extends Processor
     /**
      * Configures the processor with the provided options.
      *
-     * @param array $options The configuration options
+     * @param array<array-key, mixed> $options The configuration options
      */
     public function configure(array $options): void;
 }

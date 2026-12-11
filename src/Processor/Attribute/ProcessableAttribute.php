@@ -11,6 +11,7 @@ namespace KaririCode\Contract\Processor\Attribute;
  *
  * @category  Processor
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ProcessableAttribute
@@ -18,7 +19,7 @@ interface ProcessableAttribute
     /**
      * Retrieves the processors associated with the attribute.
      *
-     * @return array The list of processors
+     * @return array<array-key, mixed> The list of processors
      */
     public function getProcessors(): array;
 }

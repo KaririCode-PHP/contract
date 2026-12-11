@@ -11,6 +11,7 @@ namespace KaririCode\Contract;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface ImmutableValue

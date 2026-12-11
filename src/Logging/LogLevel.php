@@ -12,6 +12,7 @@ namespace KaririCode\Contract\Logging;
  *
  * @category  Logging
  *
+ * @api
  * @see       https://kariricode.org/
  */
 interface LogLevel

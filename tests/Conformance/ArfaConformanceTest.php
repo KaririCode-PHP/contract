@@ -421,16 +421,38 @@ final class ArfaConformanceTest extends TestCase
     }
 
     #[Test]
-    public function staticAnalysisBaselinesCoverInheritedFilesOnly(): void
+    public function staticAnalysisRunsWithoutBaselines(): void
     {
-        foreach (['phpstan-baseline.neon', 'psalm-baseline.xml'] as $baseline) {
-            $contents = (string) file_get_contents(self::ROOT . '/' . $baseline);
-            self::assertNotSame('', $contents, $baseline);
+        // Spec 4.5.0 §29.1: PHPStan at level max and Psalm at error level 1, with no
+        // baseline. The inherited deviations Psalm still reports are suppressed by
+        // issue and file in psalm.xml, each with its reason (ADR-002).
+        foreach (['phpstan-baseline.neon', 'psalm-baseline.xml', 'psalm-strict.xml'] as $removed) {
+            self::assertFileDoesNotExist(self::ROOT . '/' . $removed);
+        }
 
-            foreach (['src/Resilience/', 'src/Environment/', 'src/Configuration/', 'src/Inspection/'] as $newDirectory) {
-                self::assertStringNotContainsString($newDirectory, $contents, $baseline);
+        $phpstan = (string) file_get_contents(self::ROOT . '/phpstan.neon');
+        $psalm = (string) file_get_contents(self::ROOT . '/psalm.xml');
+
+        self::assertStringContainsString('level: max', $phpstan);
+        self::assertStringNotContainsString('baseline', $phpstan);
+        self::assertStringContainsString('errorLevel="1"', $psalm);
+        self::assertStringNotContainsString('errorBaseline', $psalm);
+    }
+
+    #[Test]
+    public function everyTypeCarriesExactlyOneTier(): void
+    {
+        $wrong = [];
+
+        foreach (self::types() as $type) {
+            preg_match_all('/@(api|experimental|internal)\b/', (string) $type->getDocComment(), $tiers);
+
+            if (count($tiers[1]) !== 1) {
+                $wrong[] = $type->getName() . ': ' . (implode(', ', $tiers[1]) ?: 'no tier');
             }
         }
+
+        self::assertSame([], $wrong, 'Spec 4.5.0 §32.3: @api, @experimental or @internal, exactly one (ADR-009)');
     }
 
     /**

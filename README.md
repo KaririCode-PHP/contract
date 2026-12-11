@@ -4,6 +4,8 @@
 [![Packagist](https://img.shields.io/packagist/v/kariricode/contract)](https://packagist.org/packages/kariricode/contract)
 [![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
@@ -19,9 +21,11 @@ The interfaces shared by KaririCode components, so they depend on contracts inst
 - [Property inspection](#property-inspection)
 - [Inherited contracts](#inherited-contracts)
 - [All contracts](#all-contracts)
+- [Limits](#limits)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
 - [Conformance](#conformance)
+- [Compatibility](#compatibility)
 - [Development](#development)
 - [Documentation](#documentation)
 - [Security](#security)
@@ -131,6 +135,7 @@ final readonly class ExchangeRates
 A decorator that puts the rate limit between admission and the call:
 
 ```php
+// illustrative: the body of a decorator's process(); $breaker, $limiter and $processor are its dependencies
 $permit = $breaker->tryAcquirePermit();
 if ($permit === null) {
     return $this->skip($stage);               // open, or half-open trials in use
@@ -152,6 +157,8 @@ A `readonly` property satisfies an interface property; no hook is needed,
 and none is allowed in readonly types (errata E-013, SPEC-001 §9):
 
 ```php
+use KaririCode\Contract\Resilience\CallNotPermittedException;
+
 final class CircuitOpen extends \RuntimeException implements CallNotPermittedException
 {
     public function __construct(public readonly ?int $retryAfterSeconds)
@@ -159,6 +166,8 @@ final class CircuitOpen extends \RuntimeException implements CallNotPermittedExc
         parent::__construct('Circuit open.');
     }
 }
+
+assert((new CircuitOpen(30))->retryAfterSeconds === 30);
 ```
 
 The contracts carry no transport data (ARFA 1.3 P4). The HTTP edge maps a
@@ -166,6 +175,7 @@ rejection to `503 Service Unavailable` and a denial to `429 Too Many
 Requests`, both with `Retry-After` (RFC 9110, RFC 6585):
 
 ```php
+// illustrative: a catch clause of the HTTP edge
 } catch (CallNotPermittedException $rejected) {
     return $responses->createResponse(503)
         ->withHeader('Retry-After', (string) ($rejected->retryAfterSeconds ?? 1));
@@ -210,6 +220,7 @@ registration order, so interpolation can produce `int:8080` and a cast can
 turn it into `8080`:
 
 ```php
+// illustrative: the loop a configuration loader runs over its registered processors
 foreach ($processors as $processor) {
     if ($processor->supports($value)) {
         $value = $processor->process($value);
@@ -224,6 +235,8 @@ Provider defaults are the lowest layer; configuration files, environment
 overlays and programmatic overrides win over them.
 
 ```php
+use KaririCode\Contract\Configuration\ConfigProvider;
+
 final readonly class QueueConfigProvider implements ConfigProvider
 {
     public function namespace(): string
@@ -241,6 +254,8 @@ final readonly class QueueConfigProvider implements ConfigProvider
         return ['driver' => 'string', 'workers' => 'int'];
     }
 }
+
+assert((new QueueConfigProvider())->defaults()['workers'] === 4);
 ```
 
 ## Cross-cutting contracts
@@ -267,6 +282,7 @@ An edge maps the families without knowing the component (RFC 9110):
 | `Runtime` | 503 with `Retry-After` when the delay is known (an open circuit), 500 otherwise |
 
 ```php
+// illustrative: three components sharing the request's ContextStorage
 $context->store(Identity::class, $identity);    // authenticator
 $identity = $context->find(Identity::class);     // any component that decides
 $context->clear();                               // runtime, end of request
@@ -286,6 +302,7 @@ DPO and write the results back without depending on that package.
 | `Inspection\PropertyChangeApplier` | `applyChanges($object, $changes)`: returns a new instance with the changes and leaves the original untouched, so readonly DPOs work (ARFA 1.3 P1) |
 
 ```php
+// illustrative: a sanitizer's flow; $inspector, $applier and $engine are its dependencies
 $inspector->inspect($signUp, Sanitize::class, $rules);           // $rules is a PropertyAttributeHandler
 $result = $engine->sanitize($rules->values, $rules->rules);
 $clean = $applier->applyChanges($signUp, $result->sanitizedData); // a copy; validate it next
@@ -359,9 +376,29 @@ it (the case since 2.8.6). Do not type against it.
 | `Transformer` | `Transformer` | ≤ 2.8.6 |
 | `Validator` | `Validator` | ≤ 2.8.6 |
 
+## Limits
+
+- Interfaces only: the package holds no implementation and no default
+  behaviour. The components implement the contracts (see *Implemented by*
+  in each section).
+- Synchronous signatures only (ARFA 1.3 P2 is not required at level 1);
+  asynchronous composition lives in `KaririCode\Async`.
+- No transport types: a rejection carries seconds, never an HTTP status
+  (ARFA 1.3 P4); the edge maps families to statuses.
+- The contracts inherited from 2.8.6 keep their deviations until 3.0.0
+  ([ADR-002](docs/adr/ADR-002-release-2.9.0-on-the-2.x-line.md)):
+  `src/Logging/LoggerExtended.php` declares `LoggerExtendedInterface`, so
+  Composer's PSR-4 autoloader cannot load it by name;
+  `BaseProcessorAttribute` has no `#[\Override]` and names the parameter of
+  `getMessage()` `$processorName` where `CustomizableMessageAttribute`
+  names it `$validatorName`.
+- The four DI contracts deprecated in 2.11.0 (`Container`, `Definition`,
+  `Compiler`, `Provider`) are removed in 3.0.0
+  ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)).
+
 ## Architecture
 
-```
+```text
 src/<Namespace>/<Type>.php     one interface per file, PSR-4
 tests/<2.8.6 namespaces>/      inherited tests (suite "inherited")
 tests/Unit/                    minimal implementations of each new interface
@@ -376,7 +413,8 @@ docs/adr/  docs/spec/  docs/quality/
   `2.9.0.json`, `2.10.0.json` and `2.11.0.json`) were captured by Reflection
   before the next release changed anything; `dump-api.php` regenerates them.
 - Inherited source and tests are frozen: PHP CS Fixer skips them, and the
-  PHPStan and Psalm baselines hold only findings in inherited files.
+  three Psalm issues they still raise are suppressed by file in `psalm.xml`,
+  each with its reason; there is no static analysis baseline (ADR-009).
 
 - Supply chain (ADR-006, ADR-008): KaririCode Devkit installs the toolchain
   pinned in `devkit.php` and runs the root configs; `kcode sbom` writes
@@ -385,7 +423,7 @@ docs/adr/  docs/spec/  docs/quality/
 
 ## Ecosystem
 
-```
+```text
  implemented by                     contract                  consumed by
  circuit-breaker 4.0.0 ───────────▶ CircuitBreaker      ◀─── dataflow, observability, processor-pipeline
                                     ManualCircuitBreaker ◀── processor-pipeline, dataflow (async stages), async
@@ -414,6 +452,14 @@ all of them on PHP 8.4. Migration of the consumers: SPEC-001 §8.
 
 ## Conformance
 
+| Standard | Declared in `composer.json` |
+|---|---|
+| KaririCode Specification | 4.5.0 |
+| ARFA | 1.3, level 1 |
+| OWASP ASVS | 5.0, level 1 |
+
+The gates and their latest results: [QD-V450-COMPLIANCE](docs/quality/QD-V450-COMPLIANCE.md).
+
 ### ARFA 1.3 compliance
 
 Conformance level 1 (`extra.kariricode.arfa` in `composer.json`).
@@ -433,14 +479,13 @@ after it, typed constants, no hooks in readonly types (E-013), no authorship
 tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
 for the types added since 2.10.0, documentation criteria C1–C5 (Spec V4.3.3
 §17) and synchronous signatures; exception families as markers without
-members under one root; deprecations that name their removal. The quality
-record is **PENDING**
-until the gates run in CI.
+members under one root; deprecations that name their removal; exactly one
+tier on every type (Spec 4.5.0 §32.3); no static analysis baseline.
 
 ### Metrics
 
-Measured on 2026-10-27 in a local sandbox with PHP 8.4.23 and the locked
-toolchain, not in CI.
+Measured on 2026-12-11 with PHP 8.4.28, KaririCode Devkit 1.6.0 and the
+locked toolchain, not in CI.
 
 | Metric | Value |
 |---|---|
@@ -448,22 +493,36 @@ toolchain, not in CI.
 | Public methods | 175 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0); interface properties: 10 |
 | PHP lines in `src/` | 3,285 (172 new in 2.12.0) |
 | Runtime dependencies | 0 |
-| Tests | 287 tests, 4,001 assertions, all passing |
-| PHPStan (level max) | 0 errors; baseline of 46 findings in 17 inherited files |
-| Psalm (error level 2) | 0 errors; baseline of 10 findings in 6 inherited files |
-| Psalm (error level 1, strict) | 0 errors, no baseline, over the source added since 2.9.0 (`composer psalm-strict`) |
+| Tests | 288 tests, 4,002 assertions, all passing; PHPUnit fails on notices and deprecations |
+| PHPStan (level max) | 0 errors, no baseline |
+| Psalm (error level 1) | 0 errors, no baseline, over the whole `src/`; three issues of inherited code suppressed by file in `psalm.xml`, each with its reason (ADR-002) |
+| Examples (`kcode docs:examples:run`) | 13: 8 run and pass, 5 illustrative |
+| Specification (`kcode spec:check`) | 8 passed, 0 warnings, 0 failed |
 | Known vulnerabilities | none in the locked toolchain (`composer security`) |
 | SBOM | CycloneDX 1.5: 0 runtime, 95 development components (`composer sbom`) |
 | Line coverage | not measured (no coverage driver available) |
+
+## Compatibility
+
+Every one of the 79 types is `@api`: within 2.x, a release does not remove
+or rename a type, a method, a property or a constant, does not change a
+signature in a way that breaks a caller or an implementer, and does not add
+a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
+checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0 and
+2.11.0. A deprecation names its replacement and the major release that
+removes it. Not covered: docblock prose and the inherited deviations listed
+under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
+records the promise.
 
 ## Development
 
 The package has no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`).
 
-Install `kcode` once (PHP 8.4+):
+Install `kcode` once (PHP 8.4+), checking the release's SHA-256:
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.6.0/kcode.phar
+echo "2fde049d8798d5543fae4a3bea3b27b962d886578d68f8545a46049871d2d726  kcode.phar" | sha256sum -c -
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```
@@ -471,17 +530,20 @@ sudo mv kcode.phar /usr/local/bin/kcode
 From the repository root:
 
 ```bash
-composer install       # no runtime dependencies
-kcode init             # install the pinned toolchain into .kcode/
-composer check         # style, PHPStan max, Psalm 2 and 1 (strict), all suites
-composer security      # known vulnerabilities in the toolchain
-composer sbom          # CycloneDX 1.5 SBOM
+composer install            # no runtime dependencies
+kcode init                  # install the pinned toolchain into .kcode/
+composer check              # style, PHPStan max, Psalm 1, all suites
+kcode spec:check            # the configuration KaririCode Specification 4.5.0 asks for
+kcode docs:examples:run     # every PHP example of the README and docs/
+composer security           # known vulnerabilities in the toolchain
+composer sbom               # CycloneDX 1.5 SBOM
 ```
 
 ## Documentation
 
 - [SPEC-001: kariricode/contract 2.12.0](docs/spec/SPEC-001-contract.md)
-- [Architecture decision records](docs/adr) (8)
+- [Architecture decision records](docs/adr) (9)
+- [QD-V450 Compliance — kariricode/contract 2.12.3](docs/quality/QD-V450-COMPLIANCE.md)
 - [QD-V40 Compliance — kariricode/contract 2.12.0](docs/quality/QD-V40-COMPLIANCE.md)
 - [kariricode/contract — Documentation](docs/README.md)
 
