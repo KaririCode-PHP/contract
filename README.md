@@ -416,7 +416,7 @@ all of them on PHP 8.4. Migration of the consumers: SPEC-001 §8.
 
 ### ARFA 1.3 compliance
 
-Conformance level 1 (`extra.arfa` in `composer.json`).
+Conformance level 1 (`extra.kariricode.arfa` in `composer.json`).
 
 | Principle | In this package |
 |---|---|

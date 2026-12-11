@@ -698,7 +698,7 @@ renumbering.
 | Exception families (§8.4) | markers without members under one root; the root keeps its suffix (E-035) | `theExceptionFamiliesAreMemberFreeMarkersUnderOneRoot`, `namesCarryNoInterfaceSuffixNorVagueNoun` |
 | Deprecations | the four inherited DI contracts name 2.11.0 and their removal in 3.0.0 | `theInheritedDiContractsAreDeprecatedForRemovalIn300` |
 | Supply chain (§32) | committed lock file, audit, SBOM, CI pinned by SHA | ADR-006; `composer validate --strict`, `composer security`, `composer sbom` |
-| Levels declared (G4) | `extra.arfa.level` and `extra.asvs.level` | `composerDeclaresTheArfaAndAsvsLevels` |
+| Levels declared (G4, E-044) | `extra.kariricode.arfa.level` and `extra.kariricode.asvs.level`, and nothing directly under `extra` | `composerDeclaresTheArfaAndAsvsLevels` |
 
 ## 11. Inherited Deviations (3.0.0)
 
