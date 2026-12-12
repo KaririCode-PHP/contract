@@ -1,15 +1,15 @@
-# SPEC-001: kariricode/contract 2.12.0
+# SPEC-001: kariricode/contract 2.13.0
 
 | Field | Value |
 |---|---|
 | Status | Accepted (content); quality gate PENDING — see QD-V40-COMPLIANCE |
 | Date | 2026-09-30 |
-| Component | kariricode/contract 2.12.0 |
+| Component | kariricode/contract 2.13.0 |
 | Authors | Walmir Silva <walmir.silva@kariricode.org> |
 | Standards | ARFA 1.3 (level 1); KaririCode Code Quality Directive V4.0 |
 | Error codes | none: the package declares interfaces and throws nothing |
 | PHP | ^8.4 |
-| Base | 2.8.6 Packagist dist, reference `35935418be93009a1ce389460e6fbf87353f0dd7`; 2.9.0 release tarball, SHA-256 `86b11923ea913650a8c4a3e877be4c734057ace9b40d0e434ba985f1b2946217`; 2.10.0 release tarball, SHA-256 `7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4`; 2.11.0 commit `62dea5b1b093720292596fface927dac92d7a2ea` on main |
+| Base | 2.8.6 Packagist dist, reference `35935418be93009a1ce389460e6fbf87353f0dd7`; 2.9.0 release tarball, SHA-256 `86b11923ea913650a8c4a3e877be4c734057ace9b40d0e434ba985f1b2946217`; 2.10.0 release tarball, SHA-256 `7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4`; 2.11.0 commit `62dea5b1b093720292596fface927dac92d7a2ea` on main; 2.12.3 signed tag, commit `14b1de474fdb6767243cc6c6d02d76269f862d6c` |
 
 ## 1. Scope
 
@@ -19,7 +19,8 @@ without depending on each other (ADR-001). 2.9.0 added five interfaces to
 the 2.8.6 package (ADR-002, ADR-003); 2.10.0 adds five resilience ports
 (ADR-004); 2.10.1 changed documentation and tests only; 2.11.0 adds the
 cross-cutting contracts of ADR-005 and the supply chain of ADR-006; 2.12.0
-adds the property inspection contracts of ADR-007. No type of an earlier
+adds the property inspection contracts of ADR-007; 2.13.0 adds the result
+contracts of ADR-010. No type of an earlier
 release lost or changed a member; `CallNotPermittedException`
 gained the member-free supertype `Exception\Runtime` (§4).
 
@@ -238,12 +239,46 @@ interface PropertyChangeApplier
 | `applyChanges()` failures | an unknown, static or parent's private name, a value of the wrong type, or an object reflection cannot instantiate (an enum) is a `Runtime` fault; a set hook's exception reaches the caller unchanged | `anUnknownPropertyIsARuntimeFault`, `aStaticPropertyCannotBeChanged`, `aParentsPrivatePropertyCannotBeNamed`, `aValueOfTheWrongTypeIsARuntimeFault`, `anEnumCannotBeCopied`, `anExceptionFromASetHookPropagatesUnchanged` |
 | together | inspect, process, apply: a readonly DPO comes back sanitized as a new instance | `aReadonlyDpoIsSanitizedByInspectingThenApplyingACopy` |
 
+### 2.5 In 2.13.0 (ADR-010)
+
+```php
+namespace KaririCode\Contract\Result;
+interface ValidationResult
+{
+    public bool $isValid { get; }
+    public array $errors { get; }        // list<ValidationError>
+}
+interface ValidationError
+{
+    public string $field { get; }
+    public string $code { get; }
+    public string $message { get; }
+}
+interface SanitizationResult
+{
+    public array $sanitized { get; }     // array<array-key, mixed>
+}
+interface TransformationResult
+{
+    public array $transformed { get; }   // array<array-key, mixed>
+}
+```
+
+| Member | Semantics | Verified by |
+|---|---|---|
+| `ValidationResult` | `$isValid` is true exactly when `$errors` is empty; `$errors` keeps the order in which the rules ran; a pass that found nothing is a valid result, never null | `aPassThatFoundNothingIsValidAndHasNoErrors`, `everyBrokenRuleIsKeptInTheOrderTheRulesRan` |
+| `ValidationResult` implementations | an immutable result (properties set once in the constructor, `merge()` returning a new result) and a collector (list written only from inside, `$isValid` derived by a get hook) both satisfy it, and one consumer reads both the same way | `aConsumerTypedAgainstTheContractReadsEitherImplementation`, `anImmutableResultCombinesIntoANewOneAndLeavesBothSidesAlone`, `aCollectorDerivesTheFlagWithAHookAndAloneWritesItsList`, `aReadonlyClassSatisfiesThePropertiesWithoutHooks` |
+| no mutator | the contracts declare properties only; building a result stays with the implementation | `theContractsDeclareNoMutator` |
+| `ValidationError` | the field as the caller named it (a dotted path for nested data), a stable code, a plain-text message that never repeats the rejected value; immutable | `anErrorNamesTheFieldTheCodeAndTheMessage`, `anErrorCannotBeChanged`, `ValidationErrorTest::aReadonlyClassSatisfiesThePropertiesWithoutHooks` |
+| `SanitizationResult`, `TransformationResult` | the same keys as the input; a field without rules keeps its value; one get-only property each, no method | `sanitizingKeepsTheShapeAndTheFieldsWithoutRules`, `transformingKeepsTheShapeAndTheFieldsWithoutRules`, `aReadonlyClassSatisfiesEachDataPropertyWithoutHooks` |
+| together (ARFA 1.3, Algorithm 3) | sanitize, validate, and transform and construct only when nothing was rejected | `theFourPhasesComposeThroughTheContracts`, `rejectedInputIsNeitherTransformedNorConstructed` |
+
 ## 3. Inventory
 
-79 types in 21 namespaces: 78 interfaces and one inherited abstract class.
+83 types in 22 namespaces: 82 interfaces and one inherited abstract class.
 175 public methods (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from
-2.11.0, 3 from 2.12.0) and ten interface properties (one from 2.9.0, five
-from 2.10.0, four from 2.11.0).
+2.11.0, 3 from 2.12.0) and seventeen interface properties (one from 2.9.0,
+five from 2.10.0, four from 2.11.0, seven from 2.13.0).
 
 ### 3.1 Namespaces
 
@@ -265,6 +300,7 @@ from 2.10.0, four from 2.11.0).
 | `Processor` | `ConfigurableProcessor`, `Pipeline`, `ProcessingResult`, `Processor`, `ProcessorBuilder`, `ProcessorRegistry`, `ProcessorValidator`, `ValidatableProcessor` | ≤ 2.8.6 |
 | `Processor\Attribute` | `BaseProcessorAttribute`, `CustomizableMessageAttribute`, `ProcessableAttribute` | ≤ 2.8.6 |
 | `Resilience` | `CallNotPermittedException` (2.9.0), `CallPermit` (2.10.0), `CircuitBreaker` (2.9.0), `ManualCircuitBreaker` (2.10.0), `RateLimitDecision` (2.10.0), `RateLimiter` (2.10.0), `RetryPolicy` (2.10.0) | 2.9.0, 2.10.0 |
+| `Result` | `SanitizationResult`, `TransformationResult`, `ValidationError`, `ValidationResult` | 2.13.0 |
 | `Sanitizer` | `Sanitizer` | ≤ 2.8.6 |
 | `Security` | `Identity` | 2.11.0 |
 | `Serializer` | `Serializer` | ≤ 2.8.6 |
@@ -429,6 +465,15 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 | `RateLimiter` | 2.10.0 | interface | — | `attempt(string $key, int $cost = 1): Resilience\RateLimitDecision`<br>`peek(string $key): Resilience\RateLimitDecision`<br>`reset(string $key): void` |
 | `RetryPolicy` | 2.10.0 | interface | — | `shouldRetry(Throwable $error, int $attempt): bool`<br>`delayMilliseconds(Throwable $error, int $attempt): int` |
 
+**`Result`**
+
+| Type | Since | Kind | Extends | Members |
+|---|---|---|---|---|
+| `SanitizationResult` | 2.13.0 | interface | — | `array $sanitized { get; }` |
+| `TransformationResult` | 2.13.0 | interface | — | `array $transformed { get; }` |
+| `ValidationError` | 2.13.0 | interface | — | `string $field { get; }`<br>`string $code { get; }`<br>`string $message { get; }` |
+| `ValidationResult` | 2.13.0 | interface | — | `bool $isValid { get; }`<br>`array $errors { get; }` |
+
 **`Sanitizer`**
 
 | Type | Since | Kind | Extends | Members |
@@ -480,6 +525,11 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 - **2.11.0 snapshot.** `tests/Compatibility/fixtures/2.11.0.json`, captured
   from commit `62dea5b…` on main before 2.12.0 changed anything (2.11.0 had
   no tag yet): 76 types.
+- **2.12.3 snapshot.** `tests/Compatibility/fixtures/2.12.3.json`, captured
+  in CI run 49022287397 (PHP 8.4.28) from the `src/` of the signed tag
+  `v2.12.3` (commit `14b1de4…`) before 2.13.0 changed anything: 79 types,
+  SHA-256 of the file
+  `c9e827f15f2f5f01ae3b7a90d7569f0408a7b39c7566b142e3a215fedbe63221`.
 - **Supertypes.** A type may gain a supertype only when the supertype
   brings no method or property the type did not already have
   (`aSupertypeMayBeAddedOnlyWhenItBringsNoMember`). `CallNotPermittedException`
@@ -504,8 +554,9 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
   exists, because nothing can depend on a name never published.
 - A parameterless accessor is an interface property `{ get; }`:
   `CallNotPermittedException::$retryAfterSeconds` (2.9.0) and the five
-  properties of `RateLimitDecision` (2.10.0). A `readonly` property satisfies
-  them (§9).
+  properties of `RateLimitDecision` (2.10.0), the four of `Identity`
+  (2.11.0) and the seven of the `Result` contracts (2.13.0). A `readonly`
+  property satisfies them (§9).
 - None of the Configurator ADR-007 contracts declares a `get*` method without
   parameters. `namespace()`, `defaults()` and `schema()` are parameterless
   named queries and keep the signatures every Configurator provider
@@ -535,6 +586,10 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 | `unit` | `tests/Unit` | 101 tests, 3,452 assertions | a minimal implementation of each contract added since 2.9.0 behaves as §2 states; most assertions come from sampling retry delays |
 | `compatibility` | `tests/Compatibility` | 10 tests, 56 assertions | every 2.8.6, 2.9.0, 2.10.0 and 2.11.0 type keeps its API; a supertype may be added only when it brings no member; the comparison detects differences |
 | `conformance` | `tests/Conformance` | 16 tests, 100 assertions | the rules of §10 over the whole `src/` tree; for the types added since 2.10.0, documentation criteria C1–C5 and synchronous signatures; exception markers; DI deprecations; ARFA and ASVS levels (G4) |
+
+The per-suite figures are those of 2.12.0, measured locally. 2.13.0 adds 15
+unit tests (`tests/Unit/Result`) and the two compatibility cases of the
+2.12.3 snapshot; the CI run of the pull request reports the totals.
 
 ## 8. Consumer Migration
 
@@ -628,6 +683,16 @@ the literal copy (SHA-256 of `CircuitBreaker.php`
 | validator | property-inspector `^1.0`; reads `getProcessingResultErrors()` | handler as above | report errors through the validator's own result |
 | normalizer, mapper | not published | type against the contracts when they read attributes from objects | none until then |
 
+### 8.7 Results (2.13.0)
+
+| Package | Today | With 2.13.0 | Change |
+|---|---|---|---|
+| validator 3.1.0 | `Result\ValidationResult` (`final readonly`, `$errors`, `isValid()`), `Result\ValidationError` (`$field`, `$errorCode`, `$message`, `$parameters`) | implements `Result\ValidationResult` and `Result\ValidationError` | add `public bool $isValid`, set in the constructor (E-042), and `public string $code` beside `$errorCode`; deprecate `isValid()` and `$errorCode` for the next major; require `^2.13` |
+| sanitizer 2.1.0 | `Result\SanitizationResult` with `$sanitized` | implements `Result\SanitizationResult` | `implements` only; require `^2.13` |
+| transformer 3.1.0 | `Result\TransformationResult` with `$transformed` | implements `Result\TransformationResult` | `implements` only; require `^2.13` |
+| dataflow 6.0.0 | `ValidatorBridge`, `SanitizerBridge`, `TransformerBridge` take `object` and read candidate names; the last two read `$sanitizedData` / `getSanitizedData()` (and the transformer equivalents), which sanitizer 2.0.0 and transformer 3.0.0 renamed, so they throw `StageConfigurationException` with the current engines | read the results through the contracts | `$result instanceof SanitizationResult ? $result->sanitized : …` (likewise for the other two); keep the old names as a fallback for older engines; fakes with the current shapes in the suite |
+| framework 4.x | `Preparation` phases are closures; the validation phase returns `list<PreparationError>` | the phases may return the contracts | a sanitize or transform phase that returns a result is unwrapped; a validation phase may return a `ValidationResult`, mapped to `PreparationError` (`$field`, `$code`, `$message`) |
+
 ## 9. Errata E-013 (proposed)
 
 **Problem.** Spec V4.0 allows `get` property hooks in `final readonly`
@@ -677,7 +742,7 @@ renumbering.
 | P3 Adaptive Context Awareness | not required at level 1; `CallNotPermittedException` lets callers choose a fallback | `CircuitBreakerTest` |
 | P4 Protocol Agnosticism | no transport data: a rejection carries seconds, not an HTTP status | `theContractAddsOnlyTheDelayToThrowable` |
 | P5 Continuous Observability | belongs to implementations; interfaces emit nothing | not applicable |
-| Interfaces only (or marker) | 78 interfaces; 1 inherited class listed | `onlyInterfacesAreDeclared` |
+| Interfaces only (or marker) | 82 interfaces; 1 inherited class listed | `onlyInterfacesAreDeclared` |
 | No `Interface` suffix, no `Manager` / `Helper` / `Util` | new names comply; 2 inherited listed | `namesCarryNoInterfaceSuffixNorVagueNoun` |
 | No getter without parameters | property `{ get; }` instead; 24 inherited listed | `noGetterWithoutParameters` |
 | E-001 no `toArray()` / `jsonSerialize()` | none new; 1 inherited listed | `noTypeSerializesItself` |
@@ -692,7 +757,8 @@ renumbering.
 | Static analysis | PHPStan max and Psalm 1 over the whole `src/`: 0 errors, no baseline; three inherited issues suppressed by file in `psalm.xml` (ADR-009) | `staticAnalysisRunsWithoutBaselines`, `composer phpstan`, `composer psalm` |
 | Documentation criteria C1–C5 (Spec V4.3.3 §17) on the types added since 2.10.0 | preconditions and thread-safety (C2), side effects (C3), example (C4), references (C5) | `theTypesAddedSince210DocumentTheFiveCriteria` |
 | Level 1: nothing asynchronous | no promise, fiber or generator in the signatures of the types added since 2.10.0 | `theTypesAddedSince210AreSynchronousInterfaces` |
-| Additive over 2.9.0, 2.10.0 and 2.11.0 | their APIs unchanged | `BackwardCompatibilityTest` (2.9.0, 2.10.0 and 2.11.0 snapshots) |
+| Additive over 2.9.0, 2.10.0, 2.11.0 and 2.12.3 | their APIs unchanged | `BackwardCompatibilityTest` (2.9.0, 2.10.0, 2.11.0 and 2.12.3 snapshots) |
+| Result contracts (ADR-010) | read-only results (P1); no transport type (P4); the phases of Algorithm 3 compose through them | `ValidationResultTest`, `ValidationErrorTest`, `ResultPhasesTest` |
 | Property inspection (ADR-007) | inspection never writes; the applier copies, readonly DPOs included (P1); a handler's or hook's exception keeps its family (§8.4) | `PropertyInspectorTest`, `PropertyChangeApplierTest` |
 | Supertypes added without members | `CallNotPermittedException` gains `Exception\Runtime` | `aSupertypeMayBeAddedOnlyWhenItBringsNoMember` |
 | Exception families (§8.4) | markers without members under one root; the root keeps its suffix (E-035) | `theExceptionFamiliesAreMemberFreeMarkersUnderOneRoot`, `namesCarryNoInterfaceSuffixNorVagueNoun` |
@@ -773,8 +839,16 @@ Other findings, outside the automated rules:
 - The copy-on-write semantics were measured on PHP 8.4.23 only. A later
   PHP release that changed readonly initialization through reflection
   would show up as a failing `PropertyChangeApplierTest`.
-- The CI workflow has not run on GitHub yet; every gate result here is
-  local.
+- No library implements the 2.13.0 result contracts yet; their semantics
+  rest on the unit fixtures (`Report`, `Collector`, `FieldError`,
+  `Sanitized`, `Transformed`). The break of dataflow's sanitizer and
+  transformer bridges (§8.7) was found by reading the code of the tagged
+  releases, not by running it.
+- Specification 4.6.1 §8.2 shows `ValidationResult` with `addError()` and a
+  `void` `merge()`, and builds `new ValidationError(...)` from the contract
+  namespace; this package declares the read side only and holds only
+  interfaces (ADR-010). The author of the Specification decides whether
+  §8.2 follows.
 
 ## 13. References
 
@@ -798,6 +872,12 @@ Other findings, outside the automated rules:
 - ADR-005 (proposed): shared cross-cutting contracts for 2.11.0.
 - ADR-005 (accepted) and ADR-006 of this package.
 - Semantic Versioning 2.0.0, FAQ on deprecation.
+- ADR-010 of this package; KaririCode Specification 4.6.1 §8.1, §8.2 and
+  §31, errata E-040, E-042 and E-047; ARFA 1.3 §5.3, Algorithm 3.
+- Beck, K. (1997). *Smalltalk Best Practice Patterns*. Prentice Hall —
+  Collecting Parameter.
+- IETF RFC 9110 §15.5.21 (422); RFC 9457 §3 (several errors in one
+  problem details response).
 - RFC 9110, HTTP Semantics (§10.2.3, §15.5, §15.6).
 - OpenID Connect Core 1.0 §2; OpenTelemetry Specification, "Context"; PHP-FIG PSR-11.
 - OWASP CycloneDX Specification 1.5.

@@ -19,6 +19,7 @@ The interfaces shared by KaririCode components, so they depend on contracts inst
 - [Environment and configuration](#environment-and-configuration)
 - [Cross-cutting contracts](#cross-cutting-contracts)
 - [Property inspection](#property-inspection)
+- [Results](#results)
 - [Inherited contracts](#inherited-contracts)
 - [All contracts](#all-contracts)
 - [Limits](#limits)
@@ -59,9 +60,11 @@ ADR-007. 2.10.0 added the resilience ports a processor pipeline composes:
 rate limiting (`kariricode/rate-limiter` 4.0.0), the manual permit protocol
 of the circuit breaker, and retry policies (ADR-004). 2.11.0 added the
 cross-cutting contracts the Spec requires (ADR-005) and a verifiable supply
-chain (ADR-006). 2.12.0 adds the property inspection contracts that the
+chain (ADR-006). 2.12.0 added the property inspection contracts that the
 data-processing components share with `kariricode/property-inspector`
-(ADR-007).
+(ADR-007). 2.13.0 adds the results that cross the phases of a DPO:
+sanitized data, the validation outcome and its errors, transformed data
+(ADR-010).
 
 ## Requirements
 
@@ -305,7 +308,7 @@ DPO and write the results back without depending on that package.
 // illustrative: a sanitizer's flow; $inspector, $applier and $engine are its dependencies
 $inspector->inspect($signUp, Sanitize::class, $rules);           // $rules is a PropertyAttributeHandler
 $result = $engine->sanitize($rules->values, $rules->rules);
-$clean = $applier->applyChanges($signUp, $result->sanitizedData); // a copy; validate it next
+$clean = $applier->applyChanges($signUp, $result->sanitized);     // a copy; validate it next
 ```
 
 - Inspection never writes to the object. Its own failures are
@@ -318,6 +321,73 @@ $clean = $applier->applyChanges($signUp, $result->sanitizedData); // a copy; val
   property its own); changed ones are assigned, so their set hooks run.
 - `AttributeAnalyzer`, `PropertyAccessor` and the 2.x handler getters stay
   in property-inspector: no other package needs them (ADR-007).
+
+## Results
+
+Four contracts added in 2.13.0 (ADR-010) for the data that crosses the
+phases of a DPO (ARFA 1.3, Algorithm 3): the sanitized copy, the outcome
+of validation with every error it found, and the transformed copy. Each
+component keeps its own result class and implements them; a consumer
+types against them instead of probing names with `method_exists()`.
+
+| Interface | Role |
+|---|---|
+| `Result\SanitizationResult` | `$sanitized`: the input in the same shape, each value cleaned; sanitizing rejects nothing |
+| `Result\ValidationResult` | `$isValid` and `$errors`, every broken rule in the order the rules ran; `$isValid` is true exactly when `$errors` is empty |
+| `Result\ValidationError` | `$field` as the caller named it, `$code` (stable, for clients and message catalogs), `$message` (plain text that never repeats the rejected value) |
+| `Result\TransformationResult` | `$transformed`: valid input converted for the domain, in the same shape |
+
+```php
+use KaririCode\Contract\Result\ValidationError;
+use KaririCode\Contract\Result\ValidationResult;
+
+final readonly class FieldError implements ValidationError
+{
+    public function __construct(public string $field, public string $code, public string $message) {}
+}
+
+final readonly class Outcome implements ValidationResult
+{
+    /** @var list<ValidationError> */
+    public array $errors;
+
+    public bool $isValid;
+
+    public function __construct(ValidationError ...$errors)
+    {
+        $this->errors = array_values($errors);
+        $this->isValid = $this->errors === [];
+    }
+}
+
+/** @return array<string, list<string>> every message, by field: the body of a 422 */
+function messagesByField(ValidationResult $result): array
+{
+    $messages = [];
+
+    foreach ($result->errors as $error) {
+        $messages[$error->field][] = $error->message;
+    }
+
+    return $messages;
+}
+
+$result = new Outcome(new FieldError(field: 'email', code: 'required', message: 'The email is required.'));
+
+assert(!$result->isValid);
+assert(messagesByField($result) === ['email' => ['The email is required.']]);
+assert((new Outcome())->isValid);
+```
+
+- The contracts are read-only: get-only properties, which a `final
+  readonly` class satisfies with plain readonly properties; a collector
+  that is not readonly may derive `$isValid` with a get hook instead. How a
+  result is built (`merge()`, `addError()`) stays with the implementation.
+- Transform only input that passed validation: Algorithm 3 runs the
+  transformation, and builds the DPO, only when `$errors` is empty.
+- Implementers: validator, sanitizer and transformer, each in its next
+  minor release. Consumers: dataflow's bridges and the framework's
+  `Preparation` (SPEC-001 §8.7).
 
 ## Inherited contracts
 
@@ -350,7 +420,7 @@ it (the case since 2.8.6). Do not type against it.
 
 ## All contracts
 
-79 types in 21 namespaces; the full signatures are in SPEC-001 §3.
+83 types in 22 namespaces; the full signatures are in SPEC-001 §3.
 
 | Namespace | Types | Since |
 |---|---|---|
@@ -370,6 +440,7 @@ it (the case since 2.8.6). Do not type against it.
 | `Processor` | `ConfigurableProcessor`, `Pipeline`, `ProcessingResult`, `Processor`, `ProcessorBuilder`, `ProcessorRegistry`, `ProcessorValidator`, `ValidatableProcessor` | ≤ 2.8.6 |
 | `Processor\Attribute` | `BaseProcessorAttribute`, `CustomizableMessageAttribute`, `ProcessableAttribute` | ≤ 2.8.6 |
 | `Resilience` | `CallNotPermittedException` (2.9.0), `CallPermit` (2.10.0), `CircuitBreaker` (2.9.0), `ManualCircuitBreaker` (2.10.0), `RateLimitDecision` (2.10.0), `RateLimiter` (2.10.0), `RetryPolicy` (2.10.0) | 2.9.0, 2.10.0 |
+| `Result` | `SanitizationResult`, `TransformationResult`, `ValidationError`, `ValidationResult` | 2.13.0 |
 | `Sanitizer` | `Sanitizer` | ≤ 2.8.6 |
 | `Security` | `Identity` | 2.11.0 |
 | `Serializer` | `Serializer` | ≤ 2.8.6 |
@@ -410,8 +481,9 @@ docs/adr/  docs/spec/  docs/quality/
 - The package depends on PHP only; every other package depends on it, never
   the reverse.
 - The API snapshots (`tests/Compatibility/fixtures/2.8.6.json`,
-  `2.9.0.json`, `2.10.0.json` and `2.11.0.json`) were captured by Reflection
-  before the next release changed anything; `dump-api.php` regenerates them.
+  `2.9.0.json`, `2.10.0.json`, `2.11.0.json` and `2.12.3.json`) were
+  captured by Reflection before the next release changed anything;
+  `dump-api.php` regenerates them.
 - Inherited source and tests are frozen: PHP CS Fixer skips them, and the
   three Psalm issues they still raise are suppressed by file in `psalm.xml`,
   each with its reason; there is no static analysis baseline (ADR-009).
@@ -439,6 +511,7 @@ docs/adr/  docs/spec/  docs/quality/
  property-inspector 3.0 (planned) ─▶ Inspection\PropertyInspector,
                                     Inspection\PropertyChangeApplier ◀─ sanitizer, transformer, serializer, validator
  the processors' handlers ────────▶ Inspection\PropertyAttributeHandler ◀─ property-inspector
+ validator, sanitizer, transformer (next minors) ─▶ Result\*   ◀─ dataflow (bridges), framework (Preparation)
 ```
 
 Cache and events between packages go through PSR-16 and PSR-14, not
@@ -456,11 +529,11 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.5.0 |
+| KaririCode Specification | 4.6.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
-The gates and their latest results: [QD-V450-COMPLIANCE](docs/quality/QD-V450-COMPLIANCE.md).
+The gates and their latest results: [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md).
 
 ### ARFA 1.3 compliance
 
@@ -506,12 +579,12 @@ locked toolchain, not in CI.
 
 ## Compatibility
 
-Every one of the 79 types is `@api`: within 2.x, a release does not remove
+Every one of the 83 types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
 a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
-checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0 and
-2.11.0. A deprecation names its replacement and the major release that
+checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
+2.11.0 and 2.12.3. A deprecation names its replacement and the major release that
 removes it. Not covered: docblock prose and the inherited deviations listed
 under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.
@@ -543,8 +616,9 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Documentation
 
-- [SPEC-001: kariricode/contract 2.12.0](docs/spec/SPEC-001-contract.md)
-- [Architecture decision records](docs/adr) (9)
+- [SPEC-001: kariricode/contract 2.13.0](docs/spec/SPEC-001-contract.md)
+- [Architecture decision records](docs/adr) (10)
+- [QD-V460 Compliance — kariricode/contract 2.x-dev, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V450 Compliance — kariricode/contract 2.12.3](docs/quality/QD-V450-COMPLIANCE.md)
 - [QD-V40 Compliance — kariricode/contract 2.12.0](docs/quality/QD-V40-COMPLIANCE.md)
 - [kariricode/contract — Documentation](docs/README.md)
