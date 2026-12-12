@@ -3,6 +3,15 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [2.14.1] — 2026-12-12
+
+The public API and the source are those of 2.14.0. The tag v2.14.0 was
+first created before its pull request was merged, on the commit of 2.13.0,
+and Packagist keeps that commit for the version: it blocks a tag that moves
+(re-tag protection). `composer require kariricode/contract:2.14.0` therefore
+installs the API of 2.13.0. 2.14.1 is the release of everything listed
+under 2.14.0; require `^2.14.1`.
+
 ## [2.14.0] — 2026-12-12
 
 Adds six interfaces, the vocabulary of the protocol-agnostic error model
