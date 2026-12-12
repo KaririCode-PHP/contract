@@ -1,6 +1,6 @@
 # kariricode/contract — Documentation
 
-Index of the design records for version 2.13.0. Read them in this order: the
+Index of the design records for version 2.14.0. Read them in this order: the
 specification states what the package contains and promises, the ADRs state
 why, and the quality record states what has been verified.
 
@@ -17,6 +17,7 @@ why, and the quality record states what has been verified.
 | [ADR-008](adr/ADR-008-toolchain-through-kcode.md) | Decision | toolchain through KaririCode Devkit with the root configs; tools pinned in devkit.php; amends ADR-006 |
 | [ADR-009](adr/ADR-009-compatibility-promise.md) | Decision | every type is `@api`; analysis without baselines; the inherited deviations that stay until 3.0.0 |
 | [ADR-010](adr/ADR-010-result-contracts.md) | Decision | result contracts for validation, sanitization and transformation, read side only; the router's request types wait for a consumer |
+| [ADR-011](adr/ADR-011-failure-families.md) | Decision | failure families of the protocol-agnostic error model (Specification ADR-001): `Unauthenticated`, `PermissionDenied`, and `Conflict`, `ResourceExhausted`, `DeadlineExceeded` under `Runtime`; `ClientSafe` for the caller's text |
 | [QD-V450-COMPLIANCE](quality/QD-V450-COMPLIANCE.md) | Quality record | gates against Spec 4.5.0, the examples run, the tiers, open documentation items |
 | [QD-V40-COMPLIANCE](quality/QD-V40-COMPLIANCE.md) | Quality record | gates and local evidence for 2.12.0, 3.0.0 items |
 
@@ -30,7 +31,7 @@ why, and the quality record states what has been verified.
 
  Resilience      ◀── circuit-breaker 4.0.0, rate-limiter 4.0.0 (implement; async-helper planned for RetryPolicy)
                  ◀── processor-pipeline, dataflow, observability, authenticator, async (consume)
- Exception       ◀── every component's exceptions (implement) · edge error handling (consume)
+ Exception       ◀── every component's exceptions (implement) · exception's classification, the protocol edges (consume)
  DI              ◀── dependency-injection (implements) · every component's provider
  Security        ◀── authenticator (implements) · authorization, router, graphql, grpc, websocket, sse
  Context         ◀── runtime, observability (implement) · observability, tenancy, authenticator

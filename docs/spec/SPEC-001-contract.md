@@ -1,15 +1,15 @@
-# SPEC-001: kariricode/contract 2.13.0
+# SPEC-001: kariricode/contract 2.14.0
 
 | Field | Value |
 |---|---|
 | Status | Accepted (content); quality gate PENDING — see QD-V40-COMPLIANCE |
 | Date | 2026-09-30 |
-| Component | kariricode/contract 2.13.0 |
+| Component | kariricode/contract 2.14.0 |
 | Authors | Walmir Silva <walmir.silva@kariricode.org> |
 | Standards | ARFA 1.3 (level 1); KaririCode Code Quality Directive V4.0 |
 | Error codes | none: the package declares interfaces and throws nothing |
 | PHP | ^8.4 |
-| Base | 2.8.6 Packagist dist, reference `35935418be93009a1ce389460e6fbf87353f0dd7`; 2.9.0 release tarball, SHA-256 `86b11923ea913650a8c4a3e877be4c734057ace9b40d0e434ba985f1b2946217`; 2.10.0 release tarball, SHA-256 `7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4`; 2.11.0 commit `62dea5b1b093720292596fface927dac92d7a2ea` on main; 2.12.3 signed tag, commit `14b1de474fdb6767243cc6c6d02d76269f862d6c` |
+| Base | 2.8.6 Packagist dist, reference `35935418be93009a1ce389460e6fbf87353f0dd7`; 2.9.0 release tarball, SHA-256 `86b11923ea913650a8c4a3e877be4c734057ace9b40d0e434ba985f1b2946217`; 2.10.0 release tarball, SHA-256 `7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4`; 2.11.0 commit `62dea5b1b093720292596fface927dac92d7a2ea` on main; 2.12.3 signed tag, commit `14b1de474fdb6767243cc6c6d02d76269f862d6c`; 2.13.0 tag, commit `ed1bd0f6f24398b6c46a6c59874d3197841065ee` |
 
 ## 1. Scope
 
@@ -20,7 +20,9 @@ the 2.8.6 package (ADR-002, ADR-003); 2.10.0 adds five resilience ports
 (ADR-004); 2.10.1 changed documentation and tests only; 2.11.0 adds the
 cross-cutting contracts of ADR-005 and the supply chain of ADR-006; 2.12.0
 adds the property inspection contracts of ADR-007; 2.13.0 adds the result
-contracts of ADR-010. No type of an earlier
+contracts of ADR-010; 2.14.0 adds the failure families of ADR-011, the
+vocabulary of KaririCode Specification ADR-001 (protocol-agnostic error
+model). No type of an earlier
 release lost or changed a member; `CallNotPermittedException`
 gained the member-free supertype `Exception\Runtime` (§4).
 
@@ -273,12 +275,39 @@ interface TransformationResult
 | `SanitizationResult`, `TransformationResult` | the same keys as the input; a field without rules keeps its value; one get-only property each, no method | `sanitizingKeepsTheShapeAndTheFieldsWithoutRules`, `transformingKeepsTheShapeAndTheFieldsWithoutRules`, `aReadonlyClassSatisfiesEachDataPropertyWithoutHooks` |
 | together (ARFA 1.3, Algorithm 3) | sanitize, validate, and transform and construct only when nothing was rejected | `theFourPhasesComposeThroughTheContracts`, `rejectedInputIsNeitherTransformedNorConstructed` |
 
+### 2.6 In 2.14.0 (ADR-011)
+
+```php
+namespace KaririCode\Contract\Exception;
+interface Unauthenticated extends ExceptionInterface {}
+interface PermissionDenied extends ExceptionInterface {}
+interface Conflict extends Runtime {}
+interface ResourceExhausted extends Runtime
+{
+    public ?int $retryAfterSeconds { get; }
+}
+interface DeadlineExceeded extends Runtime {}
+interface ClientSafe extends ExceptionInterface
+{
+    public function clientMessage(): string;
+}
+```
+
+| Member | Semantics | Verified by |
+|---|---|---|
+| families | an ecosystem exception belongs to exactly one of eight families; `Unauthenticated` and `PermissionDenied` are roots, markers without members | `anEcosystemExceptionBelongsToExactlyOneFamily`, `theExceptionFamiliesAreMemberFreeMarkersUnderOneRoot` |
+| subfamilies of `Runtime` | `Conflict`, `ResourceExhausted` and `DeadlineExceeded` extend `Runtime` directly, so a `catch (Runtime)` still catches them; only `ResourceExhausted` adds a member | `theSubfamiliesAreRuntimeFaultsThatACatchOfRuntimeStillCatches`, `theSubfamiliesOfRuntimeExtendItDirectlyAndAddAtMostTheirDelay` |
+| `ResourceExhausted::$retryAfterSeconds` | whole seconds, at least 1 when known, null when unknown; read-only; a readonly property satisfies it | `anExhaustedQuotaKeepsItsDelayOrSaysItIsUnknown` |
+| one answer per protocol | an HTTP edge and a gRPC edge that know only the families give each failure the answer of Specification ADR-001 | `anEdgeMapsEachFamilyWithoutKnowingTheComponent`, `aSecondProtocolMapsTheSameFailureOnItsOwn` |
+| `ClientSafe::clientMessage()` | the same text on every call, apart from the message for logs; shown in place of the generic text except for `Runtime` itself, `Configuration` and `ContainerFailure`; names no family | `aClientSafeExceptionKeepsTheTextForTheCallerApartFromTheLogMessage`, `aClientSafeTextReplacesTheGenericOneOnlyWhereTheModelAllowsIt`, `clientSafeAddsTheCallersTextAndNamesNoFamily` |
+
 ## 3. Inventory
 
-83 types in 22 namespaces: 82 interfaces and one inherited abstract class.
-175 public methods (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from
-2.11.0, 3 from 2.12.0) and seventeen interface properties (one from 2.9.0,
-five from 2.10.0, four from 2.11.0, seven from 2.13.0).
+89 types in 22 namespaces: 88 interfaces and one inherited abstract class.
+176 public methods (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from
+2.11.0, 3 from 2.12.0, 1 from 2.14.0) and eighteen interface properties
+(one from 2.9.0, five from 2.10.0, four from 2.11.0, seven from 2.13.0, one
+from 2.14.0).
 
 ### 3.1 Namespaces
 
@@ -292,7 +321,7 @@ five from 2.10.0, four from 2.11.0, seven from 2.13.0).
 | `DataStructure\Behavioral` | `Comparable`, `Countable`, `Indexable`, `IterableCollection`, `Iterator`, `Modifiable`, `Searchable`, `Sortable` | ≤ 2.8.6 |
 | `DataStructure\Structural` | `BPlusTreeCollection`, `Collection`, `Serializable` | ≤ 2.8.6 |
 | `Environment` | `EnvironmentResolver` | 2.9.0 |
-| `Exception` | `Configuration`, `ContainerFailure`, `ExceptionInterface`, `NotFound`, `Protocol`, `Runtime`, `Validation` | 2.11.0 |
+| `Exception` | `ClientSafe` (2.14.0), `Configuration`, `Conflict` (2.14.0), `ContainerFailure`, `DeadlineExceeded` (2.14.0), `ExceptionInterface`, `NotFound`, `PermissionDenied` (2.14.0), `Protocol`, `ResourceExhausted` (2.14.0), `Runtime`, `Unauthenticated` (2.14.0), `Validation` | 2.11.0, 2.14.0 |
 | `Inspection` | `PropertyAttributeHandler`, `PropertyChangeApplier`, `PropertyInspector` | 2.12.0 |
 | `Logging` | `LogFormatter`, `LogHandler`, `LogLevel`, `LogProcessor`, `LogRotator`, `Logger`, `LoggerExtendedInterface`, `LoggingManager` | ≤ 2.8.6 |
 | `Logging\Behavioral` | `Configurable`, `Loggable`, `LoggerConfigurable` | ≤ 2.8.6 |
@@ -385,12 +414,18 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 
 | Type | Since | Kind | Extends | Members |
 |---|---|---|---|---|
+| `ClientSafe` | 2.14.0 | interface | `Exception\ExceptionInterface` | `clientMessage(): string` |
 | `Configuration` | 2.11.0 | interface | `Exception\ExceptionInterface` | — (marker) |
+| `Conflict` | 2.14.0 | interface | `Exception\Runtime` | — (marker) |
 | `ContainerFailure` | 2.11.0 | interface | `Exception\ExceptionInterface` | — (marker) |
+| `DeadlineExceeded` | 2.14.0 | interface | `Exception\Runtime` | — (marker) |
 | `ExceptionInterface` | 2.11.0 | interface | `\Throwable` | — (marker) |
 | `NotFound` | 2.11.0 | interface | `Exception\ExceptionInterface` | — (marker) |
+| `PermissionDenied` | 2.14.0 | interface | `Exception\ExceptionInterface` | — (marker) |
 | `Protocol` | 2.11.0 | interface | `Exception\ExceptionInterface` | — (marker) |
+| `ResourceExhausted` | 2.14.0 | interface | `Exception\Runtime` | `?int $retryAfterSeconds { get; }` |
 | `Runtime` | 2.11.0 | interface | `Exception\ExceptionInterface` | — (marker) |
+| `Unauthenticated` | 2.14.0 | interface | `Exception\ExceptionInterface` | — (marker) |
 | `Validation` | 2.11.0 | interface | `Exception\ExceptionInterface` | — (marker) |
 
 **`Inspection`**
@@ -555,12 +590,15 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 - A parameterless accessor is an interface property `{ get; }`:
   `CallNotPermittedException::$retryAfterSeconds` (2.9.0) and the five
   properties of `RateLimitDecision` (2.10.0), the four of `Identity`
-  (2.11.0) and the seven of the `Result` contracts (2.13.0). A `readonly`
+  (2.11.0), the seven of the `Result` contracts (2.13.0) and
+  `ResourceExhausted::$retryAfterSeconds` (2.14.0). A `readonly`
   property satisfies them (§9).
 - None of the Configurator ADR-007 contracts declares a `get*` method without
   parameters. `namespace()`, `defaults()` and `schema()` are parameterless
   named queries and keep the signatures every Configurator provider
-  implements (ADR-003 §3).
+  implements (ADR-003 §3). `ClientSafe::clientMessage()` (2.14.0) is one
+  too, for the same reason: the authenticator and graphql already implement
+  it as a method (ADR-011).
 
 - `Exception\ExceptionInterface` keeps the suffix under E-035 (sanctioned
   root contract); the conformance test lists it as the only exception.
@@ -589,7 +627,10 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 
 The per-suite figures are those of 2.12.0, measured locally. 2.13.0 adds 15
 unit tests (`tests/Unit/Result`) and the two compatibility cases of the
-2.12.3 snapshot; the CI run of the pull request reports the totals.
+2.12.3 snapshot; 2.14.0 adds the cases of the new families to
+`ExceptionFamiliesTest`, two conformance tests and the two compatibility
+cases of the 2.13.0 snapshot. The CI run of each pull request reports the
+totals.
 
 ## 8. Consumer Migration
 
@@ -693,6 +734,24 @@ the literal copy (SHA-256 of `CircuitBreaker.php`
 | dataflow 6.0.0 | `ValidatorBridge`, `SanitizerBridge`, `TransformerBridge` take `object` and read candidate names; the last two read `$sanitizedData` / `getSanitizedData()` (and the transformer equivalents), which sanitizer 2.0.0 and transformer 3.0.0 renamed, so they throw `StageConfigurationException` with the current engines | read the results through the contracts | `$result instanceof SanitizationResult ? $result->sanitized : …` (likewise for the other two); keep the old names as a fallback for older engines; fakes with the current shapes in the suite |
 | framework 4.x | `Preparation` phases are closures; the validation phase returns `list<PreparationError>` | the phases may return the contracts | a sanitize or transform phase that returns a result is unwrapped; a validation phase may return a `ValidationResult`, mapped to `PreparationError` (`$field`, `$code`, `$message`) |
 
+### 8.8 Failure families (2.14.0)
+
+Each change is additive for the package that makes it: a class gains an
+interface, or a supertype it already had under another name. The answers
+each family gets on each protocol come from KaririCode Specification
+ADR-001 and from kariricode/exception, which classifies them.
+
+| Package | Today | With 2.14.0 | Change |
+|---|---|---|---|
+| kariricode/exception 2.0.6 | six family bases; no classification | classifies by family | `Category` and `Failure` for every family, `ClientSafe` read for the caller's text (its next minor); require `^2.14` |
+| authenticator | `AuthenticationException`, `LoginFailedException`, `MfaFailedException`, `TokenRevokedException` implement `ExceptionInterface` only; `RateLimitExceededException` likewise; `AuthenticationException::clientMessage()` | `Unauthenticated`, `ResourceExhausted`, `ClientSafe` | `implements` on each; the rate-limit exception exposes `$retryAfterSeconds`; require `^2.14` |
+| tenancy | `TenantNotActiveException` extends the `Validation` base; its middleware answers 403 by hand | `PermissionDenied` | the exception moves to `PermissionDenied` (its family changes: callers that caught it as `Validation` are told in the changelog); the middleware stops mapping it |
+| authorization | denials are `AuthorizationResult`s | `PermissionDenied` where a guard throws | a guard that cannot return the result throws an exception of this family |
+| orm | `OptimisticLockException` extends the `Runtime` base | `Conflict` | `implements Conflict`; still a `Runtime` |
+| async-primitives | `TimeoutException` extends the `Runtime` base | `DeadlineExceeded` | `implements DeadlineExceeded`; still a `Runtime` |
+| service-client | `TransportException::timeout()` is a `Runtime` | `DeadlineExceeded` for the timeout | a timeout exception of its own that implements `DeadlineExceeded`, or the existing one, as its ADR decides |
+| graphql | its own `Contract\ClientSafe` (`clientMessage()`, `extensions()`) | reads `Exception\ClientSafe` too | `Execution\Run` shows `clientMessage()` of either; `extensions()` stays GraphQL's |
+
 ## 9. Errata E-013 (proposed)
 
 **Problem.** Spec V4.0 allows `get` property hooks in `final readonly`
@@ -762,6 +821,7 @@ renumbering.
 | Property inspection (ADR-007) | inspection never writes; the applier copies, readonly DPOs included (P1); a handler's or hook's exception keeps its family (§8.4) | `PropertyInspectorTest`, `PropertyChangeApplierTest` |
 | Supertypes added without members | `CallNotPermittedException` gains `Exception\Runtime` | `aSupertypeMayBeAddedOnlyWhenItBringsNoMember` |
 | Exception families (§8.4) | markers without members under one root; the root keeps its suffix (E-035) | `theExceptionFamiliesAreMemberFreeMarkersUnderOneRoot`, `namesCarryNoInterfaceSuffixNorVagueNoun` |
+| Failure families (ADR-011) | eight families and three subfamilies of `Runtime`; no transport value in any signature (P4); one answer per protocol, set outside the contract by Specification ADR-001 | `ExceptionFamiliesTest`, `theSubfamiliesOfRuntimeExtendItDirectlyAndAddAtMostTheirDelay`, `clientSafeAddsTheCallersTextAndNamesNoFamily` |
 | Deprecations | the four inherited DI contracts name 2.11.0 and their removal in 3.0.0 | `theInheritedDiContractsAreDeprecatedForRemovalIn300` |
 | Supply chain (§32) | committed lock file, audit, SBOM, CI pinned by SHA | ADR-006; `composer validate --strict`, `composer security`, `composer sbom` |
 | Levels declared (G4, E-044) | `extra.kariricode.arfa.level` and `extra.kariricode.asvs.level`, and nothing directly under `extra` | `composerDeclaresTheArfaAndAsvsLevels` |
@@ -887,3 +947,8 @@ Other findings, outside the automated rules:
   `ReflectionClass::newInstanceWithoutConstructor()`,
   `ReflectionProperty::getAttributes()` and `ReflectionProperty::setRawValue()`.
 - Gamma, Helm, Johnson and Vlissides (1994), *Design Patterns* — Visitor.
+- ADR-011 of this package; KaririCode Specification ADR-001
+  (protocol-agnostic error model) and 4.6.1 §8.1, §8.3, §8.4, §23.6; gRPC,
+  *Status codes and their use in gRPC*; Google AIP-193; IETF RFC 9110
+  §11.6.1, §15.5.2, §15.5.4, §15.5.10, §15.6.5 and RFC 6585 §4; MITRE
+  CWE-209 and CWE-1445.
