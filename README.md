@@ -663,12 +663,12 @@ toolchain, on the source of 2.13.0.
 
 ## Compatibility
 
-Every one of the 83 types is `@api`: within 2.x, a release does not remove
+Every one of the 89 types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
 a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
 checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
-2.11.0 and 2.12.3. A deprecation names its replacement and the major release that
+2.11.0, 2.12.3 and 2.13.0. A deprecation names its replacement and the major release that
 removes it. Not covered: docblock prose and the inherited deviations listed
 under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.

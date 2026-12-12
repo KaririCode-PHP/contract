@@ -22,6 +22,9 @@ Adds six interfaces, the vocabulary of the protocol-agnostic error model
   signature the authenticator and graphql already implement.
 - ADR-011; SPEC-001 §2.6 and §8.8; the README's *Failures* section with a
   runnable example.
+- `tests/Compatibility/fixtures/2.13.0.json`: the API of the tag v2.13.0,
+  captured in CI; `BackwardCompatibilityTest` now holds 2.14.0 to it as
+  well, which brings the result contracts under the check.
 
 ### Changed
 
