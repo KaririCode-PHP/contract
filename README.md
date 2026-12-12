@@ -559,23 +559,26 @@ tier on every type (Spec 4.5.0 §32.3); no static analysis baseline.
 
 ### Metrics
 
-Measured on 2026-12-11 with PHP 8.4.28, KaririCode Devkit 1.6.0 and the
-locked toolchain, not in CI.
+Measured in [CI run 49022796860](https://github.com/KaririCode-PHP/contract/actions/runs/49022796860)
+on 2026-12-12, with PHP 8.4.28, KaririCode Devkit 1.8.0 and the locked
+toolchain, on the source of 2.13.0.
 
 | Metric | Value |
 |---|---|
-| Types | 79 (78 interfaces, 1 inherited abstract class), 21 namespaces |
-| Public methods | 175 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0); interface properties: 10 |
-| PHP lines in `src/` | 3,285 (172 new in 2.12.0) |
+| Types | 83 (82 interfaces, 1 inherited abstract class), 22 namespaces |
+| Public methods | 175 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0); interface properties: 17 (7 new in 2.13.0) |
+| Lines in `src/` (`wc -l`) | 3,550 (177 new in 2.13.0) |
 | Runtime dependencies | 0 |
-| Tests | 288 tests, 4,002 assertions, all passing; PHPUnit fails on notices and deprecations |
+| Tests | 308 tests, 4,081 assertions, all passing; PHPUnit fails on notices and deprecations |
+| Mutation (Infection) | covered-code MSI 100%, mutation code coverage 100% |
 | PHPStan (level max) | 0 errors, no baseline |
 | Psalm (error level 1) | 0 errors, no baseline, over the whole `src/`; three issues of inherited code suppressed by file in `psalm.xml`, each with its reason (ADR-002) |
-| Examples (`kcode docs:examples:run`) | 13: 8 run and pass, 5 illustrative |
+| Algorithmic cost (`kcode perf:audit`) | 83 files, 0 findings, empty baseline |
+| Examples (`kcode docs:examples:run`) | 15: 10 run and pass, 5 illustrative |
 | Specification (`kcode spec:check`) | 8 passed, 0 warnings, 0 failed |
-| Known vulnerabilities | none in the locked toolchain (`composer security`) |
-| SBOM | CycloneDX 1.5: 0 runtime, 95 development components (`composer sbom`) |
-| Line coverage | not measured (no coverage driver available) |
+| Known vulnerabilities | none in the locked toolchain (`composer security`); secret scan: 0 findings |
+| SBOM | CycloneDX 1.5: 0 runtime, 112 toolchain components (`composer sbom`) |
+| Line coverage | not reported |
 
 ## Compatibility
 
