@@ -3,7 +3,7 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased]
+## [2.13.0] — 2026-12-12
 
 Adds four interfaces; no existing type changes.
 

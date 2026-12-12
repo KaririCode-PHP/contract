@@ -1,6 +1,6 @@
 # ADR-010: Result contracts for validation, sanitization and transformation
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-12
 - **Component:** kariricode/contract 2.13.0
 - **Authors:** Walmir Silva <walmir.silva@kariricode.org>
