@@ -3,6 +3,32 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [2.13.0] — 2026-12-12
+
+Adds four interfaces; no existing type changes.
+
+### Added
+
+- `Result\ValidationResult` (`$isValid`, `$errors`), `Result\ValidationError`
+  (`$field`, `$code`, `$message`), `Result\SanitizationResult`
+  (`$sanitized`) and `Result\TransformationResult` (`$transformed`): the
+  results that cross the phases of a DPO (ARFA 1.3, Algorithm 3),
+  read-only, all `@api` (ADR-010). Implemented next by validator, sanitizer
+  and transformer; consumed by dataflow's bridges and the framework's
+  `Preparation` (SPEC-001 §8.7).
+- `tests/Compatibility/fixtures/2.12.3.json`: the API of the signed tag
+  v2.12.3, captured in CI; `BackwardCompatibilityTest` now holds 2.13.0 to
+  it as well.
+- ADR-010; SPEC-001 §2.5 and §8.7; the README's *Results* section with a
+  runnable example.
+
+### Fixed
+
+- README, *Property inspection*: the example reads `$result->sanitized`,
+  the name since sanitizer 2.0.0, instead of `sanitizedData`.
+- README, *Conformance*: the table declares Specification 4.6.0, as
+  `composer.json` does, and links QD-V460-COMPLIANCE.
+
 ## [2.12.3] — 2026-12-11
 
 The public API and the source are the same as in 2.12.2: docblocks,
