@@ -35,6 +35,7 @@ final class ArfaConformanceTest extends TestCase
         'KaririCode\\Contract\\Exception\\',
         'KaririCode\\Contract\\Inspection\\',
         'KaririCode\\Contract\\Resilience\\',
+        'KaririCode\\Contract\\Result\\',
         'KaririCode\\Contract\\Security\\',
     ];
 
@@ -62,6 +63,10 @@ final class ArfaConformanceTest extends TestCase
         'KaririCode\\Contract\\Resilience\\RateLimitDecision',
         'KaririCode\\Contract\\Resilience\\RateLimiter',
         'KaririCode\\Contract\\Resilience\\RetryPolicy',
+        'KaririCode\\Contract\\Result\\SanitizationResult',
+        'KaririCode\\Contract\\Result\\TransformationResult',
+        'KaririCode\\Contract\\Result\\ValidationError',
+        'KaririCode\\Contract\\Result\\ValidationResult',
         'KaririCode\\Contract\\Security\\Identity',
         'KaririCode\\Contract\\SerializableData',
     ];
@@ -103,6 +108,10 @@ final class ArfaConformanceTest extends TestCase
         \KaririCode\Contract\Inspection\PropertyAttributeHandler::class,
         \KaririCode\Contract\Inspection\PropertyChangeApplier::class,
         \KaririCode\Contract\Inspection\PropertyInspector::class,
+        \KaririCode\Contract\Result\SanitizationResult::class,
+        \KaririCode\Contract\Result\TransformationResult::class,
+        \KaririCode\Contract\Result\ValidationError::class,
+        \KaririCode\Contract\Result\ValidationResult::class,
     ];
 
     private const array INHERITED_DEVIATIONS = [
