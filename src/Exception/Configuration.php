@@ -18,9 +18,12 @@ namespace KaririCode\Contract\Exception;
  * Side effects: none.
  *
  * Example: `final class InvalidQuota extends \InvalidArgumentException implements Configuration {}`;
- * the HTTP edge answers 500 and keeps the detail in the logs.
+ * every edge answers it as Specification ADR-001 sets: HTTP 500 with a
+ * generic text and a correlation ID, gRPC INTERNAL; the detail stays in
+ * the logs.
  *
- * References: Spec V4.3.3 §8.4 and §8.5; RFC 9110 §15.6.1.
+ * References: Spec V4.3.3 §8.4 and §8.5; KaririCode Specification ADR-001;
+ * RFC 9110 §15.6.1.
  *
  * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.6.1

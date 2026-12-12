@@ -10,7 +10,8 @@ namespace KaririCode\Contract\Exception;
  *
  * Preconditions: the caller neither causes nor prevents it. A retry policy
  * may retry it; a circuit breaker's rejection (CallNotPermittedException)
- * belongs here.
+ * belongs here, and so do the subfamilies Conflict, ResourceExhausted and
+ * DeadlineExceeded, which edges answer each in its own way.
  *
  * Thread-safety: an exception belongs to the call that threw it and holds
  * no shared state.
@@ -18,10 +19,11 @@ namespace KaririCode\Contract\Exception;
  * Side effects: none.
  *
  * Example: `final class StoreUnavailable extends \RuntimeException implements Runtime {}`;
- * the HTTP edge answers 503 with Retry-After when the delay is known, 500
- * otherwise.
+ * every edge answers it as Specification ADR-001 sets: HTTP 503 with
+ * Retry-After when the delay is known, 500 otherwise, gRPC UNAVAILABLE.
  *
- * References: Spec V4.3.3 §8.4; RFC 9110 §15.6.4 (503) and §10.2.3.
+ * References: Spec V4.3.3 §8.4; KaririCode Specification ADR-001; RFC 9110
+ * §15.6.4 (503) and §10.2.3.
  *
  * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4

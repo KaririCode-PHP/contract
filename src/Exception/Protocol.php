@@ -18,9 +18,11 @@ namespace KaririCode\Contract\Exception;
  * Side effects: none.
  *
  * Example: `final class MalformedFrame extends \UnexpectedValueException implements Protocol {}`;
- * the HTTP edge answers 400.
+ * every edge answers it as Specification ADR-001 sets: HTTP 400, gRPC
+ * INVALID_ARGUMENT.
  *
- * References: Spec V4.3.3 §8.4 and §20.1; RFC 9110 §15.5.1.
+ * References: Spec V4.3.3 §8.4 and §20.1; KaririCode Specification ADR-001;
+ * RFC 9110 §15.5.1.
  *
  * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.5.1

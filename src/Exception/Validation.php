@@ -19,9 +19,11 @@ namespace KaririCode\Contract\Exception;
  * Side effects: none.
  *
  * Example: `final class ValidationFailed extends \DomainException implements Validation {}`;
- * the HTTP edge answers 422.
+ * every edge answers it as Specification ADR-001 sets: HTTP 422, gRPC
+ * INVALID_ARGUMENT, and a queue moves the job to its dead letters at once.
  *
- * References: Spec V4.3.3 §8.4; RFC 9110 §15.5.21 (422 Unprocessable Content).
+ * References: Spec V4.3.3 §8.4; KaririCode Specification ADR-001; RFC 9110
+ * §15.5.21 (422 Unprocessable Content).
  *
  * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.5.21
