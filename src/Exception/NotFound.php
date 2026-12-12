@@ -18,9 +18,11 @@ namespace KaririCode\Contract\Exception;
  * Side effects: none.
  *
  * Example: `final class TenantNotFound extends \OutOfBoundsException implements NotFound {}`;
- * the HTTP edge answers 404.
+ * every edge answers it as Specification ADR-001 sets: HTTP 404, gRPC
+ * NOT_FOUND.
  *
- * References: Spec V4.3.3 §8.4 and §9.3 (E-036); RFC 9110 §15.5.5.
+ * References: Spec V4.3.3 §8.4 and §9.3 (E-036); KaririCode Specification
+ * ADR-001; RFC 9110 §15.5.5.
  *
  * @api
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.5.5

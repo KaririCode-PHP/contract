@@ -3,6 +3,36 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [2.14.0] — 2026-12-12
+
+Adds six interfaces, the vocabulary of the protocol-agnostic error model
+(KaririCode Specification ADR-001); no existing type changes.
+
+### Added
+
+- `Exception\Unauthenticated` and `Exception\PermissionDenied`, two new
+  families; `Exception\Conflict`, `Exception\ResourceExhausted`
+  (`?int $retryAfterSeconds`) and `Exception\DeadlineExceeded`, subfamilies
+  of `Runtime`, so every `catch (Runtime)` still catches them. All `@api`
+  (ADR-011). Implemented next by authenticator, tenancy, orm,
+  async-primitives and service-client; consumed by kariricode/exception's
+  classification and through it by every protocol edge (SPEC-001 §8.8).
+- `Exception\ClientSafe` (`clientMessage(): string`): the text an exception
+  carries for the caller, apart from the message written for logs; the
+  signature the authenticator and graphql already implement.
+- ADR-011; SPEC-001 §2.6 and §8.8; the README's *Failures* section with a
+  runnable example.
+- `tests/Compatibility/fixtures/2.13.0.json`: the API of the tag v2.13.0,
+  captured in CI; `BackwardCompatibilityTest` now holds 2.14.0 to it as
+  well, which brings the result contracts under the check.
+
+### Changed
+
+- The docblocks of the six families of 2.11.0 and of `ExceptionInterface`
+  state each family's answer on HTTP and gRPC and point to Specification
+  ADR-001, instead of naming only the HTTP status. Docblocks are not part
+  of the API snapshot.
+
 ## [2.13.0] — 2026-12-12
 
 Adds four interfaces; no existing type changes.

@@ -10,8 +10,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Proves that every release is additive: every type of the 2.8.6, 2.9.0,
- * 2.10.0, 2.11.0 and 2.12.3 snapshots still exists with exactly the same
- * public API.
+ * 2.10.0, 2.11.0, 2.12.3 and 2.13.0 snapshots still exists with exactly the
+ * same public API.
  *
  * Inherited types are frozen as a whole. A new method, parameter or parent
  * interface on an inherited interface would break its implementers, so it
@@ -21,7 +21,8 @@ use PHPUnit\Framework\TestCase;
  * release changed anything: 2.8.6 from the untouched Packagist dist, 2.9.0
  * and 2.10.0 from their release tarballs, 2.11.0 from its commit on main
  * (62dea5b), 2.12.3 from the sources of its signed tag (14b1de4) in CI run
- * 49022287397. Docblocks are not part of them.
+ * 49022287397, 2.13.0 from the sources of its tag (ed1bd0f) in CI run
+ * 49033399425. Docblocks are not part of them.
  */
 final class BackwardCompatibilityTest extends TestCase
 {
@@ -31,6 +32,7 @@ final class BackwardCompatibilityTest extends TestCase
         '2.10.0' => ['reference' => 'sha256:7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4', 'types' => 64],
         '2.11.0' => ['reference' => '62dea5b1b093720292596fface927dac92d7a2ea', 'types' => 76],
         '2.12.3' => ['reference' => '14b1de474fdb6767243cc6c6d02d76269f862d6c', 'types' => 79],
+        '2.13.0' => ['reference' => 'ed1bd0f6f24398b6c46a6c59874d3197841065ee', 'types' => 83],
     ];
 
     /**

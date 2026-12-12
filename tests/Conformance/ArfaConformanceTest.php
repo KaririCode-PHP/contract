@@ -46,12 +46,18 @@ final class ArfaConformanceTest extends TestCase
         'KaririCode\\Contract\\DI\\BindableContainer',
         'KaririCode\\Contract\\DI\\ServiceProvider',
         'KaririCode\\Contract\\Environment\\EnvironmentResolver',
+        'KaririCode\\Contract\\Exception\\ClientSafe',
         'KaririCode\\Contract\\Exception\\Configuration',
+        'KaririCode\\Contract\\Exception\\Conflict',
         'KaririCode\\Contract\\Exception\\ContainerFailure',
+        'KaririCode\\Contract\\Exception\\DeadlineExceeded',
         'KaririCode\\Contract\\Exception\\ExceptionInterface',
         'KaririCode\\Contract\\Exception\\NotFound',
+        'KaririCode\\Contract\\Exception\\PermissionDenied',
         'KaririCode\\Contract\\Exception\\Protocol',
+        'KaririCode\\Contract\\Exception\\ResourceExhausted',
         'KaririCode\\Contract\\Exception\\Runtime',
+        'KaririCode\\Contract\\Exception\\Unauthenticated',
         'KaririCode\\Contract\\Exception\\Validation',
         'KaririCode\\Contract\\Inspection\\PropertyAttributeHandler',
         'KaririCode\\Contract\\Inspection\\PropertyChangeApplier',
@@ -80,9 +86,19 @@ final class ArfaConformanceTest extends TestCase
         \KaririCode\Contract\Exception\Configuration::class,
         \KaririCode\Contract\Exception\ContainerFailure::class,
         \KaririCode\Contract\Exception\NotFound::class,
+        \KaririCode\Contract\Exception\PermissionDenied::class,
         \KaririCode\Contract\Exception\Protocol::class,
         \KaririCode\Contract\Exception\Runtime::class,
+        \KaririCode\Contract\Exception\Unauthenticated::class,
         \KaririCode\Contract\Exception\Validation::class,
+    ];
+
+    /** Subfamilies of Runtime (ADR-011) and the only members each one adds. */
+    private const array RUNTIME_SUBFAMILIES = [
+        \KaririCode\Contract\Exception\Conflict::class => [],
+        \KaririCode\Contract\Exception\DeadlineExceeded::class => [],
+        \KaririCode\Contract\Exception\ResourceExhausted::class => ['$retryAfterSeconds'],
+        \KaririCode\Contract\Resilience\CallNotPermittedException::class => ['$retryAfterSeconds'],
     ];
 
     /** Types added since 2.10.0; their docblocks follow criteria C1–C5 of Spec V4.3.3 §17. */
@@ -112,6 +128,12 @@ final class ArfaConformanceTest extends TestCase
         \KaririCode\Contract\Result\TransformationResult::class,
         \KaririCode\Contract\Result\ValidationError::class,
         \KaririCode\Contract\Result\ValidationResult::class,
+        \KaririCode\Contract\Exception\ClientSafe::class,
+        \KaririCode\Contract\Exception\Conflict::class,
+        \KaririCode\Contract\Exception\DeadlineExceeded::class,
+        \KaririCode\Contract\Exception\PermissionDenied::class,
+        \KaririCode\Contract\Exception\ResourceExhausted::class,
+        \KaririCode\Contract\Exception\Unauthenticated::class,
     ];
 
     private const array INHERITED_DEVIATIONS = [
@@ -371,6 +393,32 @@ final class ArfaConformanceTest extends TestCase
         }
 
         self::assertTrue((new ReflectionClass(\KaririCode\Contract\Resilience\CallNotPermittedException::class))->isSubclassOf(\KaririCode\Contract\Exception\Runtime::class));
+    }
+
+    #[Test]
+    public function theSubfamiliesOfRuntimeExtendItDirectlyAndAddAtMostTheirDelay(): void
+    {
+        $runtime = new ReflectionClass(\KaririCode\Contract\Exception\Runtime::class);
+
+        foreach (self::RUNTIME_SUBFAMILIES as $subfamily => $members) {
+            $type = new ReflectionClass($subfamily);
+
+            self::assertTrue($type->isInterface(), $subfamily);
+            self::assertSame([$runtime->getName()], array_values(array_diff($type->getInterfaceNames(), $runtime->getInterfaceNames())), $subfamily . ' extends Runtime directly');
+            self::assertSame($members, self::ownMembers($type), $subfamily);
+        }
+    }
+
+    #[Test]
+    public function clientSafeAddsTheCallersTextAndNamesNoFamily(): void
+    {
+        $type = new ReflectionClass(\KaririCode\Contract\Exception\ClientSafe::class);
+        $root = new ReflectionClass(\KaririCode\Contract\Exception\ExceptionInterface::class);
+
+        self::assertSame([$root->getName()], array_values(array_diff($type->getInterfaceNames(), $root->getInterfaceNames())));
+        self::assertSame(['clientMessage()'], self::ownMembers($type));
+        self::assertSame('string', (string) $type->getMethod('clientMessage')->getReturnType());
+        self::assertSame(0, $type->getMethod('clientMessage')->getNumberOfParameters());
     }
 
     #[Test]

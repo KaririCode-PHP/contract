@@ -20,6 +20,7 @@ The interfaces shared by KaririCode components, so they depend on contracts inst
 - [Cross-cutting contracts](#cross-cutting-contracts)
 - [Property inspection](#property-inspection)
 - [Results](#results)
+- [Failures](#failures)
 - [Inherited contracts](#inherited-contracts)
 - [All contracts](#all-contracts)
 - [Limits](#limits)
@@ -62,9 +63,11 @@ of the circuit breaker, and retry policies (ADR-004). 2.11.0 added the
 cross-cutting contracts the Spec requires (ADR-005) and a verifiable supply
 chain (ADR-006). 2.12.0 added the property inspection contracts that the
 data-processing components share with `kariricode/property-inspector`
-(ADR-007). 2.13.0 adds the results that cross the phases of a DPO:
+(ADR-007). 2.13.0 added the results that cross the phases of a DPO:
 sanitized data, the validation outcome and its errors, transformed data
-(ADR-010).
+(ADR-010). 2.14.0 adds the failure families of the protocol-agnostic error
+model: authentication, permission, conflict, exhausted quota and deadline,
+and the text an exception carries for the caller (ADR-011).
 
 ## Requirements
 
@@ -268,21 +271,11 @@ Five families added in 2.11.0 (ADR-005), required by Spec V4.3.3 §8.4, §9,
 
 | Interface | Role |
 |---|---|
-| `Exception\ExceptionInterface` + `Validation`, `NotFound`, `Protocol`, `Configuration`, `ContainerFailure`, `Runtime` | every component exception implements one family; markers without members |
+| `Exception\ExceptionInterface` + `Validation`, `NotFound`, `Protocol`, `Configuration`, `ContainerFailure`, `Runtime` | every component exception implements one family; markers without members (2.14.0 adds two families and three subfamilies of `Runtime`, see [Failures](#failures)) |
 | `DI\ServiceProvider`, `DI\BindableContainer` | two-phase provider: `register()` binds, `boot()` resolves |
 | `Security\Identity` | the authenticated principal: `subject`, `roles`, `scopes`, `claims`; an anonymous caller is an `Identity`, never null |
 | `Context\ContextStorage` | per request, coroutine or fiber; slots keyed by type; the runtime clears them |
 | `SerializableData` | marker: public readonly properties are the JSON form (E-001) |
-
-An edge maps the families without knowing the component (RFC 9110):
-
-| Family | HTTP |
-|---|---|
-| `Validation` | 422 |
-| `NotFound` | 404 |
-| `Protocol` | 400 |
-| `Configuration`, `ContainerFailure` | 500 |
-| `Runtime` | 503 with `Retry-After` when the delay is known (an open circuit), 500 otherwise |
 
 ```php
 // illustrative: three components sharing the request's ContextStorage
@@ -389,6 +382,93 @@ assert((new Outcome())->isValid);
   minor release. Consumers: dataflow's bridges and the framework's
   `Preparation` (SPEC-001 §8.7).
 
+## Failures
+
+A failure has one meaning, whatever protocol carried the request: the
+family of its exception. [KaririCode Specification ADR-001](https://github.com/KaririCode-PHP/specification/blob/main/adr/ADR-001-protocol-agnostic-error-model.md)
+sets what each protocol answers for each family, and kariricode/exception
+classifies; the contract carries no status, code or exit code. 2.14.0 adds
+the families the model needs (ADR-011).
+
+| Family | HTTP | gRPC |
+|---|---|---|
+| `Validation` | 422 | `INVALID_ARGUMENT` |
+| `Protocol` | 400 | `INVALID_ARGUMENT` |
+| `NotFound` | 404 | `NOT_FOUND` |
+| `Unauthenticated` (2.14.0) | 401 with a `WWW-Authenticate` challenge | `UNAUTHENTICATED` |
+| `PermissionDenied` (2.14.0) | 403 | `PERMISSION_DENIED` |
+| `Conflict` (2.14.0, under `Runtime`) | 409 | `ABORTED` |
+| `ResourceExhausted` (2.14.0, under `Runtime`) | 429 with `Retry-After` | `RESOURCE_EXHAUSTED` |
+| `DeadlineExceeded` (2.14.0, under `Runtime`) | 504 | `DEADLINE_EXCEEDED` |
+| `Runtime` | 503 with `Retry-After` when the delay is known (an open circuit), 500 otherwise | `UNAVAILABLE` |
+| `Configuration`, `ContainerFailure` | 500, a generic text and a correlation ID | `INTERNAL` |
+
+`Exception\ClientSafe` gives an exception a text for the caller,
+`clientMessage()`, apart from the message written for logs. Edges show it
+in place of their generic text, except for `Runtime` itself,
+`Configuration` and `ContainerFailure`, whose text stays generic.
+
+```php
+use KaririCode\Contract\Exception\ClientSafe;
+use KaririCode\Contract\Exception\Conflict;
+use KaririCode\Contract\Exception\NotFound;
+use KaririCode\Contract\Exception\ResourceExhausted;
+use KaririCode\Contract\Exception\Runtime;
+use KaririCode\Contract\Exception\Unauthenticated;
+
+final class TokenExpired extends \RuntimeException implements Unauthenticated, ClientSafe
+{
+    #[\Override]
+    public function clientMessage(): string
+    {
+        return 'The access token has expired.';
+    }
+}
+
+final class QuotaUsedUp extends \RuntimeException implements ResourceExhausted
+{
+    public function __construct(public readonly ?int $retryAfterSeconds)
+    {
+        parent::__construct('The tenant used up its request quota.');
+    }
+}
+
+final class StaleOrder extends \RuntimeException implements Conflict {}
+
+/** What a gRPC edge answers, knowing only the families. */
+function grpcCode(\Throwable $failure): string
+{
+    return match (true) {
+        $failure instanceof Conflict => 'ABORTED',
+        $failure instanceof ResourceExhausted => 'RESOURCE_EXHAUSTED',
+        $failure instanceof Runtime => 'UNAVAILABLE',
+        $failure instanceof Unauthenticated => 'UNAUTHENTICATED',
+        $failure instanceof NotFound => 'NOT_FOUND',
+        default => 'INTERNAL',
+    };
+}
+
+$expired = new TokenExpired('The token was signed with key k1, which expired.');
+
+assert(grpcCode($expired) === 'UNAUTHENTICATED');
+assert($expired->clientMessage() === 'The access token has expired.');
+assert(grpcCode(new QuotaUsedUp(12)) === 'RESOURCE_EXHAUSTED');
+assert((new QuotaUsedUp(12))->retryAfterSeconds === 12);
+assert(grpcCode(new StaleOrder('Order 7 changed after it was read.')) === 'ABORTED');
+assert(new StaleOrder('x') instanceof Runtime);
+```
+
+- `Conflict`, `ResourceExhausted` and `DeadlineExceeded` extend `Runtime`,
+  as `Resilience\CallNotPermittedException` does, so a `catch (Runtime)`
+  written before 2.14.0 still catches them.
+- `ResourceExhausted::$retryAfterSeconds` means what
+  `CallNotPermittedException::$retryAfterSeconds` means: whole seconds, at
+  least 1 when known, null when unknown.
+- Implementers, each in its next minor release: authenticator, tenancy,
+  orm, async-primitives, service-client and graphql. Consumer:
+  kariricode/exception's classification, and through it every protocol
+  edge (SPEC-001 §8.8).
+
 ## Inherited contracts
 
 The 54 types of 2.8.6 and those added in 2.9.0, 2.10.0 and 2.11.0 keep
@@ -432,7 +512,7 @@ it (the case since 2.8.6). Do not type against it.
 | `DataStructure\Behavioral` | `Comparable`, `Countable`, `Indexable`, `IterableCollection`, `Iterator`, `Modifiable`, `Searchable`, `Sortable` | ≤ 2.8.6 |
 | `DataStructure\Structural` | `BPlusTreeCollection`, `Collection`, `Serializable` | ≤ 2.8.6 |
 | `Environment` | `EnvironmentResolver` | 2.9.0 |
-| `Exception` | `Configuration`, `ContainerFailure`, `ExceptionInterface`, `NotFound`, `Protocol`, `Runtime`, `Validation` | 2.11.0 |
+| `Exception` | `ClientSafe` (2.14.0), `Configuration`, `Conflict` (2.14.0), `ContainerFailure`, `DeadlineExceeded` (2.14.0), `ExceptionInterface`, `NotFound`, `PermissionDenied` (2.14.0), `Protocol`, `ResourceExhausted` (2.14.0), `Runtime`, `Unauthenticated` (2.14.0), `Validation` | 2.11.0, 2.14.0 |
 | `Inspection` | `PropertyAttributeHandler`, `PropertyChangeApplier`, `PropertyInspector` | 2.12.0 |
 | `Logging` | `LogFormatter`, `LogHandler`, `LogLevel`, `LogProcessor`, `LogRotator`, `Logger`, `LoggerExtendedInterface`, `LoggingManager` | ≤ 2.8.6 |
 | `Logging\Behavioral` | `Configurable`, `Loggable`, `LoggerConfigurable` | ≤ 2.8.6 |
@@ -455,7 +535,8 @@ it (the case since 2.8.6). Do not type against it.
 - Synchronous signatures only (ARFA 1.3 P2 is not required at level 1);
   asynchronous composition lives in `KaririCode\Async`.
 - No transport types: a rejection carries seconds, never an HTTP status
-  (ARFA 1.3 P4); the edge maps families to statuses.
+  (ARFA 1.3 P4); each edge maps the families to its own answers, as
+  KaririCode Specification ADR-001 sets.
 - The contracts inherited from 2.8.6 keep their deviations until 3.0.0
   ([ADR-002](docs/adr/ADR-002-release-2.9.0-on-the-2.x-line.md)):
   `src/Logging/LoggerExtended.php` declares `LoggerExtendedInterface`, so
@@ -503,7 +584,7 @@ docs/adr/  docs/spec/  docs/quality/
  async-helper (planned adapter) ──▶ RetryPolicy         ◀─── processor-pipeline, queue; dataflow, observability
  authenticator ───────────────────▶ Security\Identity   ◀─── authorization, router, graphql, grpc, websocket, sse
  runtime, observability ──────────▶ Context\ContextStorage ◀─ observability, tenancy, authenticator
- every component ─────────────────▶ Exception\*         ◀─── runtime and HTTP error handling
+ every component ─────────────────▶ Exception\*         ◀─── exception (classification), every protocol edge, runtime
  dependency-injection ────────────▶ DI\BindableContainer ◀── every component's ServiceProvider
  dotenv, configurator ────────────▶ Environment         ◀─── configurator (interpolation)
  components, configurator ────────▶ Configuration       ◀─── configurator (builder, value chain)
@@ -559,22 +640,22 @@ tier on every type (Spec 4.5.0 §32.3); no static analysis baseline.
 
 ### Metrics
 
-Measured in [CI run 49022796860](https://github.com/KaririCode-PHP/contract/actions/runs/49022796860)
+Measured in [CI run 49033703964](https://github.com/KaririCode-PHP/contract/actions/runs/49033703964)
 on 2026-12-12, with PHP 8.4.28, KaririCode Devkit 1.8.0 and the locked
-toolchain, on the source of 2.13.0.
+toolchain, on the source of 2.14.0.
 
 | Metric | Value |
 |---|---|
-| Types | 83 (82 interfaces, 1 inherited abstract class), 22 namespaces |
-| Public methods | 175 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0); interface properties: 17 (7 new in 2.13.0) |
-| Lines in `src/` (`wc -l`) | 3,550 (177 new in 2.13.0) |
+| Types | 89 (88 interfaces, 1 inherited abstract class), 22 namespaces |
+| Public methods | 176 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0, 1 from 2.14.0); interface properties: 18 (1 new in 2.14.0) |
+| Lines in `src/` (`wc -l`) | 3,771 (221 new in 2.14.0) |
 | Runtime dependencies | 0 |
-| Tests | 308 tests, 4,081 assertions, all passing; PHPUnit fails on notices and deprecations |
+| Tests | 342 tests, 4,163 assertions, all passing; PHPUnit fails on notices and deprecations |
 | Mutation (Infection) | covered-code MSI 100%, mutation code coverage 100% |
 | PHPStan (level max) | 0 errors, no baseline |
 | Psalm (error level 1) | 0 errors, no baseline, over the whole `src/`; three issues of inherited code suppressed by file in `psalm.xml`, each with its reason (ADR-002) |
-| Algorithmic cost (`kcode perf:audit`) | 83 files, 0 findings, empty baseline |
-| Examples (`kcode docs:examples:run`) | 15: 10 run and pass, 5 illustrative |
+| Algorithmic cost (`kcode perf:audit`) | 89 files, 0 findings, empty baseline |
+| Examples (`kcode docs:examples:run`) | 17: 12 run and pass, 5 illustrative |
 | Specification (`kcode spec:check`) | 8 passed, 0 warnings, 0 failed |
 | Known vulnerabilities | none in the locked toolchain (`composer security`); secret scan: 0 findings |
 | SBOM | CycloneDX 1.5: 0 runtime, 112 toolchain components (`composer sbom`) |
@@ -582,12 +663,12 @@ toolchain, on the source of 2.13.0.
 
 ## Compatibility
 
-Every one of the 83 types is `@api`: within 2.x, a release does not remove
+Every one of the 89 types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
 a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
 checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
-2.11.0 and 2.12.3. A deprecation names its replacement and the major release that
+2.11.0, 2.12.3 and 2.13.0. A deprecation names its replacement and the major release that
 removes it. Not covered: docblock prose and the inherited deviations listed
 under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.

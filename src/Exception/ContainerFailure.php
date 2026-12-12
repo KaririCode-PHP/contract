@@ -20,9 +20,11 @@ namespace KaririCode\Contract\Exception;
  * Side effects: none.
  *
  * Example: `final class CircularDependency extends \LogicException implements ContainerFailure {}`;
- * the HTTP edge answers 500.
+ * every edge answers it as Specification ADR-001 sets: HTTP 500 with a
+ * generic text and a correlation ID, gRPC INTERNAL.
  *
- * References: Spec V4.3.3 §8.4; PHP-FIG PSR-11 §1.3.
+ * References: Spec V4.3.3 §8.4; KaririCode Specification ADR-001; PHP-FIG
+ * PSR-11 §1.3.
  *
  * @api
  * @see https://www.php-fig.org/psr/psr-11/
