@@ -3,7 +3,7 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased]
+## [2.15.0] — 2026-12-12
 
 Adds two interfaces, the port of the process-level net (KaririCode
 Specification ADR-001, decision 6); no existing type changes.
