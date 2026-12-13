@@ -22,6 +22,7 @@ The interfaces shared by KaririCode components, so they depend on contracts inst
 - [Results](#results)
 - [Failures](#failures)
 - [Error handling](#error-handling)
+- [Promises](#promises)
 - [Inherited contracts](#inherited-contracts)
 - [All contracts](#all-contracts)
 - [Limits](#limits)
@@ -543,6 +544,86 @@ assert($net->records === ['Ledger 7 has no owner.']);
   kariricode/runtime (its next minor), which reports each failed request
   through it (SPEC-001 §8.9).
 
+## Promises
+
+The pipeline of ARFA 1.3's Reactive level (Algorithm 2) starts from a
+promise resolved with the initial state and chains each stage with
+`then()`. 2.16.0 adds the port (ADR-013): `Async\Promise` composes with the
+semantics of Promises/A+, and `Async\PromiseFactory` makes the first link,
+so a package that may not require kariricode/async composes asynchronous
+work.
+
+```php
+use KaririCode\Contract\Async\Promise;
+use KaririCode\Contract\Async\PromiseFactory;
+
+/** Settled runs a handler at once, which a real promise must not: it runs it later, on its event loop. */
+final readonly class Settled implements Promise
+{
+    public function __construct(private bool $fulfilled, private mixed $outcome) {}
+
+    #[\Override]
+    public function then(?callable $onFulfilled = null, ?callable $onRejected = null): Promise
+    {
+        $handler = $this->fulfilled ? $onFulfilled : $onRejected;
+
+        if ($handler === null) {
+            return $this;
+        }
+
+        try {
+            $next = $handler($this->outcome);
+
+            return $next instanceof Promise ? $next : new self(true, $next);
+        } catch (\Throwable $error) {
+            return new self(false, $error);
+        }
+    }
+}
+
+final class Promises implements PromiseFactory
+{
+    #[\Override]
+    public function resolved(mixed $value): Promise
+    {
+        return $value instanceof Promise ? $value : new Settled(true, $value);
+    }
+
+    #[\Override]
+    public function rejected(\Throwable $reason): Promise
+    {
+        return new Settled(false, $reason);
+    }
+}
+
+$stages = [
+    static fn(array $order): array => [...$order, 'priced' => 42],
+    static fn(array $order): never => throw new \RuntimeException('stock service down'),
+];
+$chain = (new Promises())->resolved(['sku' => 'A-1']);
+
+foreach ($stages as $stage) {
+    $chain = $chain->then($stage);
+}
+
+$outcome = null;
+$chain->then(null, static fn(\Throwable $error): string => $error->getMessage())
+    ->then(static function (string $message) use (&$outcome): void {
+        $outcome = $message;
+    });
+
+assert($outcome === 'stock service down');
+```
+
+- A promise settles once. A real implementation runs each handler after
+  `then()` returns, on its event loop; a promise a handler returns is
+  adopted; an error passes down the chain until a rejection handler
+  recovers it.
+- `catch()`, `finally()` and waiting stay on the implementation: a consumer
+  composes, and the owner of the loop runs it.
+- Implemented by kariricode/async (its next minor). The pipeline of
+  Algorithm 2 in kariricode/framework builds on it (SPEC-001 §8.10).
+
 ## Inherited contracts
 
 The 54 types of 2.8.6 and those added in 2.9.0, 2.10.0 and 2.11.0 keep
@@ -574,11 +655,12 @@ it (the case since 2.8.6). Do not type against it.
 
 ## All contracts
 
-91 types in 23 namespaces; the full signatures are in SPEC-001 §3.
+93 types in 24 namespaces; the full signatures are in SPEC-001 §3.
 
 | Namespace | Types | Since |
 |---|---|---|
 | `(root)` | `ImmutableValue` (≤ 2.8.6), `SerializableData` (2.11.0) | ≤ 2.8.6, 2.11.0 |
+| `Async` | `Promise`, `PromiseFactory` | 2.16.0 |
 | `Configuration` | `ConfigProvider`, `ValueProcessor` | 2.9.0 |
 | `Context` | `ContextStorage` | 2.11.0 |
 | `DI` | `BindableContainer` (2.11.0), `Compiler` (≤ 2.8.6), `Container` (≤ 2.8.6), `Definition` (≤ 2.8.6), `Provider` (≤ 2.8.6), `ServiceProvider` (2.11.0) | 2.11.0, ≤ 2.8.6 |
@@ -661,6 +743,7 @@ docs/adr/  docs/spec/  docs/quality/
  runtime, observability ──────────▶ Context\ContextStorage ◀─ observability, tenancy, authenticator
  every component ─────────────────▶ Exception\*         ◀─── exception (classification), every protocol edge, runtime
  error-handling (next minor) ─────▶ ErrorHandling\*     ◀─── runtime (installs it, reports each failed request)
+ async (next minor) ──────────────▶ Async\*             ◀─── framework (the pipeline of ARFA's Algorithm 2)
  dependency-injection ────────────▶ DI\BindableContainer ◀── every component's ServiceProvider
  dotenv, configurator ────────────▶ Environment         ◀─── configurator (interpolation)
  components, configurator ────────▶ Configuration       ◀─── configurator (builder, value chain)
@@ -737,12 +820,12 @@ toolchain, on the source of 2.15.0.
 
 ## Compatibility
 
-Every one of the 91 types is `@api`: within 2.x, a release does not remove
+Every one of the 93 types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
 a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
 checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
-2.11.0, 2.12.3, 2.13.0 and 2.14.1. A deprecation names its replacement and the major release that
+2.11.0, 2.12.3, 2.13.0, 2.14.1 and 2.15.0. A deprecation names its replacement and the major release that
 removes it. Not covered: docblock prose and the inherited deviations listed
 under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.

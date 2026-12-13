@@ -29,6 +29,7 @@ final class ArfaConformanceTest extends TestCase
     private const string ROOT = __DIR__ . '/../..';
 
     private const array NEW_NAMESPACES = [
+        'KaririCode\\Contract\\Async\\',
         'KaririCode\\Contract\\Configuration\\',
         'KaririCode\\Contract\\Context\\',
         'KaririCode\\Contract\\Environment\\',
@@ -41,6 +42,8 @@ final class ArfaConformanceTest extends TestCase
     ];
 
     private const array NEW_TYPES = [
+        'KaririCode\\Contract\\Async\\Promise',
+        'KaririCode\\Contract\\Async\\PromiseFactory',
         'KaririCode\\Contract\\Configuration\\ConfigProvider',
         'KaririCode\\Contract\\Configuration\\ValueProcessor',
         'KaririCode\\Contract\\Context\\ContextStorage',
@@ -139,6 +142,8 @@ final class ArfaConformanceTest extends TestCase
         \KaririCode\Contract\Exception\Unauthenticated::class,
         \KaririCode\Contract\ErrorHandling\ErrorHandler::class,
         \KaririCode\Contract\ErrorHandling\Incident::class,
+        \KaririCode\Contract\Async\Promise::class,
+        \KaririCode\Contract\Async\PromiseFactory::class,
     ];
 
     private const array INHERITED_DEVIATIONS = [

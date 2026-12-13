@@ -35,6 +35,7 @@ final class BackwardCompatibilityTest extends TestCase
         '2.12.3' => ['reference' => '14b1de474fdb6767243cc6c6d02d76269f862d6c', 'types' => 79],
         '2.13.0' => ['reference' => 'ed1bd0f6f24398b6c46a6c59874d3197841065ee', 'types' => 83],
         '2.14.1' => ['reference' => '2a473c478216598bbae328216ed0ba63363ab80b', 'types' => 89],
+        '2.15.0' => ['reference' => '494b36681b69c23092b20a3032b50c0b8c694bbf', 'types' => 91],
     ];
 
     /**

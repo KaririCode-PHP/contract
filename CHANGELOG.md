@@ -3,6 +3,27 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased]
+
+Adds two interfaces, the promise port of ARFA 1.3's Reactive level; no
+existing type changes.
+
+### Added
+
+- `Async\Promise` (`then(?callable $onFulfilled, ?callable $onRejected):
+  Promise`) and `Async\PromiseFactory` (`resolved(mixed $value): Promise`,
+  `rejected(Throwable $reason): Promise`), both `@api` (ADR-013), with the
+  semantics of Promises/A+: a promise settles once, a handler runs after
+  `then()` returns, a promise a handler returns is adopted, and an error
+  propagates until a rejection handler recovers it. Implemented next by
+  kariricode/async; the pipeline of Algorithm 2 in kariricode/framework
+  builds on it (SPEC-001 §8.10).
+- ADR-013; SPEC-001 §2.8 and §8.10; the README's *Promises* section with a
+  runnable example; `tests/Unit/Async`, on a reference implementation.
+- `tests/Compatibility/fixtures/2.15.0.json`: the 2.14.1 snapshot and the
+  records of the two types 2.15.0 added; `BackwardCompatibilityTest` holds
+  2.16.0 to it.
+
 ## [2.15.0] — 2026-12-12
 
 Adds two interfaces, the port of the process-level net (KaririCode
