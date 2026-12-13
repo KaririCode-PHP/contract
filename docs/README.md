@@ -19,6 +19,7 @@ why, and the quality record states what has been verified.
 | [ADR-010](adr/ADR-010-result-contracts.md) | Decision | result contracts for validation, sanitization and transformation, read side only; the router's request types wait for a consumer |
 | [ADR-011](adr/ADR-011-failure-families.md) | Decision | failure families of the protocol-agnostic error model (Specification ADR-001): `Unauthenticated`, `PermissionDenied`, and `Conflict`, `ResourceExhausted`, `DeadlineExceeded` under `Runtime`; `ClientSafe` for the caller's text |
 | [ADR-012](adr/ADR-012-the-error-handling-port.md) | Decision | the error-handling port of the process-level net (Specification ADR-001, decision 6): `ErrorHandling\ErrorHandler` installs it and takes reports, `ErrorHandling\Incident` carries the correlation ID |
+| [ADR-013](adr/ADR-013-the-promise-port.md) | Decision | the promise port of ARFA 1.3's Reactive level: `Async\Promise` composes with the semantics of Promises/A+, `Async\PromiseFactory` makes the first link of a chain |
 | [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Quality record | gates against Spec 4.6.0, measured in CI |
 | [QD-V450-COMPLIANCE](quality/QD-V450-COMPLIANCE.md) | Quality record | gates against Spec 4.5.0, the examples run, the tiers, open documentation items |
 | [QD-V40-COMPLIANCE](quality/QD-V40-COMPLIANCE.md) | Quality record | gates and local evidence for 2.12.0, 3.0.0 items |

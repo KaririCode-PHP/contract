@@ -29,6 +29,7 @@ final class ArfaConformanceTest extends TestCase
     private const string ROOT = __DIR__ . '/../..';
 
     private const array NEW_NAMESPACES = [
+        'KaririCode\\Contract\\Async\\',
         'KaririCode\\Contract\\Configuration\\',
         'KaririCode\\Contract\\Context\\',
         'KaririCode\\Contract\\Environment\\',
@@ -41,6 +42,8 @@ final class ArfaConformanceTest extends TestCase
     ];
 
     private const array NEW_TYPES = [
+        'KaririCode\\Contract\\Async\\Promise',
+        'KaririCode\\Contract\\Async\\PromiseFactory',
         'KaririCode\\Contract\\Configuration\\ConfigProvider',
         'KaririCode\\Contract\\Configuration\\ValueProcessor',
         'KaririCode\\Contract\\Context\\ContextStorage',
@@ -139,6 +142,8 @@ final class ArfaConformanceTest extends TestCase
         \KaririCode\Contract\Exception\Unauthenticated::class,
         \KaririCode\Contract\ErrorHandling\ErrorHandler::class,
         \KaririCode\Contract\ErrorHandling\Incident::class,
+        \KaririCode\Contract\Async\Promise::class,
+        \KaririCode\Contract\Async\PromiseFactory::class,
     ];
 
     private const array INHERITED_DEVIATIONS = [
@@ -458,6 +463,12 @@ final class ArfaConformanceTest extends TestCase
         self::assertArrayNotHasKey('asvs', $composer['extra'] ?? [], 'E-044: no extra.asvs beside extra.kariricode.asvs');
     }
 
+    /**
+     * The ports a level-1 consumer uses are synchronous. Async\ is the one
+     * exception: it holds the promise port of ARFA 1.3's Reactive level,
+     * which a level-1 port never names (ADR-013); the package itself still
+     * declares level 1, since it runs nothing.
+     */
     #[Test]
     public function theTypesAddedSince210AreSynchronousInterfaces(): void
     {
@@ -466,6 +477,10 @@ final class ArfaConformanceTest extends TestCase
         foreach (self::DOCUMENTED_TYPES as $port) {
             $type = new ReflectionClass($port);
             self::assertTrue($type->isInterface(), $port);
+
+            if (str_starts_with($port, 'KaririCode\\Contract\\Async\\')) {
+                continue;
+            }
 
             foreach ($type->getMethods() as $method) {
                 $signature = (string) $method->getReturnType() . ' ' . implode(' ', array_map(
