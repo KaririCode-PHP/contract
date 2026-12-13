@@ -801,22 +801,22 @@ tier on every type (Spec 4.5.0 §32.3); no static analysis baseline.
 
 ### Metrics
 
-Measured in [CI run 49056279362](https://github.com/KaririCode-PHP/contract/actions/runs/49056279362)
+Measured in [CI run 49105544662](https://github.com/KaririCode-PHP/contract/actions/runs/49105544662)
 on 2026-12-12, with PHP 8.4.28, KaririCode Devkit 1.8.0 and the locked
 toolchain, on the source of 2.15.0.
 
 | Metric | Value |
 |---|---|
-| Types | 91 (90 interfaces, 1 inherited abstract class), 23 namespaces |
-| Public methods | 178 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0, 1 from 2.14.0, 2 from 2.15.0); interface properties: 19 (1 new in 2.15.0) |
+| Types | 93 (92 interfaces, 1 inherited abstract class), 24 namespaces |
+| Public methods | 181 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0, 1 from 2.14.0, 2 from 2.15.0, 3 from 2.16.0); interface properties: 19 |
 | Lines in `src/` (`wc -l`) | 3,855 (84 new in 2.15.0) |
 | Runtime dependencies | 0 |
-| Tests | 349 tests, 4,190 assertions, all passing; PHPUnit fails on notices and deprecations |
+| Tests | 357 tests, 4,214 assertions, all passing; PHPUnit fails on notices and deprecations |
 | Mutation (Infection) | covered-code MSI 100%, mutation code coverage 100% |
 | PHPStan (level max) | 0 errors, no baseline |
 | Psalm (error level 1) | 0 errors, no baseline, over the whole `src/`; three issues of inherited code suppressed by file in `psalm.xml`, each with its reason (ADR-002) |
-| Algorithmic cost (`kcode perf:audit`) | 91 files, 0 findings, empty baseline |
-| Examples (`kcode docs:examples:run`) | 19: 14 run and pass, 5 illustrative |
+| Algorithmic cost (`kcode perf:audit`) | 93 files, 0 findings, empty baseline |
+| Examples (`kcode docs:examples:run`) | 21: 16 run and pass, 5 illustrative |
 | Specification (`kcode spec:check`) | 8 passed, 0 warnings, 0 failed |
 | Known vulnerabilities | none in the locked toolchain (`composer security`); secret scan: 0 findings |
 | SBOM | CycloneDX 1.5: 0 runtime, 112 toolchain components (`composer sbom`) |
