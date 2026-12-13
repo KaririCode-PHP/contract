@@ -20,6 +20,9 @@ Specification ADR-001, decision 6); no existing type changes.
   (SPEC-001 §8.9).
 - ADR-012; SPEC-001 §2.7 and §8.9; the README's *Error handling* section
   with a runnable example.
+- `tests/Compatibility/fixtures/2.14.1.json`: the API of the tag v2.14.1,
+  captured in CI; `BackwardCompatibilityTest` now holds 2.15.0 to it as
+  well, which brings the failure families of 2.14.0 under the check.
 
 ### Changed
 

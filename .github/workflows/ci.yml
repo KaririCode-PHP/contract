@@ -47,16 +47,6 @@ jobs:
       - name: Install the package (no runtime dependencies)
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
 
-      - name: Capture the 2.14.1 API snapshot (temporary)
-        run: |
-          git fetch --depth=1 origin refs/tags/v2.14.1:refs/tags/v2.14.1
-          test "$(git rev-parse 'v2.14.1^{commit}')" = 2a473c478216598bbae328216ed0ba63363ab80b
-          mkdir -p "$RUNNER_TEMP/v2.14.1"
-          git archive v2.14.1 src | tar -x -C "$RUNNER_TEMP/v2.14.1"
-          php tests/Compatibility/dump-api.php "$RUNNER_TEMP/v2.14.1/src" 2.14.1 2a473c478216598bbae328216ed0ba63363ab80b > "$RUNNER_TEMP/2.14.1.json"
-          sha256sum "$RUNNER_TEMP/2.14.1.json"
-          echo "SNAPSHOT-BEGIN $(gzip -9c "$RUNNER_TEMP/2.14.1.json" | base64 -w0) SNAPSHOT-END"
-
       - name: Install kcode ${{ env.KCODE_VERSION }}, checksum verified
         run: |
           curl --retry 3 --retry-all-errors --retry-max-time 60 --connect-timeout 10 --max-time 30 -fsSLo kcode.phar "https://github.com/KaririCode-PHP/devkit/releases/download/v${KCODE_VERSION}/kcode.phar"
