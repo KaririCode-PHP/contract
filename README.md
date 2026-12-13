@@ -614,8 +614,6 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
-The gates and their latest results: [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md).
-
 ### ARFA 1.3 compliance
 
 Conformance level 1 (`extra.kariricode.arfa` in `composer.json`).
@@ -692,7 +690,7 @@ From the repository root:
 composer install            # no runtime dependencies
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, all suites
-kcode spec:check            # the configuration KaririCode Specification 4.5.0 asks for
+kcode spec:check            # the configuration KaririCode Specification 4.6.0 asks for
 kcode docs:examples:run     # every PHP example of the README and docs/
 composer security           # known vulnerabilities in the toolchain
 composer sbom               # CycloneDX 1.5 SBOM
@@ -701,7 +699,7 @@ composer sbom               # CycloneDX 1.5 SBOM
 ## Documentation
 
 - [SPEC-001: kariricode/contract 2.13.0](docs/spec/SPEC-001-contract.md)
-- [Architecture decision records](docs/adr) (10)
+- [Architecture decision records](docs/adr) (11)
 - [QD-V460 Compliance — kariricode/contract 2.x-dev, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V450 Compliance — kariricode/contract 2.12.3](docs/quality/QD-V450-COMPLIANCE.md)
 - [QD-V40 Compliance — kariricode/contract 2.12.0](docs/quality/QD-V40-COMPLIANCE.md)
