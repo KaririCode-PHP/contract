@@ -32,6 +32,7 @@ final class ArfaConformanceTest extends TestCase
         'KaririCode\\Contract\\Configuration\\',
         'KaririCode\\Contract\\Context\\',
         'KaririCode\\Contract\\Environment\\',
+        'KaririCode\\Contract\\ErrorHandling\\',
         'KaririCode\\Contract\\Exception\\',
         'KaririCode\\Contract\\Inspection\\',
         'KaririCode\\Contract\\Resilience\\',
@@ -46,6 +47,8 @@ final class ArfaConformanceTest extends TestCase
         'KaririCode\\Contract\\DI\\BindableContainer',
         'KaririCode\\Contract\\DI\\ServiceProvider',
         'KaririCode\\Contract\\Environment\\EnvironmentResolver',
+        'KaririCode\\Contract\\ErrorHandling\\ErrorHandler',
+        'KaririCode\\Contract\\ErrorHandling\\Incident',
         'KaririCode\\Contract\\Exception\\ClientSafe',
         'KaririCode\\Contract\\Exception\\Configuration',
         'KaririCode\\Contract\\Exception\\Conflict',
@@ -134,6 +137,8 @@ final class ArfaConformanceTest extends TestCase
         \KaririCode\Contract\Exception\PermissionDenied::class,
         \KaririCode\Contract\Exception\ResourceExhausted::class,
         \KaririCode\Contract\Exception\Unauthenticated::class,
+        \KaririCode\Contract\ErrorHandling\ErrorHandler::class,
+        \KaririCode\Contract\ErrorHandling\Incident::class,
     ];
 
     private const array INHERITED_DEVIATIONS = [

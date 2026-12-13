@@ -21,6 +21,7 @@ The interfaces shared by KaririCode components, so they depend on contracts inst
 - [Property inspection](#property-inspection)
 - [Results](#results)
 - [Failures](#failures)
+- [Error handling](#error-handling)
 - [Inherited contracts](#inherited-contracts)
 - [All contracts](#all-contracts)
 - [Limits](#limits)
@@ -469,6 +470,79 @@ assert(new StaleOrder('x') instanceof Runtime);
   kariricode/exception's classification, and through it every protocol
   edge (SPEC-001 §8.8).
 
+## Error handling
+
+The process-level net of [KaririCode Specification ADR-001](https://github.com/KaririCode-PHP/specification/blob/main/adr/ADR-001-protocol-agnostic-error-model.md)
+(decision 6) takes what no edge caught. An edge that answered a failure
+itself reports it to the net, so each failure is reported once, under one
+correlation ID. 2.15.0 adds the port (ADR-012): `ErrorHandling\ErrorHandler`
+installs the net and takes reports, and `ErrorHandling\Incident` carries the
+correlation ID an edge quotes.
+
+```php
+use KaririCode\Contract\ErrorHandling\ErrorHandler;
+use KaririCode\Contract\ErrorHandling\Incident;
+
+final readonly class Reported implements Incident
+{
+    public function __construct(public string $correlationId) {}
+}
+
+/** A minimal net: one record per failure, under the ID of the request. */
+final class RecordingNet implements ErrorHandler
+{
+    /** @var list<string> */
+    public array $records = [];
+
+    /** @var \WeakMap<\Throwable, Reported> */
+    private \WeakMap $incidents;
+
+    public function __construct(private readonly string $requestId)
+    {
+        $this->incidents = new \WeakMap();
+    }
+
+    #[\Override]
+    public function install(): void
+    {
+        // a real net replaces PHP's error and exception handlers here, once
+    }
+
+    #[\Override]
+    public function report(\Throwable $error): Incident
+    {
+        if (!isset($this->incidents[$error])) {
+            $this->incidents[$error] = new Reported($this->requestId);
+            $this->records[] = $error->getMessage();
+        }
+
+        return $this->incidents[$error];
+    }
+}
+
+/** An edge that answered a failure itself: it reports it and quotes the ID. */
+function answer(ErrorHandler $errors, \Throwable $failure): string
+{
+    return 'The server could not complete the request. Correlation ID: ' . $errors->report($failure)->correlationId;
+}
+
+$net = new RecordingNet('req-42');
+$net->install();
+$failure = new \LogicException('Ledger 7 has no owner.');
+
+assert(answer($net, $failure) === 'The server could not complete the request. Correlation ID: req-42');
+assert($net->report($failure)->correlationId === 'req-42');
+assert($net->records === ['Ledger 7 has no owner.']);
+```
+
+- `install()` may run any number of times; after the first it does nothing.
+  `report()` answers nothing, since the caller has, and does not throw.
+- The correlation ID is safe to show and to log: 1 to 128 letters, digits,
+  dots, underscores and hyphens.
+- Implemented by kariricode/error-handling (its next minor). Installed by
+  kariricode/runtime (its next minor), which reports each failed request
+  through it (SPEC-001 §8.9).
+
 ## Inherited contracts
 
 The 54 types of 2.8.6 and those added in 2.9.0, 2.10.0 and 2.11.0 keep
@@ -500,7 +574,7 @@ it (the case since 2.8.6). Do not type against it.
 
 ## All contracts
 
-83 types in 22 namespaces; the full signatures are in SPEC-001 §3.
+91 types in 23 namespaces; the full signatures are in SPEC-001 §3.
 
 | Namespace | Types | Since |
 |---|---|---|
@@ -512,6 +586,7 @@ it (the case since 2.8.6). Do not type against it.
 | `DataStructure\Behavioral` | `Comparable`, `Countable`, `Indexable`, `IterableCollection`, `Iterator`, `Modifiable`, `Searchable`, `Sortable` | ≤ 2.8.6 |
 | `DataStructure\Structural` | `BPlusTreeCollection`, `Collection`, `Serializable` | ≤ 2.8.6 |
 | `Environment` | `EnvironmentResolver` | 2.9.0 |
+| `ErrorHandling` | `ErrorHandler`, `Incident` | 2.15.0 |
 | `Exception` | `ClientSafe` (2.14.0), `Configuration`, `Conflict` (2.14.0), `ContainerFailure`, `DeadlineExceeded` (2.14.0), `ExceptionInterface`, `NotFound`, `PermissionDenied` (2.14.0), `Protocol`, `ResourceExhausted` (2.14.0), `Runtime`, `Unauthenticated` (2.14.0), `Validation` | 2.11.0, 2.14.0 |
 | `Inspection` | `PropertyAttributeHandler`, `PropertyChangeApplier`, `PropertyInspector` | 2.12.0 |
 | `Logging` | `LogFormatter`, `LogHandler`, `LogLevel`, `LogProcessor`, `LogRotator`, `Logger`, `LoggerExtendedInterface`, `LoggingManager` | ≤ 2.8.6 |
@@ -585,6 +660,7 @@ docs/adr/  docs/spec/  docs/quality/
  authenticator ───────────────────▶ Security\Identity   ◀─── authorization, router, graphql, grpc, websocket, sse
  runtime, observability ──────────▶ Context\ContextStorage ◀─ observability, tenancy, authenticator
  every component ─────────────────▶ Exception\*         ◀─── exception (classification), every protocol edge, runtime
+ error-handling (next minor) ─────▶ ErrorHandling\*     ◀─── runtime (installs it, reports each failed request)
  dependency-injection ────────────▶ DI\BindableContainer ◀── every component's ServiceProvider
  dotenv, configurator ────────────▶ Environment         ◀─── configurator (interpolation)
  components, configurator ────────▶ Configuration       ◀─── configurator (builder, value chain)
@@ -638,22 +714,22 @@ tier on every type (Spec 4.5.0 §32.3); no static analysis baseline.
 
 ### Metrics
 
-Measured in [CI run 49033703964](https://github.com/KaririCode-PHP/contract/actions/runs/49033703964)
+Measured in [CI run 49056279362](https://github.com/KaririCode-PHP/contract/actions/runs/49056279362)
 on 2026-12-12, with PHP 8.4.28, KaririCode Devkit 1.8.0 and the locked
-toolchain, on the source of 2.14.0.
+toolchain, on the source of 2.15.0.
 
 | Metric | Value |
 |---|---|
-| Types | 89 (88 interfaces, 1 inherited abstract class), 22 namespaces |
-| Public methods | 176 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0, 1 from 2.14.0); interface properties: 18 (1 new in 2.14.0) |
-| Lines in `src/` (`wc -l`) | 3,771 (221 new in 2.14.0) |
+| Types | 91 (90 interfaces, 1 inherited abstract class), 23 namespaces |
+| Public methods | 178 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0, 1 from 2.14.0, 2 from 2.15.0); interface properties: 19 (1 new in 2.15.0) |
+| Lines in `src/` (`wc -l`) | 3,855 (84 new in 2.15.0) |
 | Runtime dependencies | 0 |
-| Tests | 342 tests, 4,163 assertions, all passing; PHPUnit fails on notices and deprecations |
+| Tests | 349 tests, 4,190 assertions, all passing; PHPUnit fails on notices and deprecations |
 | Mutation (Infection) | covered-code MSI 100%, mutation code coverage 100% |
 | PHPStan (level max) | 0 errors, no baseline |
 | Psalm (error level 1) | 0 errors, no baseline, over the whole `src/`; three issues of inherited code suppressed by file in `psalm.xml`, each with its reason (ADR-002) |
-| Algorithmic cost (`kcode perf:audit`) | 89 files, 0 findings, empty baseline |
-| Examples (`kcode docs:examples:run`) | 17: 12 run and pass, 5 illustrative |
+| Algorithmic cost (`kcode perf:audit`) | 91 files, 0 findings, empty baseline |
+| Examples (`kcode docs:examples:run`) | 19: 14 run and pass, 5 illustrative |
 | Specification (`kcode spec:check`) | 8 passed, 0 warnings, 0 failed |
 | Known vulnerabilities | none in the locked toolchain (`composer security`); secret scan: 0 findings |
 | SBOM | CycloneDX 1.5: 0 runtime, 112 toolchain components (`composer sbom`) |
@@ -661,12 +737,12 @@ toolchain, on the source of 2.14.0.
 
 ## Compatibility
 
-Every one of the 89 types is `@api`: within 2.x, a release does not remove
+Every one of the 91 types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
 a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
 checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
-2.11.0, 2.12.3 and 2.13.0. A deprecation names its replacement and the major release that
+2.11.0, 2.12.3, 2.13.0 and 2.14.1. A deprecation names its replacement and the major release that
 removes it. Not covered: docblock prose and the inherited deviations listed
 under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.
@@ -678,8 +754,8 @@ The package has no QA tool in `require-dev`. [KaririCode Devkit](https://github.
 Install `kcode` once (PHP 8.4+), checking the release's SHA-256:
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.6.0/kcode.phar
-echo "2fde049d8798d5543fae4a3bea3b27b962d886578d68f8545a46049871d2d726  kcode.phar" | sha256sum -c -
+wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
+echo "ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d  kcode.phar" | sha256sum -c -
 chmod +x kcode.phar
 sudo mv kcode.phar /usr/local/bin/kcode
 ```

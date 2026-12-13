@@ -3,6 +3,32 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [2.15.0] — 2026-12-12
+
+Adds two interfaces, the port of the process-level net (KaririCode
+Specification ADR-001, decision 6); no existing type changes.
+
+### Added
+
+- `ErrorHandling\ErrorHandler` (`install(): void`,
+  `report(Throwable $error): Incident`) and `ErrorHandling\Incident`
+  (`string $correlationId { get; }`), both `@api` (ADR-012). The owner of
+  the process installs the net once; an edge that answered a failure
+  itself reports it, once, and quotes the incident's correlation ID.
+  Implemented next by kariricode/error-handling; installed by
+  kariricode/runtime, which reports each failed request through it
+  (SPEC-001 §8.9).
+- ADR-012; SPEC-001 §2.7 and §8.9; the README's *Error handling* section
+  with a runnable example.
+- `tests/Compatibility/fixtures/2.14.1.json`: the API of the tag v2.14.1,
+  captured in CI; `BackwardCompatibilityTest` now holds 2.15.0 to it as
+  well, which brings the failure families of 2.14.0 under the check.
+
+### Changed
+
+- README: the count of types in *All contracts* (89, not 83, since 2.14.0)
+  and the kcode download of *Development* (1.8.0, the version CI installs).
+
 ## [2.14.1] — 2026-12-12
 
 The public API and the source are those of 2.14.0. The tag v2.14.0 was
