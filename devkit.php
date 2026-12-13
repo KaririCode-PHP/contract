@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 return [
+    'quality_profile' => 'kariricode',
     'root_configs' => true,
 
     'tools' => [
