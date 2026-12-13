@@ -1,15 +1,15 @@
-# SPEC-001: kariricode/contract 2.14.0
+# SPEC-001: kariricode/contract 2.15.0
 
 | Field | Value |
 |---|---|
 | Status | Accepted (content); quality gate PENDING — see QD-V40-COMPLIANCE |
 | Date | 2026-09-30 |
-| Component | kariricode/contract 2.14.0 |
+| Component | kariricode/contract 2.15.0 |
 | Authors | Walmir Silva <walmir.silva@kariricode.org> |
 | Standards | ARFA 1.3 (level 1); KaririCode Code Quality Directive V4.0 |
 | Error codes | none: the package declares interfaces and throws nothing |
 | PHP | ^8.4 |
-| Base | 2.8.6 Packagist dist, reference `35935418be93009a1ce389460e6fbf87353f0dd7`; 2.9.0 release tarball, SHA-256 `86b11923ea913650a8c4a3e877be4c734057ace9b40d0e434ba985f1b2946217`; 2.10.0 release tarball, SHA-256 `7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4`; 2.11.0 commit `62dea5b1b093720292596fface927dac92d7a2ea` on main; 2.12.3 signed tag, commit `14b1de474fdb6767243cc6c6d02d76269f862d6c`; 2.13.0 tag, commit `ed1bd0f6f24398b6c46a6c59874d3197841065ee` |
+| Base | 2.8.6 Packagist dist, reference `35935418be93009a1ce389460e6fbf87353f0dd7`; 2.9.0 release tarball, SHA-256 `86b11923ea913650a8c4a3e877be4c734057ace9b40d0e434ba985f1b2946217`; 2.10.0 release tarball, SHA-256 `7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4`; 2.11.0 commit `62dea5b1b093720292596fface927dac92d7a2ea` on main; 2.12.3 signed tag, commit `14b1de474fdb6767243cc6c6d02d76269f862d6c`; 2.13.0 tag, commit `ed1bd0f6f24398b6c46a6c59874d3197841065ee`; 2.14.1 tag, commit `2a473c478216598bbae328216ed0ba63363ab80b` |
 
 ## 1. Scope
 
@@ -22,7 +22,8 @@ cross-cutting contracts of ADR-005 and the supply chain of ADR-006; 2.12.0
 adds the property inspection contracts of ADR-007; 2.13.0 adds the result
 contracts of ADR-010; 2.14.0 adds the failure families of ADR-011, the
 vocabulary of KaririCode Specification ADR-001 (protocol-agnostic error
-model). No type of an earlier
+model); 2.15.0 adds the error-handling port of ADR-012, the process-level
+net of that ADR's decision 6. No type of an earlier
 release lost or changed a member; `CallNotPermittedException`
 gained the member-free supertype `Exception\Runtime` (§4).
 
@@ -301,13 +302,38 @@ interface ClientSafe extends ExceptionInterface
 | one answer per protocol | an HTTP edge and a gRPC edge that know only the families give each failure the answer of Specification ADR-001 | `anEdgeMapsEachFamilyWithoutKnowingTheComponent`, `aSecondProtocolMapsTheSameFailureOnItsOwn` |
 | `ClientSafe::clientMessage()` | the same text on every call, apart from the message for logs; shown in place of the generic text except for `Runtime` itself, `Configuration` and `ContainerFailure`; names no family | `aClientSafeExceptionKeepsTheTextForTheCallerApartFromTheLogMessage`, `aClientSafeTextReplacesTheGenericOneOnlyWhereTheModelAllowsIt`, `clientSafeAddsTheCallersTextAndNamesNoFamily` |
 
+### 2.7 In 2.15.0 (ADR-012)
+
+```php
+namespace KaririCode\Contract\ErrorHandling;
+interface ErrorHandler
+{
+    public function install(): void;
+    public function report(\Throwable $error): Incident;
+}
+interface Incident
+{
+    public string $correlationId { get; }
+}
+```
+
+| Member | Semantics | Verified by |
+|---|---|---|
+| `ErrorHandler::install()` | takes over PHP's error and exception handlers and the shutdown check; after the first call it does nothing | `installingAgainDoesNothing` |
+| `ErrorHandler::report()` | reports a failure the caller answered itself, once however often it arrives, and returns the same incident each time; answers nothing and does not throw | `aFailureIsReportedOnceHoweverOftenItArrives`, `eachFailureGetsItsOwnIncident` |
+| `Incident::$correlationId` | 1 to 128 letters, digits, dots, underscores and hyphens, safe to show and to log: the caller's request or trace ID when that was safe, a new one otherwise; read-only, and a readonly property satisfies it | `aReadonlyClassSatisfiesTheIncidentWithoutHooks`, `anEdgeQuotesTheCorrelationIdKnowingOnlyThePort` |
+
+`uninstall()` and `handle()` stay on the implementation: the owner of the
+process installs the net once, and an edge that answers a failure itself
+reports it; no consumer hands a failure over to be answered (ADR-012).
+
 ## 3. Inventory
 
-89 types in 22 namespaces: 88 interfaces and one inherited abstract class.
-176 public methods (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from
-2.11.0, 3 from 2.12.0, 1 from 2.14.0) and eighteen interface properties
-(one from 2.9.0, five from 2.10.0, four from 2.11.0, seven from 2.13.0, one
-from 2.14.0).
+91 types in 23 namespaces: 90 interfaces and one inherited abstract class.
+178 public methods (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from
+2.11.0, 3 from 2.12.0, 1 from 2.14.0, 2 from 2.15.0) and nineteen interface
+properties (one from 2.9.0, five from 2.10.0, four from 2.11.0, seven from
+2.13.0, one from 2.14.0, one from 2.15.0).
 
 ### 3.1 Namespaces
 
@@ -321,6 +347,7 @@ from 2.14.0).
 | `DataStructure\Behavioral` | `Comparable`, `Countable`, `Indexable`, `IterableCollection`, `Iterator`, `Modifiable`, `Searchable`, `Sortable` | ≤ 2.8.6 |
 | `DataStructure\Structural` | `BPlusTreeCollection`, `Collection`, `Serializable` | ≤ 2.8.6 |
 | `Environment` | `EnvironmentResolver` | 2.9.0 |
+| `ErrorHandling` | `ErrorHandler`, `Incident` | 2.15.0 |
 | `Exception` | `ClientSafe` (2.14.0), `Configuration`, `Conflict` (2.14.0), `ContainerFailure`, `DeadlineExceeded` (2.14.0), `ExceptionInterface`, `NotFound`, `PermissionDenied` (2.14.0), `Protocol`, `ResourceExhausted` (2.14.0), `Runtime`, `Unauthenticated` (2.14.0), `Validation` | 2.11.0, 2.14.0 |
 | `Inspection` | `PropertyAttributeHandler`, `PropertyChangeApplier`, `PropertyInspector` | 2.12.0 |
 | `Logging` | `LogFormatter`, `LogHandler`, `LogLevel`, `LogProcessor`, `LogRotator`, `Logger`, `LoggerExtendedInterface`, `LoggingManager` | ≤ 2.8.6 |
@@ -409,6 +436,13 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 | Type | Since | Kind | Extends | Members |
 |---|---|---|---|---|
 | `EnvironmentResolver` | 2.9.0 | interface | — | `get(string $name): ?string`<br>`has(string $name): bool` |
+
+**`ErrorHandling`**
+
+| Type | Since | Kind | Extends | Members |
+|---|---|---|---|---|
+| `ErrorHandler` | 2.15.0 | interface | — | `install(): void`<br>`report(Throwable $error): Incident` |
+| `Incident` | 2.15.0 | interface | — | `string $correlationId { get; }` |
 
 **`Exception`**
 
@@ -756,6 +790,15 @@ ADR-001 and from kariricode/exception, which classifies them.
 | service-client | `TransportException::timeout()` is a `Runtime` | `DeadlineExceeded` for the timeout | a timeout exception of its own that implements `DeadlineExceeded`, or the existing one, as its ADR decides |
 | graphql | its own `Contract\ClientSafe` (`clientMessage()`, `extensions()`) | reads `Exception\ClientSafe` too | `Execution\Run` shows `clientMessage()` of either; `extensions()` stays GraphQL's |
 
+### 8.9 Error-handling port (2.15.0)
+
+Each change is additive for the package that makes it.
+
+| Package | Today | With 2.15.0 | Change |
+|---|---|---|---|
+| kariricode/error-handling 1.0.0 | `ErrorHandler` with `install()`, `uninstall()`, `handle()` and `report(): Incident` | implements `ErrorHandling\ErrorHandler`; its `Incident` implements `ErrorHandling\Incident` | `implements` on both classes, signatures unchanged; require `^2.15` (its next minor) |
+| kariricode/runtime 4.0.x | its request bracket logs a failed request through PSR-3 and answers a generic 500; it installs no handler (framework ADR-006, ADR-013) | installs an `ErrorHandling\ErrorHandler` it is given before serving, and reports each failed request through it | an optional error handler on `Runtime` and on the container's factory; require `^2.15` (its next minor) |
+
 ## 9. Errata E-013 (proposed)
 
 **Problem.** Spec V4.0 allows `get` property hooks in `final readonly`
@@ -938,6 +981,9 @@ Other findings, outside the automated rules:
 - Semantic Versioning 2.0.0, FAQ on deprecation.
 - ADR-010 of this package; KaririCode Specification 4.6.1 §8.1, §8.2 and
   §31, errata E-040, E-042 and E-047; ARFA 1.3 §5.3, Algorithm 3.
+- ADR-012 of this package; KaririCode Specification ADR-001, decision 6;
+  kariricode/error-handling ADR-001 and ADR-002; kariricode/framework
+  ADR-006 and ADR-013; W3C Trace Context (trace-id).
 - Beck, K. (1997). *Smalltalk Best Practice Patterns*. Prentice Hall —
   Collecting Parameter.
 - IETF RFC 9110 §15.5.21 (422); RFC 9457 §3 (several errors in one
