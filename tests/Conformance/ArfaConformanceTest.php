@@ -463,6 +463,12 @@ final class ArfaConformanceTest extends TestCase
         self::assertArrayNotHasKey('asvs', $composer['extra'] ?? [], 'E-044: no extra.asvs beside extra.kariricode.asvs');
     }
 
+    /**
+     * The ports a level-1 consumer uses are synchronous. Async\ is the one
+     * exception: it holds the promise port of ARFA 1.3's Reactive level,
+     * which a level-1 port never names (ADR-013); the package itself still
+     * declares level 1, since it runs nothing.
+     */
     #[Test]
     public function theTypesAddedSince210AreSynchronousInterfaces(): void
     {
@@ -471,6 +477,10 @@ final class ArfaConformanceTest extends TestCase
         foreach (self::DOCUMENTED_TYPES as $port) {
             $type = new ReflectionClass($port);
             self::assertTrue($type->isInterface(), $port);
+
+            if (str_starts_with($port, 'KaririCode\\Contract\\Async\\')) {
+                continue;
+            }
 
             foreach ($type->getMethods() as $method) {
                 $signature = (string) $method->getReturnType() . ' ' . implode(' ', array_map(

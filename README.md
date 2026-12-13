@@ -48,8 +48,11 @@ The package follows four rules:
 
 - **Interfaces only.** No classes, enums, functions or implementations, and
   no runtime dependency beyond PHP.
-- **Synchronous.** Nothing asynchronous lives here (ARFA 1.3, level 1);
-  promises and adapters belong to `KaririCode\Async`.
+- **Synchronous, but for one port.** The ports a level-1 consumer uses are
+  synchronous (ARFA 1.3, level 1). `Async\Promise` and `Async\PromiseFactory`
+  are the one exception: the port of the Reactive level, which no other
+  port names (ADR-013); the promises and adapters belong to
+  kariricode/async.
 - **A second real consumer first.** An interface enters when a second
   package actually uses it, with an ADR of its own (ADR-001). Where a
   PHP-FIG interface covers the need (cache, events, logging, container,
@@ -689,8 +692,9 @@ it (the case since 2.8.6). Do not type against it.
 - Interfaces only: the package holds no implementation and no default
   behaviour. The components implement the contracts (see *Implemented by*
   in each section).
-- Synchronous signatures only (ARFA 1.3 P2 is not required at level 1);
-  asynchronous composition lives in `KaririCode\Async`.
+- Synchronous signatures everywhere but the `Async` namespace (ARFA 1.3 P2
+  is not required at level 1); the promises live in kariricode/async, and
+  `Async\Promise` is only the port its consumers compose through (ADR-013).
 - No transport types: a rejection carries seconds, never an HTTP status
   (ARFA 1.3 P4); each edge maps the families to its own answers, as
   KaririCode Specification ADR-001 sets.
@@ -780,7 +784,7 @@ Conformance level 1 (`extra.kariricode.arfa` in `composer.json`).
 | Principle | In this package |
 |---|---|
 | P1 Immutable State Transformation | contracts declare no mutable state; properties are read-only (`{ get; }`); `PropertyChangeApplier` returns a copy instead of writing in place |
-| P2 Reactive Flow Composition | not required at level 1; contracts are synchronous, asynchronous composition lives in `KaririCode\Async` |
+| P2 Reactive Flow Composition | not required at level 1; contracts are synchronous, except the promise port `Async\Promise` for level-2 consumers (ADR-013); the promises live in kariricode/async |
 | P3 Adaptive Context Awareness | not required at level 1; `CallNotPermittedException` lets callers choose their fallback |
 | P4 Protocol Agnosticism | no transport types: a rejection carries seconds, not an HTTP status |
 | P5 Continuous Observability | belongs to implementations (the breaker publishes PSR-14 events); interfaces emit nothing |
