@@ -24,7 +24,9 @@ use SplFileInfo;
  * method carries PHPUnit's #[Test] attribute and is named in lower camel
  * case, without the `test` prefix, by the behaviour it checks. §29.2 checks
  * the style, so a test written with the prefix fails here, and so does a
- * public method of a test case that PHPUnit would not run.
+ * public method of a test case that PHPUnit would not run. A name that
+ * starts with the word `tests` fails too: PHPUnit reads its first four
+ * letters as the prefix.
  */
 #[CoversNothing]
 final class TestNamesTest extends TestCase
@@ -51,7 +53,7 @@ final class TestNamesTest extends TestCase
 
                 $name = $case->getName() . '::' . $method->getName();
 
-                if (preg_match('/^test(?:[A-Z0-9_]|$)/', $method->getName()) === 1) {
+                if (str_starts_with($method->getName(), 'test')) {
                     $wrong[] = $name . ': the test prefix';
                 } elseif ($method->getAttributes(Test::class) === []) {
                     $wrong[] = $name . ': no #[Test]';

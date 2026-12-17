@@ -26,7 +26,7 @@ final class ProjectStructureTest extends TestCase
     private const array TESTS = ['Conformance', 'Documentation', 'Fixture', 'Integration', 'Support', 'Unit'];
 
     #[Test]
-    public function testsHoldOnlyTheSuitesAndWhatTheyShare(): void
+    public function theTestsHoldOnlyTheSuitesAndWhatTheyShare(): void
     {
         self::assertSame([], array_values(array_diff(self::folders('tests'), self::TESTS)));
     }
