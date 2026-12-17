@@ -1,13 +1,12 @@
 # QD-V460-COMPLIANCE: kariricode/contract
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs: the CI run of pull request #55 at `50ccbc0` (2026-12-13),
-[run 49105544662](https://github.com/KaririCode-PHP/contract/actions/runs/49105544662), on PHP 8.4.28 with KaririCode Devkit
+measured runs: the CI run of `main` at `e0e86ba81ce97d00368a544fae52df0465d7a32b`
+(2026-12-17), [run 49965231376](https://github.com/KaririCode-PHP/contract/actions/runs/49965231376), on PHP 8.4.28 with KaririCode Devkit
 1.8.0 (`kcode.phar`, SHA-256
 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`) and the
-tools locked in `devkit.lock`. The component version is the next release
-from this revision (2.16.0); the release adds only documentation to that
-tree: the date in `CHANGELOG.md`, the README's metrics and this record.
+tools locked in `devkit.lock`. The component version is 2.16.1, released
+from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -17,13 +16,13 @@ tree: the date in `CHANGELOG.md`, the README's metrics and this record.
 
 | Check | Command | Budget | Measured | Result |
 |---|---|---|---|---|
-| Code style | `composer cs-check` | 0 files to fix, @PER-CS3x0 | Found 0 of 124 files to fix | pass |
+| Code style | `composer cs-check` | 0 files to fix, @PER-CS3x0 | Found 0 of 126 files to fix | pass |
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 182 methods within the §13 budgets of the Specification 4.6.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 93 file(s) in 25 ms, 0 finding(s), 0 accepted by the baseline | pass |
-| Unit tests | `composer test` | every suite passes; failOn* set | 357 tests, 4214 assertions | pass |
-| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 100%, mutation code coverage 100% (7 mutants, 7 killed) | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 93 file(s) in 42 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Unit tests | `composer test` | every suite passes; failOn* set | 359 tests, 4216 assertions | pass |
+| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 100%, mutation code coverage 100%, 0 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (8 passed, 0 warning(s), 0 failed, 0 incomplete) | pass |
 | Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 21 examples: 16 passed, 0 failed, 5 illustrative not run. | pass |
@@ -32,7 +31,7 @@ PHPStan and Psalm run without a baseline, and the `perf:audit` baseline is empty
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` and on each pull request ([run 49105544662](https://github.com/KaririCode-PHP/contract/actions/runs/49105544662)).
+CI repeats every row above on each push to `main` and on each pull request ([run 49965231376](https://github.com/KaririCode-PHP/contract/actions/runs/49965231376)).
 
 ## Not automated
 
