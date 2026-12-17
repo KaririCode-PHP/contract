@@ -1,15 +1,15 @@
 # QD-V480-COMPLIANCE: kariricode/contract
 
-Quality record against KaririCode Specification 4.8.0 (§29.4), written from
-measured runs: the CI run of `main` at `e7c8a1e106b3ba8ad22e6751f15ced6aee543b63`
-(2026-12-17), [run 50110185273](https://github.com/KaririCode-PHP/contract/actions/runs/50110185273), on PHP 8.4.29 with KaririCode Devkit
-1.9.0, which CI builds from the devkit commit `825cd231e48e23a46873372f4e3b90632eb77d6c`
-that its v1.9.0 tag names (no release PHAR was published yet), and the tools locked in
-`devkit.lock`. The component version is 2.17.0, released from this revision.
+Quality record against KaririCode Specification 4.8.1 (§29.4), written from
+measured runs: a local run of the pull request at `a755edda34bc144bf65ee1906e3281f53ceb95c7`
+(2026-12-17), on PHP 8.4.28 with KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
+`a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
+tools locked in `devkit.lock`; the CI run of `main` replaces it before
+the release.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
-**Standards:** Specification 4.8.0; ARFA 1.3 level 1; ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`).
+**Standards:** Specification 4.8.1; ARFA 1.3 level 1; ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`).
 
 ## Gates (§29.1)
 
@@ -19,12 +19,12 @@ that its v1.9.0 tag names (no release PHAR was published yet), and the tools loc
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 182 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 93 file(s) in 18 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 93 file(s) in 27 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | required on the request path or with a stated performance number (§13.4) | not required: the package declares interfaces only and states no performance number | n/a |
 | Unit tests | `composer test` | every suite passes; failOn* set | 364 tests, 4233 assertions | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 100%, mutation code coverage 100%, 0 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
-| Specification | `kcode spec:check` | 0 failed | passed (8 passed, 0 warning(s), 0 failed, 0 incomplete) | pass |
+| Specification | `kcode spec:check` | 0 failed | passed (7 passed, 1 warning(s), 0 failed, 0 incomplete) | pass |
 | Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 21 examples: 16 passed, 0 failed, 5 illustrative not run. | pass |
 
 PHPStan and Psalm run without a baseline, and the `perf:audit` baseline is empty. `psalm.xml` declares issue handlers (see the file).
@@ -38,11 +38,12 @@ and no `test` prefix (§19.8). The package declares no exception class, so
 the shape of §8.4 and the families of a dependency's answers (E-073 to
 E-076) have nothing to check, and `src/` holds no inline override
 (E-077). `perf:audit` reports none of the rules `KC-PERF-001` to
-`KC-PERF-008`.
+`KC-PERF-008`. `kcode spec:check` warns once: kcode 1.9.0 checks the
+rules of 4.8.0, which 4.8.1 keeps (E-093).
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` and on each pull request ([run 50110185273](https://github.com/KaririCode-PHP/contract/actions/runs/50110185273)).
+CI repeats every row above on each push to `main` and on each pull request (the local run).
 
 ## Not automated
 

@@ -3,6 +3,21 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [2.17.1] — 2026-12-17
+
+The package declares KaririCode Specification 4.8.1, a patch of 4.8.0 that
+changes no rule (E-093, E-094). The code is the same as in 2.17.0.
+
+### Changed
+
+- `extra.kariricode.spec` is 4.8.1; the README's Spec badge, Conformance
+  section and quality record follow.
+- CI installs the published kcode 1.9.0 PHAR, pinned by the SHA-256 its
+  release publishes (`a60e91f4…`), as Specification 4.8.1 §33 asks, in place
+  of the build from the devkit commit. kcode 1.9.0 bundles the manifest of
+  4.8.0, so `kcode spec:check` passes with one warning: it checks the rules
+  of 4.8.0, which 4.8.1 keeps.
+
 ## [2.17.0] — 2026-12-17
 
 The package declares KaririCode Specification 4.8.0. No type is added or
