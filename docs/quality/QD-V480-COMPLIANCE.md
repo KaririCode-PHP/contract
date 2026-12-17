@@ -1,10 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/contract
 
 Quality record against KaririCode Specification 4.8.0 (§29.4), written from
-measured runs: a local run of the pull request at `27762ca5ddb5b560551d2650359f67154b378db1`
-(2026-12-17), on PHP 8.4.28 with KaririCode Devkit 1.9.0 built from the devkit commit
-`825cd231e48e23a46873372f4e3b90632eb77d6c` that its v1.9.0 tag names, and the
-tools locked in `devkit.lock`; the CI run of `main` replaces it before the release.
+measured runs: the CI run of `main` at `e7c8a1e106b3ba8ad22e6751f15ced6aee543b63`
+(2026-12-17), [run 50110185273](https://github.com/KaririCode-PHP/contract/actions/runs/50110185273), on PHP 8.4.29 with KaririCode Devkit
+1.9.0, which CI builds from the devkit commit `825cd231e48e23a46873372f4e3b90632eb77d6c`
+that its v1.9.0 tag names (no release PHAR was published yet), and the tools locked in
+`devkit.lock`. The component version is 2.17.0, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -18,7 +19,7 @@ tools locked in `devkit.lock`; the CI run of `main` replaces it before the relea
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 182 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 93 file(s) in 28 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 93 file(s) in 18 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | required on the request path or with a stated performance number (§13.4) | not required: the package declares interfaces only and states no performance number | n/a |
 | Unit tests | `composer test` | every suite passes; failOn* set | 364 tests, 4233 assertions | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 100%, mutation code coverage 100%, 0 escaped | pass |
@@ -41,7 +42,7 @@ E-076) have nothing to check, and `src/` holds no inline override
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` and on each pull request (the local run).
+CI repeats every row above on each push to `main` and on each pull request ([run 50110185273](https://github.com/KaririCode-PHP/contract/actions/runs/50110185273)).
 
 ## Not automated
 
