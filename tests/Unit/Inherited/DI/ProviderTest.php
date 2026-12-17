@@ -6,6 +6,7 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\DI;
 
 use KaririCode\Contract\DI\Container;
 use KaririCode\Contract\DI\Provider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -20,7 +21,8 @@ final class ProviderTest extends TestCase
         $this->container = $this->createMock(Container::class);
     }
 
-    public function testRegister(): void
+    #[Test]
+    public function registerTakesTheContainer(): void
     {
         $this->provider->expects($this->once())
             ->method('register')
@@ -29,7 +31,8 @@ final class ProviderTest extends TestCase
         $this->provider->register($this->container);
     }
 
-    public function testBoot(): void
+    #[Test]
+    public function bootTakesTheContainer(): void
     {
         $this->provider->expects($this->once())
             ->method('boot')
@@ -38,7 +41,8 @@ final class ProviderTest extends TestCase
         $this->provider->boot($this->container);
     }
 
-    public function testRegisterAndBootSequence(): void
+    #[Test]
+    public function registersBeforeBooting(): void
     {
         $sequence = $this->exactly(2);
 

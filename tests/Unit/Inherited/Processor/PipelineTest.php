@@ -6,11 +6,13 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Processor;
 
 use KaririCode\Contract\Processor\Pipeline;
 use KaririCode\Contract\Processor\Processor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class PipelineTest extends TestCase
 {
-    public function testAddProcessor(): void
+    #[Test]
+    public function addProcessorReturnsTheSamePipeline(): void
     {
         $mock = $this->createMock(Pipeline::class);
         $processor = $this->createMock(Processor::class);
@@ -23,7 +25,8 @@ final class PipelineTest extends TestCase
         $this->assertSame($mock, $mock->addProcessor($processor));
     }
 
-    public function testProcess(): void
+    #[Test]
+    public function processReturnsTheOutput(): void
     {
         $mock = $this->createMock(Pipeline::class);
         $mock->expects($this->once())

@@ -7,11 +7,13 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Logging\Structural;
 use KaririCode\Contract\Logging\LogHandler;
 use KaririCode\Contract\Logging\LogLevel;
 use KaririCode\Contract\Logging\Structural\HandlerAware;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class HandlerAwareTest extends TestCase
 {
-    public function testAddHandler(): void
+    #[Test]
+    public function addHandlerReturnsTheSameInstance(): void
     {
         $handlerMock = $this->createMock(LogHandler::class);
         $levelMock = $this->createMock(LogLevel::class);
@@ -25,7 +27,8 @@ final class HandlerAwareTest extends TestCase
         $this->assertSame($handlerAwareMock, $handlerAwareMock->addHandler($handlerMock, $levelMock));
     }
 
-    public function testPushHandler(): void
+    #[Test]
+    public function pushHandlerReturnsTheSameInstance(): void
     {
         $handlerMock = $this->createMock(LogHandler::class);
         $handlerAwareMock = $this->createMock(HandlerAware::class);
@@ -38,7 +41,8 @@ final class HandlerAwareTest extends TestCase
         $this->assertSame($handlerAwareMock, $handlerAwareMock->pushHandler($handlerMock));
     }
 
-    public function testPopHandler(): void
+    #[Test]
+    public function popHandlerReturnsTheLastHandler(): void
     {
         $handlerMock = $this->createMock(LogHandler::class);
         $handlerAwareMock = $this->createMock(HandlerAware::class);
@@ -50,7 +54,8 @@ final class HandlerAwareTest extends TestCase
         $this->assertSame($handlerMock, $handlerAwareMock->popHandler());
     }
 
-    public function testGetHandlers(): void
+    #[Test]
+    public function getHandlersReturnsEveryHandler(): void
     {
         $handlers = [$this->createMock(LogHandler::class)];
         $handlerAwareMock = $this->createMock(HandlerAware::class);

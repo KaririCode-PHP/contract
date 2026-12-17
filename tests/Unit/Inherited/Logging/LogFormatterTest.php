@@ -6,11 +6,13 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Logging;
 
 use KaririCode\Contract\ImmutableValue;
 use KaririCode\Contract\Logging\LogFormatter;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LogFormatterTest extends TestCase
 {
-    public function testFormat(): void
+    #[Test]
+    public function formatReturnsTheFormattedRecord(): void
     {
         $recordMock = $this->createMock(ImmutableValue::class);
         $formatterMock = $this->createMock(LogFormatter::class);
@@ -24,7 +26,8 @@ final class LogFormatterTest extends TestCase
         $this->assertSame($formattedRecord, $formatterMock->format($recordMock));
     }
 
-    public function testFormatBatch(): void
+    #[Test]
+    public function formatBatchReturnsTheFormattedRecords(): void
     {
         $recordMock1 = $this->createMock(ImmutableValue::class);
         $recordMock2 = $this->createMock(ImmutableValue::class);

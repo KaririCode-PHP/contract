@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\Processor\Attribute;
 
 use KaririCode\Contract\Processor\Attribute\ProcessableAttribute;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessableAttributeTest extends TestCase
 {
-    public function testGetProcessors(): void
+    #[Test]
+    public function getProcessorsReturnsTheNamesOfTheProcessors(): void
     {
-        /** @var ProcessableAttribute|MockObject */
         $processableAttribute = $this->createMock(ProcessableAttribute::class);
         $processors = ['processor1', 'processor2'];
 

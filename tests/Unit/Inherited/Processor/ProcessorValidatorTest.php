@@ -6,16 +6,15 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Processor;
 
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\Contract\Processor\ProcessorValidator;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessorValidatorTest extends TestCase
 {
-    public function testValidateReturnsNullOnValidProcessor(): void
+    #[Test]
+    public function validateReturnsNullForAValidProcessor(): void
     {
-        /** @var Processor|MockObject */
         $processor = $this->createMock(Processor::class);
-        /** @var ProcessorValidator|MockObject */
         $validator = $this->createMock(ProcessorValidator::class);
 
         $validator->expects($this->once())
@@ -26,11 +25,10 @@ final class ProcessorValidatorTest extends TestCase
         $this->assertNull($validator->validate($processor, 'testProcessor', []));
     }
 
-    public function testValidateReturnsErrorDetailsOnInvalidProcessor(): void
+    #[Test]
+    public function validateReturnsTheErrorDetailsOfAnInvalidProcessor(): void
     {
-        /** @var Processor|MockObject */
         $processor = $this->createMock(Processor::class);
-        /** @var ProcessorValidator|MockObject */
         $validator = $this->createMock(ProcessorValidator::class);
 
         $errorDetails = ['error' => 'Invalid processor'];

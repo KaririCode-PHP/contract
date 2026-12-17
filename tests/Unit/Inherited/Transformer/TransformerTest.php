@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\Transformer;
 
 use KaririCode\Contract\Transformer\Transformer;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class TransformerTest extends TestCase
 {
-    public function testTransform(): void
+    #[Test]
+    public function transformReturnsTheTransformedOutput(): void
     {
-        /** @var Transformer|MockObject */
         $transformer = $this->createMock(Transformer::class);
         $transformer->expects($this->once())
             ->method('transform')

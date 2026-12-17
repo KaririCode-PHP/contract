@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\DI;
 
 use KaririCode\Contract\DI\Container;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -17,7 +18,8 @@ final class ContainerTest extends TestCase
         $this->container = $this->createMock(Container::class);
     }
 
-    public function testSet(): void
+    #[Test]
+    public function setTakesAnIdAndAFactory(): void
     {
         $this->container->expects($this->once())
             ->method('set')
@@ -26,7 +28,8 @@ final class ContainerTest extends TestCase
         $this->container->set('service.id', fn () => new \stdClass());
     }
 
-    public function testGet(): void
+    #[Test]
+    public function getReturnsTheServiceOfAnId(): void
     {
         $this->container->expects($this->once())
             ->method('get')
@@ -36,7 +39,8 @@ final class ContainerTest extends TestCase
         $this->assertInstanceOf(\stdClass::class, $this->container->get('service.id'));
     }
 
-    public function testResolve(): void
+    #[Test]
+    public function resolveReturnsAnInstanceOfAnAbstract(): void
     {
         $this->container->expects($this->once())
             ->method('resolve')
@@ -46,7 +50,8 @@ final class ContainerTest extends TestCase
         $this->assertInstanceOf(\stdClass::class, $this->container->resolve('AbstractClass'));
     }
 
-    public function testBind(): void
+    #[Test]
+    public function bindTakesAnAbstractAConcreteAndParameters(): void
     {
         $this->container->expects($this->once())
             ->method('bind')
@@ -55,7 +60,8 @@ final class ContainerTest extends TestCase
         $this->container->bind('AbstractClass', 'ConcreteClass', ['param1' => 'value1']);
     }
 
-    public function testSingleton(): void
+    #[Test]
+    public function singletonTakesAnAbstractAConcreteAndParameters(): void
     {
         $this->container->expects($this->once())
             ->method('singleton')
@@ -64,7 +70,8 @@ final class ContainerTest extends TestCase
         $this->container->singleton('SingletonClass', 'ConcreteSingleton', ['param1' => 'value1']);
     }
 
-    public function testHas(): void
+    #[Test]
+    public function hasTellsWhetherAnIdIsRegistered(): void
     {
         $this->container->expects($this->once())
             ->method('has')
@@ -74,7 +81,8 @@ final class ContainerTest extends TestCase
         $this->assertTrue($this->container->has('service.id'));
     }
 
-    public function testFactory(): void
+    #[Test]
+    public function factoryTakesAnAbstractAConcreteAndParameters(): void
     {
         $this->container->expects($this->once())
             ->method('factory')
@@ -83,7 +91,8 @@ final class ContainerTest extends TestCase
         $this->container->factory('FactoryClass', 'ConcreteFactory', ['param1' => 'value1']);
     }
 
-    public function testTag(): void
+    #[Test]
+    public function tagTakesANameAndItsAbstracts(): void
     {
         $this->container->expects($this->once())
             ->method('tag')
@@ -92,7 +101,8 @@ final class ContainerTest extends TestCase
         $this->container->tag('tag.name', ['abstract1', 'abstract2']);
     }
 
-    public function testTagged(): void
+    #[Test]
+    public function taggedReturnsTheAbstractsOfATag(): void
     {
         $this->container->expects($this->once())
             ->method('tagged')
@@ -102,7 +112,8 @@ final class ContainerTest extends TestCase
         $this->assertEquals(['abstract1', 'abstract2'], $this->container->tagged('tag.name'));
     }
 
-    public function testCall(): void
+    #[Test]
+    public function callReturnsWhatTheCallbackReturns(): void
     {
         $callback = function ($param) {
             return $param;
@@ -116,7 +127,8 @@ final class ContainerTest extends TestCase
         $this->assertEquals('value', $this->container->call($callback, ['param' => 'value']));
     }
 
-    public function testExtend(): void
+    #[Test]
+    public function extendTakesAnIdAndAnExtender(): void
     {
         $extender = function ($service) {
             return $service;
@@ -129,7 +141,8 @@ final class ContainerTest extends TestCase
         $this->container->extend('abstract.id', $extender);
     }
 
-    public function testAlias(): void
+    #[Test]
+    public function aliasTakesTheOriginalIdAndItsAlias(): void
     {
         $this->container->expects($this->once())
             ->method('alias')

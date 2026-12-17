@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\DI;
 
 use KaririCode\Contract\DI\Definition;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -17,7 +18,8 @@ final class DefinitionTest extends TestCase
         $this->definition = $this->createMock(Definition::class);
     }
 
-    public function testGetConcrete(): void
+    #[Test]
+    public function getConcreteReturnsTheConcreteClass(): void
     {
         $concrete = 'ConcreteClass';
 
@@ -28,7 +30,8 @@ final class DefinitionTest extends TestCase
         $this->assertEquals($concrete, $this->definition->getConcrete());
     }
 
-    public function testGetParameters(): void
+    #[Test]
+    public function getParametersReturnsTheParameters(): void
     {
         $parameters = ['param1' => 'value1', 'param2' => 'value2'];
 
@@ -39,7 +42,8 @@ final class DefinitionTest extends TestCase
         $this->assertEquals($parameters, $this->definition->getParameters());
     }
 
-    public function testGetTags(): void
+    #[Test]
+    public function getTagsReturnsTheTags(): void
     {
         $tags = ['tag1', 'tag2', 'tag3'];
 
@@ -50,7 +54,8 @@ final class DefinitionTest extends TestCase
         $this->assertEquals($tags, $this->definition->getTags());
     }
 
-    public function testIsSingleton(): void
+    #[Test]
+    public function isSingletonTellsWhetherTheServiceIsShared(): void
     {
         $this->definition->expects($this->once())
             ->method('isSingleton')
@@ -59,7 +64,8 @@ final class DefinitionTest extends TestCase
         $this->assertTrue($this->definition->isSingleton());
     }
 
-    public function testIsFactory(): void
+    #[Test]
+    public function isFactoryTellsWhetherEachResolutionBuildsTheService(): void
     {
         $this->definition->expects($this->once())
             ->method('isFactory')

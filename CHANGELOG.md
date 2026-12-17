@@ -3,6 +3,52 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [2.17.0] — 2026-12-17
+
+The package declares KaririCode Specification 4.8.0. No type is added or
+removed and no signature changes.
+
+### Deprecated
+
+- `Logging\LoggerExtendedInterface`, the last capability contract that
+  carried the `Interface` suffix (Specification 4.8.0, E-088). 3.0.0 renames
+  it `Logging\ExtendedLogger`, with the rest of the `Logging` namespace
+  ([ADR-014](docs/adr/ADR-014-the-rename-of-the-suffixed-logger.md)).
+  **Upgrade note:** nothing to do on 2.x; on 3.0.0, implement and type
+  against `ExtendedLogger`, or against `Logging\Logger` when the three
+  added methods are not needed.
+
+### Fixed
+
+- `LoggerExtendedInterface` lives in `src/Logging/LoggerExtendedInterface.php`,
+  so Composer's PSR-4 autoloader loads it. Since 2.8.6 the file was
+  `LoggerExtended.php`, and no autoloader found the name.
+
+### Changed
+
+- `extra.kariricode.spec` is 4.8.0; the README carries the Spec badge.
+- The 160 tests inherited from 2.8.6 carry `#[Test]` and are named by the
+  behaviour they check, without the `test` prefix (Specification 4.8.0
+  §19.8); what they assert does not change. The `@var` tags over their
+  mocks are gone, since `createMock()` already declares the type.
+- CI builds kcode 1.9.0 from the devkit commit its signed `v1.9.0` tag
+  names (`825cd23`), checking the hash and the version, until the release
+  publishes the PHAR. The README installs 1.9.0 from the release.
+
+### Added
+
+- Conformance (Specification 4.8.0 §29.2): `namesDoNotContradictTheirDeclarations`
+  (§18, E-089), `theSuffixedLoggerIsDeprecatedForItsRenameIn300` (E-088),
+  the declared Specification version in
+  `composerDeclaresTheSpecificationArfaAndAsvsLevels`, and
+  `tests/Conformance/TestNamesTest.php`, which fails on a test with the
+  `test` prefix or a public method of a test case without `#[Test]`.
+- `tests/Conformance/Compatibility/fixtures/2.16.1.json`: the snapshot of
+  the tag `v2.16.1`; `BackwardCompatibilityTest` holds 2.17.0 to it, the two
+  `Async` types of 2.16.0 included.
+- `docs/quality/QD-V480-COMPLIANCE.md`, the quality record against
+  Specification 4.8.0.
+
 ## [2.16.1] — 2026-12-17
 
 The tests follow the project structure of the KaririCode Specification

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\Serializer;
 
 use KaririCode\Contract\Serializer\Serializer;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class SerializerTest extends TestCase
 {
-    public function testSerialize(): void
+    #[Test]
+    public function serializeReturnsTheSerializedData(): void
     {
-        /** @var Serializer|MockObject */
         $serializer = $this->createMock(Serializer::class);
         $serializer->expects($this->once())
             ->method('serialize')
@@ -22,9 +22,9 @@ final class SerializerTest extends TestCase
         $this->assertSame('serializedData', $serializer->serialize('inputData'));
     }
 
-    public function testDeserialize(): void
+    #[Test]
+    public function deserializeReturnsTheOriginalData(): void
     {
-        /** @var Serializer|MockObject */
         $serializer = $this->createMock(Serializer::class);
         $serializer->expects($this->once())
             ->method('deserialize')

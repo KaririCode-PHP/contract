@@ -6,6 +6,7 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\DI;
 
 use KaririCode\Contract\DI\Compiler;
 use KaririCode\Contract\DI\Container;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -20,7 +21,8 @@ final class CompilerTest extends TestCase
         $this->container = $this->createMock(Container::class);
     }
 
-    public function testCompile(): void
+    #[Test]
+    public function compileReturnsTheCompiledContainer(): void
     {
         $compiledContainer = $this->createMock(Container::class);
 
@@ -35,7 +37,8 @@ final class CompilerTest extends TestCase
         $this->assertSame($compiledContainer, $result);
     }
 
-    public function testWriteToFile(): void
+    #[Test]
+    public function writeToFileTakesTheTargetPath(): void
     {
         $path = '/path/to/compiled/container.php';
 
@@ -46,7 +49,8 @@ final class CompilerTest extends TestCase
         $this->compiler->writeToFile($path);
     }
 
-    public function testLoadFromFile(): void
+    #[Test]
+    public function loadFromFileReturnsTheContainerCompiledAtAPath(): void
     {
         $path = '/path/to/compiled/container.php';
         $loadedContainer = $this->createMock(Container::class);
@@ -62,7 +66,8 @@ final class CompilerTest extends TestCase
         $this->assertSame($loadedContainer, $result);
     }
 
-    public function testCompileAndWriteWorkflow(): void
+    #[Test]
+    public function compilesBeforeWritingToAFile(): void
     {
         $compiledContainer = $this->createMock(Container::class);
         $path = '/path/to/compiled/container.php';

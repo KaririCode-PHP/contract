@@ -12,7 +12,8 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * ARFA 1.3 / Spec V4.0 conformance of kariricode/contract.
+ * ARFA 1.3 and KaririCode Specification conformance of kariricode/contract,
+ * the rules of §29.2 as of Specification 4.8.0.
  *
  * Every rule runs over the whole src/ tree and must find exactly the
  * deviations named in INHERITED_DEVIATIONS: code frozen since 2.8.6 by the
@@ -20,7 +21,7 @@ use ReflectionMethod;
  * docs/quality/QD-V40-COMPLIANCE.md. A new violation anywhere fails, and so
  * does a listed deviation that no longer exists. The namespaces added since
  * 2.9.0 have no exceptions, and the 2.10.0 resilience ports must document
- * the E-005 criteria.
+ * the E-005 criteria. TestNamesTest checks how the tests are named (§19.8).
  */
 final class ArfaConformanceTest extends TestCase
 {
@@ -88,6 +89,9 @@ final class ArfaConformanceTest extends TestCase
         \KaririCode\Contract\Exception\ExceptionInterface::class,
     ];
 
+    /** Specification 4.8.0 §18: the names that ask a question. */
+    private const string QUESTION = '/^(?:is|has|can|should|was|needs)[A-Z]/';
+
     private const array EXCEPTION_FAMILIES = [
         \KaririCode\Contract\Exception\Configuration::class,
         \KaririCode\Contract\Exception\ContainerFailure::class,
@@ -150,6 +154,8 @@ final class ArfaConformanceTest extends TestCase
         'not-an-interface' => [
             'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute',
         ],
+        // LoggerExtendedInterface is deprecated in 2.17.0 and renamed
+        // ExtendedLogger in 3.0.0 (Specification 4.8.0, E-088; ADR-014).
         'forbidden-name' => [
             'KaririCode\\Contract\\Logging\\LoggerExtendedInterface',
             'KaririCode\\Contract\\Logging\\LoggingManager',
@@ -183,10 +189,12 @@ final class ArfaConformanceTest extends TestCase
         'serializes-itself' => [
             'KaririCode\\Contract\\Processor\\ProcessingResult::toArray',
         ],
-        'file-not-named-after-type' => [
-            'Logging/LoggerExtended.php',
-        ],
+        // 2.17.0 named the file of LoggerExtendedInterface after it, so
+        // PSR-4 loads the deprecated name until 3.0.0 renames it.
+        'file-not-named-after-type' => [],
         'untyped-constant' => [],
+        // Specification 4.8.0 §18 (E-089): none, inherited code included.
+        'contradicting-name' => [],
     ];
 
     #[Test]
@@ -233,6 +241,49 @@ final class ArfaConformanceTest extends TestCase
         }
 
         self::assertDeviations('zero-argument-getter', $found);
+    }
+
+    /**
+     * Specification 4.8.0 §18 (E-089): a name must not promise what its
+     * declaration does not give. A question (`isX()`, `hasX()`, `canX()`,
+     * `shouldX()`, `wasX()`, `needsX()`) returns `bool`; a `getX()` or a
+     * conversion (`toX()`, `asX()`) returns something; a `setX()` returns
+     * nothing, the instance or its own type; a property named as a boolean
+     * holds one. No vendor interface or protocol imposes a name here, so
+     * the rule has no recorded exemption.
+     */
+    #[Test]
+    public function namesDoNotContradictTheirDeclarations(): void
+    {
+        $found = [];
+
+        foreach (self::ownMethods() as $name => $method) {
+            $returns = (string) $method->getReturnType();
+            $own = $method->getDeclaringClass()->getName();
+
+            $contradicts = match (true) {
+                preg_match(self::QUESTION, $method->getName()) === 1 => $returns !== 'bool',
+                preg_match('/^(?:get|to|as)[A-Z]/', $method->getName()) === 1 => in_array($returns, ['', 'void', 'never'], true),
+                preg_match('/^set[A-Z]/', $method->getName()) === 1 => !in_array($returns, ['void', 'self', 'static', $own], true),
+                default => false,
+            };
+
+            if ($contradicts) {
+                $found[] = $name;
+            }
+        }
+
+        foreach (self::types() as $type) {
+            foreach ($type->getProperties() as $property) {
+                if ($property->getDeclaringClass()->getName() === $type->getName()
+                    && preg_match(self::QUESTION, $property->getName()) === 1
+                    && (string) $property->getType() !== 'bool') {
+                    $found[] = $type->getName() . '::$' . $property->getName();
+                }
+            }
+        }
+
+        self::assertDeviations('contradicting-name', $found);
     }
 
     #[Test]
@@ -447,14 +498,30 @@ final class ArfaConformanceTest extends TestCase
         self::assertSame(['Compiler', 'Container', 'Definition', 'Provider'], $deprecated);
     }
 
+    /**
+     * Specification 4.8.0 (E-088) holds this package to the rule without
+     * suffix too: the name is deprecated in a minor release and renamed in
+     * the next major (§32.3, ADR-014). The file is named after the type, so
+     * the deprecated name keeps loading until then.
+     */
     #[Test]
-    public function composerDeclaresTheArfaAndAsvsLevels(): void
+    public function theSuffixedLoggerIsDeprecatedForItsRenameIn300(): void
     {
-        /** @var array{extra?: array{kariricode?: array{arfa?: array{version?: string, level?: int}, asvs?: array{version?: string, level?: int}}, arfa?: mixed, asvs?: mixed}} $composer */
+        $type = new ReflectionClass(\KaririCode\Contract\Logging\LoggerExtendedInterface::class);
+
+        self::assertStringContainsString('@deprecated 2.17.0 Renamed ExtendedLogger in 3.0.0', (string) $type->getDocComment());
+        self::assertSame(realpath(self::SOURCE . '/Logging/LoggerExtendedInterface.php'), $type->getFileName());
+    }
+
+    #[Test]
+    public function composerDeclaresTheSpecificationArfaAndAsvsLevels(): void
+    {
+        /** @var array{extra?: array{kariricode?: array{spec?: string, arfa?: array{version?: string, level?: int}, asvs?: array{version?: string, level?: int}}, arfa?: mixed, asvs?: mixed}} $composer */
         $composer = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
         // Errata E-044: the declarations live in extra.kariricode, as in the
         // other KaririCode packages; none may remain directly under extra.
+        self::assertSame('4.8.0', $composer['extra']['kariricode']['spec'] ?? null, 'the Specification this revision is held to');
         self::assertSame('1.3', $composer['extra']['kariricode']['arfa']['version'] ?? null, 'Spec V4.3.3 §29.3 G4, E-044: kariricode.arfa.version');
         self::assertSame(1, $composer['extra']['kariricode']['arfa']['level'] ?? null, 'G4: kariricode.arfa.level');
         self::assertSame('5.0', $composer['extra']['kariricode']['asvs']['version'] ?? null, 'G4: kariricode.asvs.version');

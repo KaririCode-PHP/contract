@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\DataStructure;
 
 use KaririCode\Contract\DataStructure\Heap;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class HeapTest extends TestCase
 {
-    public function testAdd(): void
+    #[Test]
+    public function addTakesAnElement(): void
     {
         $mock = $this->createMock(Heap::class);
         $mock->expects($this->once())->method('add')->with('element');
@@ -17,7 +19,8 @@ final class HeapTest extends TestCase
         $mock->add('element');
     }
 
-    public function testInsert(): void
+    #[Test]
+    public function insertTakesAnIndexAndAnElement(): void
     {
         $mock = $this->createMock(Heap::class);
         $mock->expects($this->once())->method('insert')->with(0, 'element');
@@ -25,7 +28,8 @@ final class HeapTest extends TestCase
         $mock->insert(0, 'element');
     }
 
-    public function testPoll(): void
+    #[Test]
+    public function pollReturnsTheRoot(): void
     {
         $mock = $this->createMock(Heap::class);
         $mock->method('poll')->willReturn('rootElement');
@@ -33,7 +37,8 @@ final class HeapTest extends TestCase
         $this->assertSame('rootElement', $mock->poll());
     }
 
-    public function testRemove(): void
+    #[Test]
+    public function removeTellsWhetherTheElementWasRemoved(): void
     {
         $mock = $this->createMock(Heap::class);
         $mock->method('remove')->with('element')->willReturn(true);
@@ -41,7 +46,8 @@ final class HeapTest extends TestCase
         $this->assertTrue($mock->remove('element'));
     }
 
-    public function testPeek(): void
+    #[Test]
+    public function peekReturnsTheRoot(): void
     {
         $mock = $this->createMock(Heap::class);
         $mock->method('peek')->willReturn('rootElement');

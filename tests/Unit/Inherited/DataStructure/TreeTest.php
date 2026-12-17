@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\DataStructure;
 
 use KaririCode\Contract\DataStructure\Tree;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class TreeTest extends TestCase
 {
-    public function testAdd(): void
+    #[Test]
+    public function addTakesAValue(): void
     {
         $mock = $this->createMock(Tree::class);
         $mock->expects($this->once())->method('add')->with('value');
@@ -17,7 +19,8 @@ final class TreeTest extends TestCase
         $mock->add('value');
     }
 
-    public function testInsert(): void
+    #[Test]
+    public function insertTakesAnIndexAndAValue(): void
     {
         $mock = $this->createMock(Tree::class);
         $mock->expects($this->once())->method('insert')->with(0, 'value');
@@ -25,7 +28,8 @@ final class TreeTest extends TestCase
         $mock->insert(0, 'value');
     }
 
-    public function testRemove(): void
+    #[Test]
+    public function removeTellsWhetherTheValueWasRemoved(): void
     {
         $mock = $this->createMock(Tree::class);
         $mock->method('remove')->with('value')->willReturn(true);
@@ -33,7 +37,8 @@ final class TreeTest extends TestCase
         $this->assertTrue($mock->remove('value'));
     }
 
-    public function testFind(): void
+    #[Test]
+    public function findReturnsTheValueFound(): void
     {
         $mock = $this->createMock(Tree::class);
         $mock->method('find')->with('value')->willReturn('value');
@@ -41,7 +46,8 @@ final class TreeTest extends TestCase
         $this->assertSame('value', $mock->find('value'));
     }
 
-    public function testContains(): void
+    #[Test]
+    public function containsTellsWhetherAValueIsPresent(): void
     {
         $mock = $this->createMock(Tree::class);
         $mock->method('contains')->with('value')->willReturn(true);

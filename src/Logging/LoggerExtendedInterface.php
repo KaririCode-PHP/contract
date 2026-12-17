@@ -9,9 +9,11 @@ use KaririCode\Contract\Logging\Structural\HandlerAware;
 use KaririCode\Contract\Logging\Structural\ProcessorAware;
 
 /**
- * Interface Logger.
+ * A logger whose handlers, processors and formatter are added after it is built.
  *
  * @category  Logging
+ *
+ * @deprecated 2.17.0 Renamed ExtendedLogger in 3.0.0, the one capability contract that still carried the Interface suffix (Specification 4.8.0, E-088; ADR-014).
  *
  * @api
  * @see       https://kariricode.org/

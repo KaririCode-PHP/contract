@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\Processor\Attribute;
 
 use KaririCode\Contract\Processor\Attribute\CustomizableMessageAttribute;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CustomizableMessageAttributeTest extends TestCase
 {
-    public function testGetMessage(): void
+    #[Test]
+    public function getMessageReturnsTheMessageOfAValidator(): void
     {
-        /** @var CustomizableMessageAttribute|MockObject */
         $customizableMessageAttribute = $this->createMock(CustomizableMessageAttribute::class);
 
         $validatorName = 'requiredValidator';
@@ -26,9 +26,9 @@ final class CustomizableMessageAttributeTest extends TestCase
         $this->assertSame($expectedMessage, $customizableMessageAttribute->getMessage($validatorName));
     }
 
-    public function testGetMessageReturnsNull(): void
+    #[Test]
+    public function getMessageReturnsNullForAnUnknownValidator(): void
     {
-        /** @var CustomizableMessageAttribute|MockObject */
         $customizableMessageAttribute = $this->createMock(CustomizableMessageAttribute::class);
 
         $validatorName = 'nonExistentValidator';

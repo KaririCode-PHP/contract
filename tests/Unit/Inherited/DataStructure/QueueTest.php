@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\DataStructure;
 
 use KaririCode\Contract\DataStructure\Queue;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class QueueTest extends TestCase
 {
-    public function testEnqueue(): void
+    #[Test]
+    public function enqueueTakesAnElement(): void
     {
         $mock = $this->createMock(Queue::class);
         $mock->expects($this->once())->method('enqueue')->with('element');
@@ -17,7 +19,8 @@ final class QueueTest extends TestCase
         $mock->enqueue('element');
     }
 
-    public function testDequeue(): void
+    #[Test]
+    public function dequeueReturnsTheFirstElement(): void
     {
         $mock = $this->createMock(Queue::class);
         $mock->method('dequeue')->willReturn('element');
@@ -25,7 +28,8 @@ final class QueueTest extends TestCase
         $this->assertSame('element', $mock->dequeue());
     }
 
-    public function testPeek(): void
+    #[Test]
+    public function peekReturnsTheFirstElement(): void
     {
         $mock = $this->createMock(Queue::class);
         $mock->method('peek')->willReturn('element');

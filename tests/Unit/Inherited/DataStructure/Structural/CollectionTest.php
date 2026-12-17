@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\DataStructure\Structural;
 
 use KaririCode\Contract\DataStructure\Structural\Collection;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CollectionTest extends TestCase
 {
-    public function testAdd(): void
+    #[Test]
+    public function addTakesAnElement(): void
     {
         $mock = $this->createMock(Collection::class);
         $mock->expects($this->once())
@@ -19,7 +21,8 @@ final class CollectionTest extends TestCase
         $mock->add('element');
     }
 
-    public function testAddAll(): void
+    #[Test]
+    public function addAllTakesAnotherCollection(): void
     {
         $collectionMock = $this->createMock(Collection::class);
         $mock = $this->createMock(Collection::class);
@@ -30,7 +33,8 @@ final class CollectionTest extends TestCase
         $mock->addAll($collectionMock);
     }
 
-    public function testRemove(): void
+    #[Test]
+    public function removeTellsWhetherTheElementWasRemoved(): void
     {
         $mock = $this->createMock(Collection::class);
         $mock->method('remove')
@@ -40,7 +44,8 @@ final class CollectionTest extends TestCase
         $this->assertTrue($mock->remove('element'));
     }
 
-    public function testContains(): void
+    #[Test]
+    public function containsTellsWhetherAnElementIsPresent(): void
     {
         $mock = $this->createMock(Collection::class);
         $mock->method('contains')
@@ -50,7 +55,8 @@ final class CollectionTest extends TestCase
         $this->assertTrue($mock->contains('element'));
     }
 
-    public function testClear(): void
+    #[Test]
+    public function clearTakesNoArgument(): void
     {
         $mock = $this->createMock(Collection::class);
         $mock->expects($this->once())
@@ -59,7 +65,8 @@ final class CollectionTest extends TestCase
         $mock->clear();
     }
 
-    public function testSize(): void
+    #[Test]
+    public function sizeReturnsTheNumberOfElements(): void
     {
         $mock = $this->createMock(Collection::class);
         $mock->method('size')
@@ -68,7 +75,8 @@ final class CollectionTest extends TestCase
         $this->assertSame(3, $mock->size());
     }
 
-    public function testGetItems(): void
+    #[Test]
+    public function getItemsReturnsEveryItem(): void
     {
         $mock = $this->createMock(Collection::class);
         $mock->method('getItems')
@@ -77,7 +85,8 @@ final class CollectionTest extends TestCase
         $this->assertSame(['item1', 'item2'], $mock->getItems());
     }
 
-    public function testGet(): void
+    #[Test]
+    public function getReturnsTheElementAtAnIndex(): void
     {
         $mock = $this->createMock(Collection::class);
         $mock->method('get')
@@ -87,7 +96,8 @@ final class CollectionTest extends TestCase
         $this->assertSame('element', $mock->get(0));
     }
 
-    public function testSet(): void
+    #[Test]
+    public function setTakesAnIndexAndAnElement(): void
     {
         $mock = $this->createMock(Collection::class);
         $mock->expects($this->once())
