@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Conformance;
 
 use JsonSerializable;
-use KaririCode\Contract\Tests\Compatibility\ApiSnapshot;
+use KaririCode\Contract\Tests\Conformance\Compatibility\ApiSnapshot;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

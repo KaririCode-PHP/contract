@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-// Code inherited from 2.8.6 (src and tests) is frozen until 3.0.0 (ADR-002):
-// reformatting it would change code lines, so the fixer covers the rest.
-$inherited = ['DI', 'DataStructure', 'Logging', 'Processor', 'Sanitizer', 'Serializer', 'Transformer', 'Validator'];
+// Code inherited from 2.8.6 is frozen until 3.0.0 (ADR-002): its folders of
+// src/ and its tests, kept together in tests/Unit/Inherited. Reformatting it
+// would change code lines, so the fixer covers the rest.
+$inherited = ['DI', 'DataStructure', 'Logging', 'Processor', 'Sanitizer', 'Serializer', 'Transformer', 'Validator', 'Unit/Inherited'];
 
 $finder = (new PhpCsFixer\Finder())
     ->in([__DIR__ . '/src', __DIR__ . '/tests'])

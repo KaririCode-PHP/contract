@@ -39,9 +39,7 @@
     },
     "scripts": {
         "test": "kcode test",
-        "test-inherited": "kcode test --testsuite=inherited",
         "test-unit": "kcode test --testsuite=unit",
-        "test-compatibility": "kcode test --testsuite=compatibility",
         "test-conformance": "kcode test --testsuite=conformance",
         "phpstan": "kcode run phpstan analyse --no-progress",
         "psalm": "kcode run psalm --no-cache",
