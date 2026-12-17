@@ -521,7 +521,7 @@ final class ArfaConformanceTest extends TestCase
 
         // Errata E-044: the declarations live in extra.kariricode, as in the
         // other KaririCode packages; none may remain directly under extra.
-        self::assertSame('4.8.0', $composer['extra']['kariricode']['spec'] ?? null, 'the Specification this revision is held to');
+        self::assertSame('4.8.1', $composer['extra']['kariricode']['spec'] ?? null, 'the Specification this revision is held to');
         self::assertSame('1.3', $composer['extra']['kariricode']['arfa']['version'] ?? null, 'Spec V4.3.3 §29.3 G4, E-044: kariricode.arfa.version');
         self::assertSame(1, $composer['extra']['kariricode']['arfa']['level'] ?? null, 'G4: kariricode.arfa.level');
         self::assertSame('5.0', $composer['extra']['kariricode']['asvs']['version'] ?? null, 'G4: kariricode.asvs.version');
