@@ -1,11 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/contract
 
 Quality record against KaririCode Specification 4.8.1 (§29.4), written from
-measured runs: a local run of the pull request at `a755edda34bc144bf65ee1906e3281f53ceb95c7`
-(2026-12-17), on PHP 8.4.28 with KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
+measured runs: the CI run of `main` at `cbc376d84a6cb67076e17510e3a946361d951979`
+(2026-12-17), [run 50113745141](https://github.com/KaririCode-PHP/contract/actions/runs/50113745141), on PHP 8.4.29 with
+KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
-tools locked in `devkit.lock`; the CI run of `main` replaces it before
-the release.
+tools locked in `devkit.lock`. The component version is 2.17.1, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -19,7 +19,7 @@ the release.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 182 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 93 file(s) in 27 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 93 file(s) in 22 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | required on the request path or with a stated performance number (§13.4) | not required: the package declares interfaces only and states no performance number | n/a |
 | Unit tests | `composer test` | every suite passes; failOn* set | 364 tests, 4233 assertions | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 100%, mutation code coverage 100%, 0 escaped | pass |
@@ -43,7 +43,7 @@ rules of 4.8.0, which 4.8.1 keeps (E-093).
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` and on each pull request (the local run).
+CI repeats every row above on each push to `main` and on each pull request ([run 50113745141](https://github.com/KaririCode-PHP/contract/actions/runs/50113745141)).
 
 ## Not automated
 
