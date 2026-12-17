@@ -630,7 +630,7 @@ assert($outcome === 'stock service down');
 ## Inherited contracts
 
 The 54 types of 2.8.6 and those added in 2.9.0, 2.10.0 and 2.11.0 keep
-their names, namespaces and signatures. `tests/Compatibility` compares them
+their names, namespaces and signatures. `tests/Conformance/Compatibility` compares them
 with Reflection snapshots of the 2.8.6 dist, of the 2.9.0 and 2.10.0
 releases and of the 2.11.0 commit; any difference in an earlier type fails. A type may gain a supertype only when
 the supertype brings no member (`CallNotPermittedException` gained
@@ -712,17 +712,17 @@ it (the case since 2.8.6). Do not type against it.
 ## Architecture
 
 ```text
-src/<Namespace>/<Type>.php     one interface per file, PSR-4
-tests/<2.8.6 namespaces>/      inherited tests (suite "inherited")
-tests/Unit/                    minimal implementations of each new interface
-tests/Compatibility/           2.8.6 API snapshot and the comparison test
-tests/Conformance/             ARFA 1.3 / Spec V4.0 rules
+src/<Namespace>/<Type>.php          one interface per file, PSR-4
+tests/Unit/                         minimal implementations of each new interface
+tests/Unit/Inherited/<namespace>/   the tests inherited from 2.8.6, frozen
+tests/Conformance/                  ARFA 1.3 / Spec V4.0 rules, §30 and §31
+tests/Conformance/Compatibility/    the API snapshots and the comparison test
 docs/adr/  docs/spec/  docs/quality/
 ```
 
 - The package depends on PHP only; every other package depends on it, never
   the reverse.
-- The API snapshots (`tests/Compatibility/fixtures/2.8.6.json`,
+- The API snapshots (`tests/Conformance/Compatibility/fixtures/2.8.6.json`,
   `2.9.0.json`, `2.10.0.json`, `2.11.0.json` and `2.12.3.json`) were
   captured by Reflection before the next release changed anything;
   `dump-api.php` regenerates them.

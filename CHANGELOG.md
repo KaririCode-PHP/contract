@@ -3,6 +3,26 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [2.16.1] — 2026-12-17
+
+The tests follow the project structure of the KaririCode Specification
+(§31). No type of `src/` changes.
+
+### Changed
+
+- `tests/` keeps only the three suites of §31: the tests inherited from
+  2.8.6 move to `tests/Unit/Inherited/<namespace>`, still frozen (ADR-002)
+  and still left out of the style fixer, and the compatibility snapshots
+  to `tests/Conformance/Compatibility`. The `inherited` and
+  `compatibility` suites join `unit` and `conformance`.
+
+### Added
+
+- `tests/Conformance/ProjectStructureTest.php` keeps `tests/` to §31, and
+  `NamedArgumentsTest.php` keeps the calls of `src/` to §30. The package
+  is the Contract role of §31 for the whole ecosystem, so its areas of
+  interfaces stay at the top of `src/`.
+
 ## [2.16.0] — 2026-12-13
 
 Adds two interfaces, the promise port of ARFA 1.3's Reactive level; no
