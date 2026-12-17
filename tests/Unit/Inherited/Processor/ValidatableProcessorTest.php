@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\Processor;
 
 use KaririCode\Contract\Processor\ValidatableProcessor;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ValidatableProcessorTest extends TestCase
 {
-    public function testIsValidReturnsTrueForValidProcessor(): void
+    #[Test]
+    public function isValidReturnsTrueForAValidProcessor(): void
     {
-        /** @var ValidatableProcessor|MockObject */
         $processor = $this->createMock(ValidatableProcessor::class);
 
         $processor->expects($this->once())
@@ -22,9 +22,9 @@ final class ValidatableProcessorTest extends TestCase
         $this->assertTrue($processor->isValid());
     }
 
-    public function testIsValidReturnsFalseForInvalidProcessor(): void
+    #[Test]
+    public function isValidReturnsFalseForAnInvalidProcessor(): void
     {
-        /** @var ValidatableProcessor|MockObject */
         $processor = $this->createMock(ValidatableProcessor::class);
 
         $processor->expects($this->once())
@@ -34,9 +34,9 @@ final class ValidatableProcessorTest extends TestCase
         $this->assertFalse($processor->isValid());
     }
 
-    public function testGetErrorKeyReturnsNullForValidProcessor(): void
+    #[Test]
+    public function getErrorKeyReturnsNullForAValidProcessor(): void
     {
-        /** @var ValidatableProcessor|MockObject */
         $processor = $this->createMock(ValidatableProcessor::class);
 
         $processor->expects($this->once())
@@ -46,9 +46,9 @@ final class ValidatableProcessorTest extends TestCase
         $this->assertNull($processor->getErrorKey());
     }
 
-    public function testGetErrorKeyReturnsErrorKeyForInvalidProcessor(): void
+    #[Test]
+    public function getErrorKeyReturnsTheKeyOfAnInvalidProcessor(): void
     {
-        /** @var ValidatableProcessor|MockObject */
         $processor = $this->createMock(ValidatableProcessor::class);
 
         $errorKey = 'error_key_123';

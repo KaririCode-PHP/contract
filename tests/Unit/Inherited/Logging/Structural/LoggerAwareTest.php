@@ -6,11 +6,13 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Logging\Structural;
 
 use KaririCode\Contract\Logging\Logger;
 use KaririCode\Contract\Logging\Structural\LoggerAware;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 class LoggerAwareTest extends TestCase
 {
-    public function testSetLogger(): void
+    #[Test]
+    public function setLoggerTakesALogger(): void
     {
         $loggerMock = $this->createMock(Logger::class);
         $loggerAwareMock = $this->createMock(LoggerAware::class);

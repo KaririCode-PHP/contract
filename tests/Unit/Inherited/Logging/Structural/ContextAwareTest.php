@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\Logging\Structural;
 
 use KaririCode\Contract\Logging\Structural\ContextAware;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ContextAwareTest extends TestCase
 {
-    public function testWithContext(): void
+    #[Test]
+    public function withContextReturnsTheSameInstance(): void
     {
         $context = ['key' => 'value'];
         $contextAwareMock = $this->createMock(ContextAware::class);
@@ -22,7 +24,8 @@ final class ContextAwareTest extends TestCase
         $this->assertSame($contextAwareMock, $contextAwareMock->withContext($context));
     }
 
-    public function testGetContext(): void
+    #[Test]
+    public function getContextReturnsTheContext(): void
     {
         $context = ['key' => 'value'];
         $contextAwareMock = $this->createMock(ContextAware::class);

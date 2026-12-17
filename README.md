@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.0)
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
@@ -637,6 +638,8 @@ the supertype brings no member (`CallNotPermittedException` gained
 `Exception\Runtime` that way). Since 2.11.0, `DI\Provider`,
 `DI\Container`, `DI\Definition` and `DI\Compiler` are deprecated, for
 removal in 3.0.0; use `DI\ServiceProvider` with `DI\BindableContainer`.
+Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too: 3.0.0
+renames it `Logging\ExtendedLogger` (ADR-014).
 
 | Namespace | Purpose |
 |---|---|
@@ -652,9 +655,11 @@ because fixing them would break implementers: one abstract class, two names,
 24 getters without parameters and one `toArray()`. The conformance test names
 each of them, and QD-V40-COMPLIANCE §5 lists them.
 
-One of them affects users today: `Logging\LoggerExtendedInterface` is
-declared in `LoggerExtended.php`, so Composer's PSR-4 autoloader cannot load
-it (the case since 2.8.6). Do not type against it.
+Until 2.16.1, `Logging\LoggerExtendedInterface` lived in
+`LoggerExtended.php`, so Composer's PSR-4 autoloader could not load it.
+2.17.0 names the file after the type, and the type loads until 3.0.0
+renames it; type against `Logging\Logger` unless you need its three
+methods.
 
 ## All contracts
 
@@ -700,11 +705,14 @@ it (the case since 2.8.6). Do not type against it.
   KaririCode Specification ADR-001 sets.
 - The contracts inherited from 2.8.6 keep their deviations until 3.0.0
   ([ADR-002](docs/adr/ADR-002-release-2.9.0-on-the-2.x-line.md)):
-  `src/Logging/LoggerExtended.php` declares `LoggerExtendedInterface`, so
-  Composer's PSR-4 autoloader cannot load it by name;
   `BaseProcessorAttribute` has no `#[\Override]` and names the parameter of
   `getMessage()` `$processorName` where `CustomizableMessageAttribute`
   names it `$validatorName`.
+- `LoggerExtendedInterface`, the last capability contract with the
+  `Interface` suffix, is deprecated in 2.17.0 and renamed `ExtendedLogger`
+  in 3.0.0 (Specification 4.8.0, E-088;
+  [ADR-014](docs/adr/ADR-014-the-rename-of-the-suffixed-logger.md)). Its
+  file is named after it since 2.17.0, so PSR-4 loads it until then.
 - The four DI contracts deprecated in 2.11.0 (`Container`, `Definition`,
   `Compiler`, `Provider`) are removed in 3.0.0
   ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)).
@@ -715,20 +723,21 @@ it (the case since 2.8.6). Do not type against it.
 src/<Namespace>/<Type>.php          one interface per file, PSR-4
 tests/Unit/                         minimal implementations of each new interface
 tests/Unit/Inherited/<namespace>/   the tests inherited from 2.8.6, frozen
-tests/Conformance/                  ARFA 1.3 / Spec V4.0 rules, §30 and §31
+tests/Conformance/                  ARFA 1.3 and the rules of §29.2, §30 and §31
 tests/Conformance/Compatibility/    the API snapshots and the comparison test
 docs/adr/  docs/spec/  docs/quality/
 ```
 
 - The package depends on PHP only; every other package depends on it, never
   the reverse.
-- The API snapshots (`tests/Conformance/Compatibility/fixtures/2.8.6.json`,
-  `2.9.0.json`, `2.10.0.json`, `2.11.0.json` and `2.12.3.json`) were
-  captured by Reflection before the next release changed anything;
-  `dump-api.php` regenerates them.
+- The API snapshots (`tests/Conformance/Compatibility/fixtures/2.8.6.json`
+  to `2.16.1.json`) were captured by Reflection before the next release
+  changed anything; `dump-api.php` regenerates them.
 - Inherited source and tests are frozen: PHP CS Fixer skips them, and the
   three Psalm issues they still raise are suppressed by file in `psalm.xml`,
   each with its reason; there is no static analysis baseline (ADR-009).
+  2.17.0 renamed the inherited tests in the style of §19.8 (`#[Test]`, a
+  behaviour, no `test` prefix) and left what they assert unchanged.
 
 - Supply chain (ADR-006, ADR-008): KaririCode Devkit installs the toolchain
   pinned in `devkit.php` and runs the root configs; `kcode sbom` writes
@@ -769,11 +778,11 @@ all of them on PHP 8.4. Migration of the consumers: SPEC-001 §8.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
@@ -797,7 +806,12 @@ tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
 for the types added since 2.10.0, documentation criteria C1–C5 (Spec V4.3.3
 §17) and synchronous signatures; exception families as markers without
 members under one root; deprecations that name their removal; exactly one
-tier on every type (Spec 4.5.0 §32.3); no static analysis baseline.
+tier on every type (Spec 4.5.0 §32.3); no static analysis baseline. Since
+Specification 4.8.0 they also check that no name contradicts its
+declaration (§18, E-089), that the suffixed logger is deprecated for its
+rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
+carries `#[Test]` and no `test` prefix (§19.8). The package declares no
+exception class, so the shape of §8.4 has nothing to check here.
 
 ### Metrics
 
@@ -829,8 +843,9 @@ or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
 a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
 checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
-2.11.0, 2.12.3, 2.13.0, 2.14.1 and 2.15.0. A deprecation names its replacement and the major release that
-removes it. Not covered: docblock prose and the inherited deviations listed
+2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. A deprecation names its replacement and the major release that
+removes it: the four DI contracts (2.11.0) and `LoggerExtendedInterface`
+(2.17.0) go in 3.0.0. Not covered: docblock prose and the inherited deviations listed
 under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.
 
@@ -838,13 +853,12 @@ records the promise.
 
 The package has no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`).
 
-Install `kcode` once (PHP 8.4+), checking the release's SHA-256:
+Install `kcode` 1.9.0 once (PHP 8.4+), only when the release's checksum matches:
 
 ```bash
-wget https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
-echo "ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d  kcode.phar" | sha256sum -c -
-chmod +x kcode.phar
-sudo mv kcode.phar /usr/local/bin/kcode
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
+curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
+sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 ```
 
 From the repository root:
@@ -853,7 +867,7 @@ From the repository root:
 composer install            # no runtime dependencies
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, all suites
-kcode spec:check            # the configuration KaririCode Specification 4.6.0 asks for
+kcode spec:check            # the configuration KaririCode Specification 4.8.0 asks for
 kcode docs:examples:run     # every PHP example of the README and docs/
 composer security           # known vulnerabilities in the toolchain
 composer sbom               # CycloneDX 1.5 SBOM
@@ -861,9 +875,10 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Documentation
 
-- [SPEC-001: kariricode/contract 2.13.0](docs/spec/SPEC-001-contract.md)
-- [Architecture decision records](docs/adr) (11)
-- [QD-V460 Compliance — kariricode/contract 2.x-dev, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)
+- [SPEC-001: kariricode/contract 2.17.0](docs/spec/SPEC-001-contract.md)
+- [Architecture decision records](docs/adr) (14)
+- [QD-V480 Compliance — kariricode/contract 2.17.0, Specification 4.8.0](docs/quality/QD-V480-COMPLIANCE.md)
+- [QD-V460 Compliance — kariricode/contract 2.16.1, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V450 Compliance — kariricode/contract 2.12.3](docs/quality/QD-V450-COMPLIANCE.md)
 - [QD-V40 Compliance — kariricode/contract 2.12.0](docs/quality/QD-V40-COMPLIANCE.md)
 - [kariricode/contract — Documentation](docs/README.md)

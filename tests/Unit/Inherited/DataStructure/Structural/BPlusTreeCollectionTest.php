@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Tests\Contract\DataStructure\Structural;
 
 use KaririCode\Contract\DataStructure\Structural\BPlusTreeCollection;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class BPlusTreeCollectionTest extends TestCase
 {
-    public function testAdd(): void
+    #[Test]
+    public function addTakesAnElement(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->expects($this->once())
@@ -19,7 +21,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $mock->add('element');
     }
 
-    public function testAddAll(): void
+    #[Test]
+    public function addAllTakesAnotherCollection(): void
     {
         $collectionMock = $this->createMock(BPlusTreeCollection::class);
         $mock = $this->createMock(BPlusTreeCollection::class);
@@ -30,7 +33,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $mock->addAll($collectionMock);
     }
 
-    public function testRemove(): void
+    #[Test]
+    public function removeTellsWhetherTheElementWasRemoved(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->method('remove')
@@ -40,7 +44,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $this->assertTrue($mock->remove('element'));
     }
 
-    public function testContains(): void
+    #[Test]
+    public function containsTellsWhetherAnElementIsPresent(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->method('contains')
@@ -50,7 +55,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $this->assertTrue($mock->contains('element'));
     }
 
-    public function testClear(): void
+    #[Test]
+    public function clearTakesNoArgument(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->expects($this->once())
@@ -59,7 +65,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $mock->clear();
     }
 
-    public function testSize(): void
+    #[Test]
+    public function sizeReturnsTheNumberOfElements(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->method('size')
@@ -68,7 +75,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $this->assertSame(3, $mock->size());
     }
 
-    public function testGetItems(): void
+    #[Test]
+    public function getItemsReturnsEveryItem(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->method('getItems')
@@ -77,7 +85,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $this->assertSame(['item1', 'item2'], $mock->getItems());
     }
 
-    public function testGetOrder(): void
+    #[Test]
+    public function getOrderReturnsTheOrderOfTheTree(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->method('getOrder')
@@ -86,7 +95,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $this->assertSame(4, $mock->getOrder());
     }
 
-    public function testRangeSearch(): void
+    #[Test]
+    public function rangeSearchReturnsTheElementsBetweenTwoBounds(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->method('rangeSearch')
@@ -96,7 +106,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $this->assertSame([10, 15, 20], $mock->rangeSearch(10, 20));
     }
 
-    public function testGetMinimum(): void
+    #[Test]
+    public function getMinimumReturnsTheSmallestElement(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->method('getMinimum')
@@ -105,7 +116,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $this->assertSame(1, $mock->getMinimum());
     }
 
-    public function testGetMaximum(): void
+    #[Test]
+    public function getMaximumReturnsTheLargestElement(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->method('getMaximum')
@@ -114,7 +126,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $this->assertSame(100, $mock->getMaximum());
     }
 
-    public function testBalance(): void
+    #[Test]
+    public function balanceTakesNoArgument(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->expects($this->once())
@@ -123,7 +136,8 @@ final class BPlusTreeCollectionTest extends TestCase
         $mock->balance();
     }
 
-    public function testSort(): void
+    #[Test]
+    public function sortTakesNoArgument(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
         $mock->expects($this->once())

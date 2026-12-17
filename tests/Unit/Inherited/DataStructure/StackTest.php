@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\DataStructure;
 
 use KaririCode\Contract\DataStructure\Stack;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class StackTest extends TestCase
 {
-    public function testPush(): void
+    #[Test]
+    public function pushTakesAnElement(): void
     {
         $mock = $this->createMock(Stack::class);
         $mock->expects($this->once())->method('push')->with('element');
@@ -17,7 +19,8 @@ final class StackTest extends TestCase
         $mock->push('element');
     }
 
-    public function testPop(): void
+    #[Test]
+    public function popReturnsTheTopElement(): void
     {
         $mock = $this->createMock(Stack::class);
         $mock->method('pop')->willReturn('element');
@@ -25,7 +28,8 @@ final class StackTest extends TestCase
         $this->assertSame('element', $mock->pop());
     }
 
-    public function testPeek(): void
+    #[Test]
+    public function peekReturnsTheTopElement(): void
     {
         $mock = $this->createMock(Stack::class);
         $mock->method('peek')->willReturn('element');

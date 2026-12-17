@@ -6,11 +6,13 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Logging;
 
 use KaririCode\Contract\ImmutableValue;
 use KaririCode\Contract\Logging\LogProcessor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LogProcessorTest extends TestCase
 {
-    public function testProcess(): void
+    #[Test]
+    public function processReturnsTheProcessedRecord(): void
     {
         $record = $this->createMock(ImmutableValue::class);
         $processedRecord = $this->createMock(ImmutableValue::class);

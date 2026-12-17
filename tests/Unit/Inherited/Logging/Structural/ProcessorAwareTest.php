@@ -6,11 +6,13 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Logging\Structural;
 
 use KaririCode\Contract\Logging\LogProcessor;
 use KaririCode\Contract\Logging\Structural\ProcessorAware;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ProcessorAwareTest extends TestCase
 {
-    public function testAddProcessor(): void
+    #[Test]
+    public function addProcessorReturnsTheSameInstance(): void
     {
         $processorMock = $this->createMock(LogProcessor::class);
         $processorAwareMock = $this->createMock(ProcessorAware::class);
@@ -23,7 +25,8 @@ final class ProcessorAwareTest extends TestCase
         $this->assertSame($processorAwareMock, $processorAwareMock->addProcessor($processorMock));
     }
 
-    public function testGetProcessors(): void
+    #[Test]
+    public function getProcessorsReturnsEveryProcessor(): void
     {
         $processors = [$this->createMock(LogProcessor::class)];
         $processorAwareMock = $this->createMock(ProcessorAware::class);

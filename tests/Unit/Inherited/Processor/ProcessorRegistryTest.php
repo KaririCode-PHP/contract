@@ -7,6 +7,7 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Processor;
 use KaririCode\Contract\DataStructure\Map;
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\Contract\Processor\ProcessorRegistry;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -22,7 +23,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->processorMock = $this->createMock(Processor::class);
     }
 
-    public function testRegister(): void
+    #[Test]
+    public function registerTakesAContextANameAndAProcessor(): void
     {
         $this->processorRegistryMock->expects($this->once())
             ->method('register')
@@ -31,7 +33,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->processorRegistryMock->register('context', 'name', $this->processorMock);
     }
 
-    public function testGet(): void
+    #[Test]
+    public function getReturnsTheProcessorOfAContextAndAName(): void
     {
         $this->processorRegistryMock->expects($this->once())
             ->method('get')
@@ -41,7 +44,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame($this->processorMock, $this->processorRegistryMock->get('context', 'name'));
     }
 
-    public function testGetContextProcessors(): void
+    #[Test]
+    public function getContextProcessorsReturnsTheProcessorsOfAContext(): void
     {
         $contextProcessorsMock = $this->createMock(Map::class);
 
@@ -53,7 +57,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->assertSame($contextProcessorsMock, $this->processorRegistryMock->getContextProcessors('context'));
     }
 
-    public function testGetThrowsException(): void
+    #[Test]
+    public function getThrowsForAnUnknownContext(): void
     {
         $this->processorRegistryMock->expects($this->once())
             ->method('get')
@@ -66,7 +71,8 @@ final class ProcessorRegistryTest extends TestCase
         $this->processorRegistryMock->get('nonexistent', 'name');
     }
 
-    public function testGetContextProcessorsThrowsException(): void
+    #[Test]
+    public function getContextProcessorsThrowsForAnUnknownContext(): void
     {
         $this->processorRegistryMock->expects($this->once())
             ->method('getContextProcessors')

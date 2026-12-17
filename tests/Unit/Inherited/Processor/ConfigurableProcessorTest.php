@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\Processor;
 
 use KaririCode\Contract\Processor\ConfigurableProcessor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ConfigurableProcessorTest extends TestCase
 {
-    public function testConfigure(): void
+    #[Test]
+    public function configureTakesAnArrayOfOptions(): void
     {
         $mock = $this->createMock(ConfigurableProcessor::class);
         $mock->expects($this->once())
@@ -19,7 +21,8 @@ final class ConfigurableProcessorTest extends TestCase
         $mock->configure(['option' => 'value']);
     }
 
-    public function testProcess(): void
+    #[Test]
+    public function processReturnsTheOutput(): void
     {
         $mock = $this->createMock(ConfigurableProcessor::class);
         $mock->expects($this->once())

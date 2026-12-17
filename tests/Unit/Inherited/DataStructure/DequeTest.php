@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\DataStructure;
 
 use KaririCode\Contract\DataStructure\Deque;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class DequeTest extends TestCase
 {
-    public function testEnqueue(): void
+    #[Test]
+    public function enqueueTakesAnElement(): void
     {
         $mock = $this->createMock(Deque::class);
         $mock->expects($this->once())->method('enqueue')->with('element');
@@ -17,7 +19,8 @@ final class DequeTest extends TestCase
         $mock->enqueue('element');
     }
 
-    public function testDequeue(): void
+    #[Test]
+    public function dequeueReturnsTheFirstElement(): void
     {
         $mock = $this->createMock(Deque::class);
         $mock->method('dequeue')->willReturn('element');
@@ -25,7 +28,8 @@ final class DequeTest extends TestCase
         $this->assertSame('element', $mock->dequeue());
     }
 
-    public function testPeek(): void
+    #[Test]
+    public function peekReturnsTheFirstElement(): void
     {
         $mock = $this->createMock(Deque::class);
         $mock->method('peek')->willReturn('element');
@@ -33,7 +37,8 @@ final class DequeTest extends TestCase
         $this->assertSame('element', $mock->peek());
     }
 
-    public function testAddFirst(): void
+    #[Test]
+    public function addFirstTakesAnElement(): void
     {
         $mock = $this->createMock(Deque::class);
         $mock->expects($this->once())->method('addFirst')->with('element');
@@ -41,7 +46,8 @@ final class DequeTest extends TestCase
         $mock->addFirst('element');
     }
 
-    public function testRemoveLast(): void
+    #[Test]
+    public function removeLastReturnsTheLastElement(): void
     {
         $mock = $this->createMock(Deque::class);
         $mock->method('removeLast')->willReturn('element');
@@ -49,7 +55,8 @@ final class DequeTest extends TestCase
         $this->assertSame('element', $mock->removeLast());
     }
 
-    public function testPeekLast(): void
+    #[Test]
+    public function peekLastReturnsTheLastElement(): void
     {
         $mock = $this->createMock(Deque::class);
         $mock->method('peekLast')->willReturn('element');

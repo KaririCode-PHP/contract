@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Unit\Inherited\Validator;
 
 use KaririCode\Contract\Validator\Validator;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ValidatorTest extends TestCase
 {
-    public function testValidate(): void
+    #[Test]
+    public function validateTellsWhetherTheInputIsValid(): void
     {
-        /** @var Validator|MockObject */
         $validator = $this->createMock(Validator::class);
         $validator->expects($this->once())
             ->method('validate')

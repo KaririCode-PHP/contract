@@ -10,11 +10,13 @@ use KaririCode\Contract\Logging\LoggingManager;
 use KaririCode\Contract\Logging\LogHandler;
 use KaririCode\Contract\Logging\LogLevel;
 use KaririCode\Contract\Logging\LogProcessor;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LoggingManagerTest extends TestCase
 {
-    public function testGetName(): void
+    #[Test]
+    public function getNameReturnsTheNameOfTheLogger(): void
     {
         $name = 'TestLogger';
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -26,7 +28,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($name, $loggingManagerMock->getName());
     }
 
-    public function testAddHandler(): void
+    #[Test]
+    public function addHandlerReturnsTheSameManager(): void
     {
         $handlerMock = $this->createMock(LogHandler::class);
         $levelMock = $this->createMock(LogLevel::class);
@@ -40,7 +43,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($loggingManagerMock, $loggingManagerMock->addHandler($handlerMock, $levelMock));
     }
 
-    public function testPushHandler(): void
+    #[Test]
+    public function pushHandlerReturnsTheSameManager(): void
     {
         $handlerMock = $this->createMock(LogHandler::class);
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -53,7 +57,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($loggingManagerMock, $loggingManagerMock->pushHandler($handlerMock));
     }
 
-    public function testPopHandler(): void
+    #[Test]
+    public function popHandlerReturnsTheLastHandler(): void
     {
         $handlerMock = $this->createMock(LogHandler::class);
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -65,7 +70,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($handlerMock, $loggingManagerMock->popHandler());
     }
 
-    public function testGetHandlers(): void
+    #[Test]
+    public function getHandlersReturnsEveryHandler(): void
     {
         $handlers = [$this->createMock(LogHandler::class)];
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -77,7 +83,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($handlers, $loggingManagerMock->getHandlers());
     }
 
-    public function testAddProcessor(): void
+    #[Test]
+    public function addProcessorReturnsTheSameManager(): void
     {
         $processorMock = $this->createMock(LogProcessor::class);
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -90,7 +97,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($loggingManagerMock, $loggingManagerMock->addProcessor($processorMock));
     }
 
-    public function testGetProcessors(): void
+    #[Test]
+    public function getProcessorsReturnsEveryProcessor(): void
     {
         $processors = [$this->createMock(LogProcessor::class)];
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -102,7 +110,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($processors, $loggingManagerMock->getProcessors());
     }
 
-    public function testSetFormatter(): void
+    #[Test]
+    public function setFormatterReturnsTheSameManager(): void
     {
         $formatterMock = new class implements LogFormatter, ImmutableValue {
             public function format(ImmutableValue $record): string
@@ -129,7 +138,8 @@ final class LoggingManagerTest extends TestCase
         );
     }
 
-    public function testGetFormatter(): void
+    #[Test]
+    public function getFormatterReturnsTheFormatter(): void
     {
         $formatterMock = new class implements LogFormatter, ImmutableValue {
             public function format(ImmutableValue $record): string
@@ -152,7 +162,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($formatterMock, $loggingManagerMock->getFormatter());
     }
 
-    public function testWithContext(): void
+    #[Test]
+    public function withContextReturnsTheSameManager(): void
     {
         $context = ['key' => 'value'];
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -165,7 +176,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($loggingManagerMock, $loggingManagerMock->withContext($context));
     }
 
-    public function testGetContext(): void
+    #[Test]
+    public function getContextReturnsTheContext(): void
     {
         $context = ['key' => 'value'];
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -177,7 +189,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($context, $loggingManagerMock->getContext());
     }
 
-    public function testSetConfig(): void
+    #[Test]
+    public function setConfigReturnsTheSameManager(): void
     {
         $configMock = $this->createMock(ImmutableValue::class);
         $loggingManagerMock = $this->createMock(LoggingManager::class);
@@ -190,7 +203,8 @@ final class LoggingManagerTest extends TestCase
         $this->assertSame($loggingManagerMock, $loggingManagerMock->setConfig($configMock));
     }
 
-    public function testGetConfig(): void
+    #[Test]
+    public function getConfigReturnsTheConfiguration(): void
     {
         $configMock = $this->createMock(ImmutableValue::class);
         $loggingManagerMock = $this->createMock(LoggingManager::class);

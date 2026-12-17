@@ -8,6 +8,7 @@ use KaririCode\Contract\Processor\Pipeline;
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\Contract\Processor\ProcessorBuilder;
 use KaririCode\Contract\Processor\ProcessorRegistry;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -27,7 +28,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->processorRegistryMock = $this->createMock(ProcessorRegistry::class);
     }
 
-    public function testBuild(): void
+    #[Test]
+    public function buildReturnsTheProcessorOfAContextAndAName(): void
     {
         $this->processorBuilderMock->expects($this->once())
             ->method('build')
@@ -37,7 +39,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->assertSame($this->processorMock, $this->processorBuilderMock->build('context', 'name'));
     }
 
-    public function testBuildWithConfig(): void
+    #[Test]
+    public function buildPassesTheConfigurationOn(): void
     {
         $config = ['option' => 'value'];
         $this->processorBuilderMock->expects($this->once())
@@ -48,7 +51,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->assertSame($this->processorMock, $this->processorBuilderMock->build('context', 'name', $config));
     }
 
-    public function testBuildPipeline(): void
+    #[Test]
+    public function buildPipelineReturnsAPipelineOfTheSpecifiedProcessors(): void
     {
         $processorSpecs = [
             'processor1' => [],
@@ -63,7 +67,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->assertSame($this->pipelineMock, $this->processorBuilderMock->buildPipeline('context', $processorSpecs));
     }
 
-    public function testBuildThrowsException(): void
+    #[Test]
+    public function buildThrowsForAnUnknownContext(): void
     {
         $this->processorBuilderMock->expects($this->once())
             ->method('build')
@@ -75,7 +80,8 @@ final class ProcessorBuilderTest extends TestCase
         $this->processorBuilderMock->build('nonexistent', 'name');
     }
 
-    public function testBuildPipelineThrowsException(): void
+    #[Test]
+    public function buildPipelineThrowsForAnUnknownContext(): void
     {
         $this->processorBuilderMock->expects($this->once())
             ->method('buildPipeline')

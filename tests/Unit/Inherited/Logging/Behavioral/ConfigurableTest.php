@@ -6,11 +6,13 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Logging\Behavioral;
 
 use KaririCode\Contract\ImmutableValue;
 use KaririCode\Contract\Logging\Behavioral\Configurable;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ConfigurableTest extends TestCase
 {
-    public function testSetConfig(): void
+    #[Test]
+    public function setConfigReturnsTheSameInstance(): void
     {
         $configMock = $this->createMock(ImmutableValue::class);
         $configurableMock = $this->createMock(Configurable::class);
@@ -23,7 +25,8 @@ final class ConfigurableTest extends TestCase
         $this->assertSame($configurableMock, $configurableMock->setConfig($configMock));
     }
 
-    public function testGetConfig(): void
+    #[Test]
+    public function getConfigReturnsTheConfiguration(): void
     {
         $configMock = $this->createMock(ImmutableValue::class);
         $configurableMock = $this->createMock(Configurable::class);

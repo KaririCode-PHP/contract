@@ -1,12 +1,12 @@
 # kariricode/contract — Documentation
 
-Index of the design records for version 2.15.0. Read them in this order: the
+Index of the design records for version 2.17.0. Read them in this order: the
 specification states what the package contains and promises, the ADRs state
 why, and the quality record states what has been verified.
 
 | Document | Kind | Subject |
 |---|---|---|
-| [SPEC-001](spec/SPEC-001-contract.md) | Specification | inventory, new signatures, compatibility promise, consumer migration (§8), errata E-013 (§9), ARFA / Spec V4.0 matrix |
+| [SPEC-001](spec/SPEC-001-contract.md) | Specification | inventory, new signatures, compatibility promise, consumer migration (§8), errata E-013 (§9), ARFA / Specification matrix |
 | [ADR-001](adr/ADR-001-scope-and-promotion.md) | Decision | what belongs in the contract; promotion needs a second real consumer and an ADR; PSR-16 / PSR-14 between packages |
 | [ADR-002](adr/ADR-002-release-2.9.0-on-the-2.x-line.md) | Decision | 2.9.0 instead of 4.x; PHP ^8.4 |
 | [ADR-003](adr/ADR-003-unsuffixed-names.md) | Decision | names without suffix; Configurator ADR-007 contracts renamed before first publication; Resilience from CircuitBreaker |
@@ -20,6 +20,8 @@ why, and the quality record states what has been verified.
 | [ADR-011](adr/ADR-011-failure-families.md) | Decision | failure families of the protocol-agnostic error model (Specification ADR-001): `Unauthenticated`, `PermissionDenied`, and `Conflict`, `ResourceExhausted`, `DeadlineExceeded` under `Runtime`; `ClientSafe` for the caller's text |
 | [ADR-012](adr/ADR-012-the-error-handling-port.md) | Decision | the error-handling port of the process-level net (Specification ADR-001, decision 6): `ErrorHandling\ErrorHandler` installs it and takes reports, `ErrorHandling\Incident` carries the correlation ID |
 | [ADR-013](adr/ADR-013-the-promise-port.md) | Decision | the promise port of ARFA 1.3's Reactive level: `Async\Promise` composes with the semantics of Promises/A+, `Async\PromiseFactory` makes the first link of a chain |
+| [ADR-014](adr/ADR-014-the-rename-of-the-suffixed-logger.md) | Decision | `LoggerExtendedInterface` deprecated in 2.17.0 and renamed `ExtendedLogger` in 3.0.0 (Specification 4.8.0, E-088); its file named after it so PSR-4 loads it |
+| [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Quality record | gates against Spec 4.8.0, measured in CI |
 | [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Quality record | gates against Spec 4.6.0, measured in CI |
 | [QD-V450-COMPLIANCE](quality/QD-V450-COMPLIANCE.md) | Quality record | gates against Spec 4.5.0, the examples run, the tiers, open documentation items |
 | [QD-V40-COMPLIANCE](quality/QD-V40-COMPLIANCE.md) | Quality record | gates and local evidence for 2.12.0, 3.0.0 items |

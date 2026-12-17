@@ -6,11 +6,13 @@ namespace KaririCode\Contract\Tests\Unit\Inherited\Logging\Behavioral;
 
 use KaririCode\Contract\Logging\Behavioral\Loggable;
 use KaririCode\Contract\Logging\LogLevel;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LoggableTest extends TestCase
 {
-    public function testLog(): void
+    #[Test]
+    public function logTakesALevelAMessageAndAContext(): void
     {
         $levelMock = $this->createMock(LogLevel::class);
         $message = 'Test message';
@@ -24,7 +26,8 @@ final class LoggableTest extends TestCase
         $loggableMock->log($levelMock, $message, $context);
     }
 
-    public function testDebug(): void
+    #[Test]
+    public function debugTakesAMessageAndAContext(): void
     {
         $message = 'Test debug message';
         $context = ['key' => 'value'];
@@ -37,7 +40,8 @@ final class LoggableTest extends TestCase
         $loggableMock->debug($message, $context);
     }
 
-    public function testInfo(): void
+    #[Test]
+    public function infoTakesAMessageAndAContext(): void
     {
         $message = 'Test info message';
         $context = ['key' => 'value'];
@@ -50,7 +54,8 @@ final class LoggableTest extends TestCase
         $loggableMock->info($message, $context);
     }
 
-    public function testNotice(): void
+    #[Test]
+    public function noticeTakesAMessageAndAContext(): void
     {
         $message = 'Test notice message';
         $context = ['key' => 'value'];
@@ -63,7 +68,8 @@ final class LoggableTest extends TestCase
         $loggableMock->notice($message, $context);
     }
 
-    public function testWarning(): void
+    #[Test]
+    public function warningTakesAMessageAndAContext(): void
     {
         $message = 'Test warning message';
         $context = ['key' => 'value'];
@@ -76,7 +82,8 @@ final class LoggableTest extends TestCase
         $loggableMock->warning($message, $context);
     }
 
-    public function testError(): void
+    #[Test]
+    public function errorTakesAMessageAndAContext(): void
     {
         $message = 'Test error message';
         $context = ['key' => 'value'];
@@ -89,7 +96,8 @@ final class LoggableTest extends TestCase
         $loggableMock->error($message, $context);
     }
 
-    public function testCritical(): void
+    #[Test]
+    public function criticalTakesAMessageAndAContext(): void
     {
         $message = 'Test critical message';
         $context = ['key' => 'value'];
@@ -102,7 +110,8 @@ final class LoggableTest extends TestCase
         $loggableMock->critical($message, $context);
     }
 
-    public function testAlert(): void
+    #[Test]
+    public function alertTakesAMessageAndAContext(): void
     {
         $message = 'Test alert message';
         $context = ['key' => 'value'];
@@ -115,7 +124,8 @@ final class LoggableTest extends TestCase
         $loggableMock->alert($message, $context);
     }
 
-    public function testEmergency(): void
+    #[Test]
+    public function emergencyTakesAMessageAndAContext(): void
     {
         $message = 'Test emergency message';
         $context = ['key' => 'value'];
