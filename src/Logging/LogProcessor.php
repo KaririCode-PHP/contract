@@ -7,15 +7,17 @@ namespace KaririCode\Contract\Logging;
 use KaririCode\Contract\ImmutableValue;
 
 /**
- * Interface LogProcessor.
- *
+ * Transforms immutable log records before they reach handlers.
  * Defines the contract for log processors.
  * Log processors are responsible for processing log records before they are handled.
  * This can include adding additional information, modifying existing information,
  * or filtering out certain log records.
- *
+ * Preconditions: Use a supported record type and keep secrets out of resulting records.
+ * Thread-safety: Share processors under implementation statelessness or synchronization guarantees.
+ * Side effects: process() returns an immutable record value; external effects depend on implementation.
+ * Example: `$processed = $processor->process($record);`
+ * References: Contract ADR-002; Specification §23.6.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

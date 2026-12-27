@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\DataStructure\Behavioral;
 
 /**
- * Interface Comparable.
- *
+ * Provides ordering between values without coupling callers to their implementation.
  * Defines the contract for objects that can be compared.
- *
+ * Preconditions: Pass a value whose ordering the implementation defines; interpret the sign, not magnitude.
+ * Thread-safety: Sharing mutable values requires implementation synchronization.
+ * Side effects: The operation compares values; it declares no mutation.
+ * Example: `$isBefore = $item->compareTo($other) < 0;`
+ * References: Contract ADR-002 and ADR-009.
  * @category  DataStructure\Behavioral
- *
  * @api
  * @see       https://kariricode.org/
  */

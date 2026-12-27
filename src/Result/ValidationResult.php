@@ -16,7 +16,7 @@ namespace KaririCode\Contract\Result;
  * immutable merge or by a collector's addError(), stays with the
  * implementation (ADR-010).
  *
- * Preconditions an implementation guarantees: $isValid is true exactly when
+ * Preconditions: an implementation guarantees $isValid is true exactly when
  * $errors is empty; $errors is a list, in the order the rules ran. A pass
  * that found nothing returns a valid result, never null.
  *

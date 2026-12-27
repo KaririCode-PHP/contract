@@ -778,7 +778,7 @@ all of them on PHP 8.4. Migration of the consumers: SPEC-001 §8.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The current candidate quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -803,8 +803,8 @@ interfaces only, no `Interface`/`Manager`/`Helper`/`Util` names, no getters
 without parameters, no `toArray()`/`jsonSerialize()`, one type per file named
 after it, typed constants, no hooks in readonly types (E-013), no authorship
 tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
-for the types added since 2.10.0, documentation criteria C1–C5 (Spec V4.3.3
-§17) and synchronous signatures; exception families as markers without
+documentation criteria C1–C5 for every public type (Specification §17);
+synchronous signatures for the ports added since 2.10.0; exception families as markers without
 members under one root; deprecations that name their removal; exactly one
 tier on every type (Spec 4.5.0 §32.3); no static analysis baseline. Since
 Specification 4.8.0 they also check that no name contradicts its

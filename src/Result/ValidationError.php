@@ -11,7 +11,7 @@ namespace KaririCode\Contract\Result;
  * Read-only by contract: get-only properties that a readonly class
  * satisfies with plain readonly properties (E-040).
  *
- * Preconditions an implementation guarantees: $field is the key the caller
+ * Preconditions: an implementation guarantees $field is the key the caller
  * named in its rules, a dotted path for nested data; $code is non-empty and
  * stable across releases and locales, because clients and message catalogs
  * key on it; $message is plain text in the configured locale, which whoever

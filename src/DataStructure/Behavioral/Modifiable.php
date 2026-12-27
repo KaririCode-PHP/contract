@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\DataStructure\Behavioral;
 
 /**
- * Interface Modifiable.
- *
+ * Adds, removes and clears elements in a mutable collection.
  * Defines the contract for modifying elements in a collection.
- *
+ * Preconditions: Use supported values and read remove() to distinguish success from absence.
+ * Thread-safety: Concurrent modifications require coordination.
+ * Side effects: add(), remove() and clear() change membership.
+ * Example: `$removed = $collection->remove($value);`
+ * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Behavioral
- *
  * @api
  * @see       https://kariricode.org/
  */

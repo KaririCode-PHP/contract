@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace KaririCode\Contract\DataStructure;
 
 /**
- * Interface Deque.
- *
+ * Adds and removes queue elements at both ends.
  * Extends the Queue interface to define the contract for double-ended queue data structures,
  * which allow elements to be added and removed from both ends.
- *
+ * Preconditions: Behavior on an empty deque is implementation-defined.
+ * Thread-safety: Concurrent modifications require implementation coordination.
+ * Side effects: addFirst() and removeLast() change the deque; peekLast() reads the last value.
+ * Example: `$deque->addFirst($job);`
+ * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure
- *
  * @api
  * @see       https://kariricode.org/
  */

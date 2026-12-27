@@ -8,19 +8,20 @@ use KaririCode\Contract\ImmutableValue;
 
 /**
  * FormatterAware interface.
- *
  * This interface defines methods for managing formatters.
  * Formatters are responsible for formatting log records into strings.
- *
  * Obs.:
  * ```
  * class MyFormatter implements ImmutableValue {
  *     // Implementation details
  * }
  * ```
- *
+ * Preconditions: Provide a formatter supported by the implementing logger.
+ * Thread-safety: Coordinate formatter replacement with emission.
+ * Side effects: setFormatter() changes the configured formatter; getFormatter() queries it.
+ * Example: `$logger = $logger->setFormatter($formatter);`
+ * References: Contract ADR-002 and ADR-009.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

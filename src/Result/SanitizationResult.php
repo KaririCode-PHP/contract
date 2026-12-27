@@ -12,7 +12,7 @@ namespace KaririCode\Contract\Result;
  * Read-only by contract: a get-only property that a readonly class satisfies
  * with a plain readonly property (E-040).
  *
- * Preconditions an implementation guarantees: $sanitized has the keys of the
+ * Preconditions: an implementation guarantees $sanitized has the keys of the
  * input it was built from, and a field without rules keeps its value.
  * Sanitizing rejects nothing: a value no rule can clean goes on to
  * validation, which rejects it (ARFA 1.3, Algorithm 3).

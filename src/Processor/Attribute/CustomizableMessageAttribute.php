@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Processor\Attribute;
 
 /**
- * Interface CustomizableMessageAttribute.
- *
+ * Exposes an optional custom message for a named validator.
  * Defines the contract for an attribute that can provide custom error messages for validators.
- *
+ * Preconditions: Use the expected validator name; null indicates no configured message.
+ * Thread-safety: Sharing depends on the attribute's implementation.
+ * Side effects: getMessage() reads message metadata.
+ * Example: `$message = $attribute->getMessage('required');`
+ * References: Contract ADR-002 and ADR-009.
  * @category  Processor
- *
  * @api
  * @see       https://kariricode.org/
  */

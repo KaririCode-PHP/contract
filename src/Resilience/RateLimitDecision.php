@@ -10,7 +10,7 @@ namespace KaririCode\Contract\Resilience;
  * Read-only by contract: get-only properties (PHP 8.4) that a readonly
  * class satisfies with plain readonly properties, without hooks (E-013).
  *
- * Preconditions an implementation guarantees: 0 <= remaining <= limit;
+ * Preconditions: an implementation guarantees 0 <= remaining <= limit;
  * retryAfter is 0 when allowed and at least 1 when denied; durations are
  * whole seconds, rounded up.
  *

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Processor;
 
 /**
- * Interface Processor.
- *
+ * Executes a configured processing operation on input.
  * Defines the contract for a processor that can transform or validate input data.
- *
+ * Preconditions: Supply input in the processor's supported domain.
+ * Thread-safety: Concurrency depends on implementation and configuration.
+ * Side effects: process() executes work; purity is not part of this port.
+ * Example: `$value = $processor->process($input);`
+ * References: Contract ADR-001 and ADR-002.
  * @category  Processor
- *
  * @api
  * @see       https://kariricode.org/
  */

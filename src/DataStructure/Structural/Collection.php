@@ -10,12 +10,14 @@ use KaririCode\Contract\DataStructure\Behavioral\Modifiable;
 use KaririCode\Contract\DataStructure\Behavioral\Searchable;
 
 /**
- * Interface Collection.
- *
+ * Groups elements for bulk addition and retrieval.
  * Defines the contract for a collection of elements.
- *
+ * Preconditions: Use elements and collections accepted by the implementation.
+ * Thread-safety: Do not assume returned items remain a snapshot under concurrent mutation.
+ * Side effects: addAll() changes membership; getItems() reads elements.
+ * Example: `$collection->addAll($other);`
+ * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Structural
- *
  * @api
  * @see       https://kariricode.org/
  */

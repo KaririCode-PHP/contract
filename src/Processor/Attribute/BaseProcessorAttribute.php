@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Processor\Attribute;
 
 /**
- * Class BaseProcessorAttribute.
- *
+ * Stores processor specifications and optional associated messages.
  * Abstract base of the processing attributes: it registers the processors of an
  * attribute and the custom message tied to each of them. Processing attributes
  * that support custom messages extend it.
- *
+ * Preconditions: Definitions and message keys follow the consuming component; null and false entries are discarded.
+ * Thread-safety: Stored properties are readonly; nested values are not necessarily deeply immutable.
+ * Side effects: Construction filters metadata; getters do not execute processors.
+ * Example: `$attribute = new class (['trim']) extends \KaririCode\Contract\Processor\Attribute\BaseProcessorAttribute {};`
+ * References: Contract ADR-002 and ADR-009 (inherited abstract class).
  * @category  Processor
- *
  * @api
+ * @see https://github.com/KaririCode-PHP/contract
  */
 abstract class BaseProcessorAttribute implements ProcessableAttribute, CustomizableMessageAttribute
 {

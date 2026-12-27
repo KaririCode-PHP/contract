@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Transformer;
 
 /**
- * Interface Transformer.
- *
+ * Transforms values through configured rules.
  * Defines the contract for a transformer that can transform input data.
- *
+ * Preconditions: Supply input accepted by the transformer's configuration.
+ * Thread-safety: Sharing depends on implementation and input mutability.
+ * Side effects: transform() applies rules; copy or in-place semantics are implementation-specific.
+ * Example: `$output = $transformer->transform($input);`
+ * References: Contract ADR-002 and ADR-010.
  * @category  Transformer
- *
  * @api
  * @see       https://kariricode.org/
  */

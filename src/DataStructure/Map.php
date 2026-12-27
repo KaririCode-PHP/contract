@@ -8,12 +8,14 @@ use KaririCode\Contract\DataStructure\Behavioral\Countable;
 use KaririCode\Contract\DataStructure\Behavioral\IterableCollection;
 
 /**
- * Interface Map.
- *
+ * Associates keys with values without exposing storage layout.
  * Defines the contract for map data structures, which store key-value pairs.
- *
+ * Preconditions: Use supported keys; consult containsKey() to distinguish presence from a missing value.
+ * Thread-safety: Concurrent mutation and read-modify-write require synchronization.
+ * Side effects: put(), remove() and clear() change associations; other declared methods query them.
+ * Example: `$map->put('theme', 'dark');`
+ * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure
- *
  * @api
  * @see       https://kariricode.org/
  */

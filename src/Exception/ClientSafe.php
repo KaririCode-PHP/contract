@@ -21,7 +21,9 @@ namespace KaririCode\Contract\Exception;
  *
  * Side effects: none.
  *
- * Example: `$text = $failure instanceof ClientSafe ? $failure->clientMessage() : 'Authentication is required.';`
+ * Example: `$text = $publicCategory && $failure instanceof ClientSafe ? $failure->clientMessage() : 'Operation failed.';`
+ * The trusted edge supplies $publicCategory after classifying the failure;
+ * ambiguous or server-classified failures use the generic message.
  *
  * References: KaririCode Specification ADR-001; Spec 4.6.1 §8.4 and §23.6;
  * MITRE CWE-209; OWASP Top 10 2025, A10.

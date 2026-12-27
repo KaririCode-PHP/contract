@@ -9,12 +9,14 @@ use KaririCode\Contract\Logging\LogLevel;
 
 /**
  * HandlerAware interface.
- *
  * This interface defines methods for managing handlers.
  * Handlers are responsible for processing log records.
- *
+ * Preconditions: Use a handler and optional level accepted by the logger.
+ * Thread-safety: Coordinate concurrent configuration and logging.
+ * Side effects: Adding, pushing and popping change handlers; getHandlers() reads them.
+ * Example: `$logger = $logger->addHandler($handler);`
+ * References: Contract ADR-002 and ADR-009.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

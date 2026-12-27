@@ -12,14 +12,16 @@ use KaririCode\Contract\Logging\Structural\HandlerAware;
 use KaririCode\Contract\Logging\Structural\ProcessorAware;
 
 /**
- * Interface LoggingManager.
- *
+ * Composes legacy logging, context, handler and formatter capabilities.
  * Combines various logging functionalities, including logging methods, handler management,
  * processor management, formatter management, context management, and configuration.
  * This interface serves as a comprehensive manager for all aspects of logging.
- *
+ * Preconditions: Use collaborators supported by the implementing logger.
+ * Thread-safety: Composition and concurrent logging depend on its synchronization policy.
+ * Side effects: Inherited methods can change configuration and write logs.
+ * Example: `$name = $logger->getName();`
+ * References: Contract ADR-002 and ADR-009.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

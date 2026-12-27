@@ -12,7 +12,9 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
   Remove the abandoned engineering dependency.
 - Make the security-contract boundaries explicit, verify refusal and isolation
   controls, and document the owner-approved risk-based dependency remediation
-  targets (ASVS 5.0 V15.1.1). No public API or runtime dependency changes.
+  targets (ASVS 5.0 V15.1.1). Complete the C1–C5 criteria for every public
+  type and correct inaccurate descriptions of existing contracts. No public
+  API or runtime dependency changes.
 
 ## [2.17.2] — 2026-12-19
 

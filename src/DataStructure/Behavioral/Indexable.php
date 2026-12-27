@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Contract\DataStructure\Behavioral;
 
 /**
- * Interface Indexable.
- *
+ * Reads and writes values addressed by an index.
  * Defines the contract for indexed access to elements.
- *
+ * Preconditions: Use an index in the implementation's supported domain; absence behavior is implementation-specific.
+ * Thread-safety: Coordinate concurrent reads and writes under the implementation's guarantees.
+ * Side effects: get() reads a slot; set() changes its value.
+ * Example: `$value = $indexed->get($index);`
+ * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Behavioral
- *
  * @api
  * @see       https://kariricode.org/
  */

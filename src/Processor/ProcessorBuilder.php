@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Processor;
 
 /**
- * Interface ProcessorBuilder.
- *
+ * Constructs processors and pipelines from context and specifications.
  * Defines the contract for a builder that constructs processors and processor pipelines.
  * This builder allows for the creation of individual processors and the assembly of
  * multiple processors into a pipeline, based on given specifications and contexts.
- *
+ * Preconditions: Use a registered context and processor name with compatible configuration.
+ * Thread-safety: Concurrent building and registry updates are not inherently safe.
+ * Side effects: Building may allocate and configure processors.
+ * Example: `$processor = $builder->build('validation', 'required');`
+ * References: Contract ADR-002 and ADR-009.
  * @category  ProcessorPipeline
- *
  * @api
  * @see       https://kariricode.org/
  */

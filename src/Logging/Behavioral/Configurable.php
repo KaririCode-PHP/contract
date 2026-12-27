@@ -8,19 +8,20 @@ use KaririCode\Contract\ImmutableValue;
 
 /**
  * Configurable interface.
- *
  * This interface defines methods for managing configuration.
  * Configuration settings can affect the behavior of logging.
- *
  * Obs.:
  * ```
  * class LoggerConfig implements ImmutableValue {
  *     // Implementation details
  * }
  * ```
- *
+ * Preconditions: Pass an immutable configuration value accepted by the implementation.
+ * Thread-safety: Coordinate configuration replacement with concurrent logging.
+ * Side effects: setConfig() supplies changed configuration; getConfig() reads it.
+ * Example: `$logger = $logger->setConfig($config);`
+ * References: Contract ADR-002 and ADR-009.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

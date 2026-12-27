@@ -8,12 +8,14 @@ use KaririCode\Contract\DataStructure\Behavioral\Modifiable;
 use KaririCode\Contract\DataStructure\Behavioral\Searchable;
 
 /**
- * Interface Tree.
- *
+ * Inserts values into a tree without exposing node storage.
  * Defines the contract for tree data structures.
- *
+ * Preconditions: Pass an index supported by the tree implementation.
+ * Thread-safety: Coordinate concurrent insertion with readers.
+ * Side effects: insert() changes stored contents.
+ * Example: `$tree->insert($index, $value);`
+ * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure
- *
  * @api
  * @see       https://kariricode.org/
  */

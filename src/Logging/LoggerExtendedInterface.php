@@ -10,11 +10,13 @@ use KaririCode\Contract\Logging\Structural\ProcessorAware;
 
 /**
  * A logger whose handlers, processors and formatter are added after it is built.
- *
+ * Preconditions: Use compatible collaborators; this deprecated type is retained until 3.0.0.
+ * Thread-safety: Coordinate configuration changes with concurrent logging.
+ * Side effects: Adding or setting collaborators changes configuration; logging can write to sinks.
+ * Example: `$logger = $logger->addHandler($handlerAware);`
+ * References: Contract ADR-014 and ADR-009 (rename at 3.0.0).
  * @category  Logging
- *
  * @deprecated 2.17.0 Renamed ExtendedLogger in 3.0.0, the one capability contract that still carried the Interface suffix (Specification 4.8.0, E-088; ADR-014).
- *
  * @api
  * @see       https://kariricode.org/
  */

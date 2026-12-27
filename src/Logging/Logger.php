@@ -7,10 +7,13 @@ namespace KaririCode\Contract\Logging;
 use KaririCode\Contract\Logging\Behavioral\Loggable;
 
 /**
- * Interface Logger.
- *
+ * Names a logger and provides its emission operations.
+ * Preconditions: Use configured levels and context policy; avoid logging credentials.
+ * Thread-safety: Sink ordering and synchronization belong to the implementation.
+ * Side effects: Inherited emission methods may write a log; getName() reads its name.
+ * Example: `$logger->notice('Worker started');`
+ * References: Contract ADR-002; PSR-3 logging vocabulary.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

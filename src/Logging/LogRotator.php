@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Logging;
 
 /**
- * Interface Rotator.
- *
+ * Decides when log files should rotate and performs rotation.
  * Defines the contract for log rotators.
  * Log rotators are responsible for rotating log files, ensuring that logs do not
  * grow indefinitely and are managed efficiently.
- *
+ * Preconditions: Use a file path authorized by the application; filesystem policy belongs to the implementation.
+ * Thread-safety: Coordinate rotation of shared sinks with other writers.
+ * Side effects: shouldRotate() checks rotation conditions; rotate() may modify storage.
+ * Example: `if ($rotator->shouldRotate($path)) { $rotator->rotate($path); }`
+ * References: Contract ADR-002; Specification §23.6.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

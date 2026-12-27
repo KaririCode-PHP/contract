@@ -7,10 +7,13 @@ Specification remains 4.8.1; ARFA 1.3 level 1 and ASVS 5.0 level 1 remain
 unchanged. No full admission or promotion claim is made. The proposed
 patch release is not published.
 
-The measured candidate `564b1582a614c6775e9e1b1ac545926639e0bc4a` (tree `e90f3aa8aad1589dc0a6916a22c47e0135169140`)
-changes engineering tooling, documentation and tests only; src/, runtime
-manifest and runtime lock are identical to main. This subsequent quality
-record and changelog update must be included in the final hosted proof.
+The predecessor `eda0220a19e617d21cc4651c9ea8284100483842` (tree
+`9a4ccd3eb6e2c7017c74e9d8024f39001b47427c`) changed engineering tooling,
+documentation and tests. This successor completes the documented §17 public
+type criteria and corrects three stale or misleading API descriptions. All 93
+source files have identical executable PHP token streams to main; the Composer
+runtime manifest and lock are unchanged. The current documentation and test
+changes require a fresh exact-tree CI and G6 scan.
 
 DevKit 1.14.0 PHAR SHA-256
 `02abb14ae870e1a0c11c337f031057e48ac8541bba5bc97f5600d2f0f260e86b`,
@@ -30,30 +33,88 @@ PHP 8.4.29 locally, Xdebug 3.4.5 for line and branch evidence.
 | Instruction counts | §13.4 | Interfaces and attribute metadata, no request-path performance claim | NOT APPLICABLE |
 | Configuration | `kcode spec:check --repository=KaririCode-PHP/contract` | 7 passed, existing declaration-version warning, 0 failed | PASS |
 | Documentation | `kcode docs:lint`, `docs:references`, `docs:examples:run` | 16 runnable examples passed, 5 illustrative; zero issues | PASS |
-| Dependency/security | `kcode security:scan`, `kcode secret:scan`/self-test | prior exact owner-approved scan 5/6 controls complete, no findings; toolchain audit DNS error, no final six-provider evidence | BLOCKED |
+| Dependency/security | `kcode security:scan`, `kcode secret:scan`/self-test | predecessor exact hosted 6/6 controls complete and passed; successor awaits exact proof | BLOCKED |
 
 The common owner-approved risk-based remediation targets are recorded in
 [SECURITY.md](../../SECURITY.md) and verified by the document-level
 conformance test for ASVS V15.1.1. That evidence is not certification
 of downstream implementations or operational response performance.
 
-## Reproduction and open items
+## Independent review and provenance
 
-The previous candidate b23a4d0 had green
-[CI run 52109854879](https://github.com/KaririCode-PHP/contract/actions/runs/52109854879).
-This revision was locally measured; final remote candidate CI and
-independently configured six-provider G6 evidence remain mandatory.
-No audit, finding, or security gate is waived by the absence of runtime
-Composer packages.
+The owner-approved hosted G6 scan for predecessor `eda0220` completed all
+six providers and the fail-closed suite with no findings. Its artifacts,
+including all 24 checksums, source and lock digests, policy and configuration
+were independently checked against the admitted receipt verifier.
 
-- G1/G6 BLOCKED: toolchain provider cannot resolve repo.packagist.org in
-  the isolated local environment; the ordinary audit passed but cannot
-  substitute for the unified G6 verdict. Re-run with exact approved hosted
-  configuration and verify all six providers against the final tree.
-- G4 PASS: existing ARFA and ASVS level declarations meet the component
-  minimum; not a promotion.
-- G2/G3: changed documentation and tests reviewed with no new P0;
-  whole-component independent content review remains distinct.
-- G5: explicit conformance passed; older supported API compatibility
-  decisions are not removed by this tooling-only candidate.
+- [CI and hosted G6 run 52112081411, Contract job 161137274941](https://github.com/KaririCode-PHP/devkit/actions/runs/52112081411/job/161137274941).
+- Source archive SHA-256: `a393f43aa24fbf74ced5e1c5dc498e9a58ab9b80d547ffc6fa9e137831b209f2`.
+- Owner-approved hosted configuration SHA-256:
+  `b703af954518c72d69eab9cf33c8060a2964c374592fc427b7d09c12248dc71d`.
+- Policy SHA-256: `7ea49710bc6e7d638b83fec1c08efb065a69e2e5865c3d37f87d8bfd4528dbf2`.
+- Evidence receipt SHA-256: `4ac645f38b65282d2ceef429af0d280f06ef47510b28025184695937573b6136`.
+
+The predecessor proof addresses the local DNS limitation without changing
+provider isolation or accepting an ordinary Composer audit as a substitute.
+It does not attest the successor. The active owner approval still requires
+the same policy and provider configuration.
+
+### G2 — documentation review
+
+Reviewed all 93 public type docblocks against §17 C1–C5. The prior test
+covered only 35 types. The remaining 58 now state their purpose,
+preconditions, thread-safety, side effects, example and references; the
+conformance test checks these fields and a source link in every public type.
+The three inaccurate descriptions (ProcessorRegistry Map return,
+Serializable input type, and ClientSafe example lacking a trusted edge
+classification) were corrected. Examples in interface docblocks describe
+usage by consumers of implementations, not executable application examples.
+The inherited API and all existing deprecation notices are retained.
+
+### G3 — independent technical review
+
+The source-token comparison and historic API snapshots show no changed
+runtime instructions or signatures; no new P0 defect was identified in
+the reviewed migration and documentation changes. The refusal and isolation
+tests exercise the contract boundaries; downstream implementations must
+enforce them independently. This review does not claim to certify downstream
+applications.
+
+### G5 — normative rules and compatibility dispositions
+
+Every conformance test passed; no new or undisposed API naming, tier,
+immutability, dependency or signature violation was found. The established
+2.x compatibility decisions (ADR-002, ADR-009, ADR-014) are retained,
+including BaseProcessorAttribute, inherited getters and naming deviations.
+The conformance suite rejects additional deviations and stale allowances.
+Removing inherited exceptions requires the documented coordinated 3.0.0
+transition; this candidate does not claim absolute zero historical deviations.
+
+### G4 and ASVS level 1 scope
+
+The package declares ARFA 1.3 level 1 and ASVS 5.0 level 1. All 70 level-1
+requirements of OWASP ASVS 5.0 were screened against the package boundary:
+V1–V14 (67 requirements) rely on an implementing application accepting,
+processing or transmitting external data and are not applicable to this
+interface and attribute-metadata package. V15.3.1 addresses the data exposed
+by an application; this library exposes no endpoint. V15.1.1 is addressed by
+the approved risk-based policy in SECURITY.md and its conformance test.
+V15.2.1 has no shipped Composer runtime dependencies other than the PHP
+requirement. The engineering lock is controlled by the admitted DevKit.
+A live Composer maintenance observation (2026-12-27, full locked inventory,
+not the isolated security provider) returned 39 outdated toolchain packages
+and no abandoned packages; the old scorer was removed. Newer releases alone
+do not establish a security finding or a breached risk-based deadline.
+Updates must be separately assessed under the owner policy; an audit with zero
+advisories does not by itself demonstrate timely maintenance. No downstream
+ASVS assertion or level promotion is made.
+
+## Admission status
+
+- G1: exact successor local gates passed; final remote CI and G6 remain open.
+- G2: public type review completed, subject to the required maintainer approval.
+- G3: no new P0 identified by independent technical review.
+- G4: declared component minimums unchanged.
+- G5: documented 2.x compatibility dispositions retained as above.
+- G6: exact predecessor passed, successor hosted scan remains pending.
 - Signed release tag and final applicable admission record are pending.
