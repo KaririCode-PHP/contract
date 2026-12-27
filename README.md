@@ -10,6 +10,10 @@
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
+The latest published release is 2.17.2. The 2.17.3 candidate changes engineering
+tooling and documentation, not the public API; it remains subject to
+[admission](docs/quality/QD-V4103-COMPLIANCE.md).
+
 ## Contents
 
 - [Overview](#overview)
@@ -82,7 +86,7 @@ and the text an exception carries for the caller (ADR-011).
 ## Installation
 
 ```bash
-composer require kariricode/contract:^2.12
+composer require kariricode/contract:^2.17
 ```
 
 Since 2.9.0 the package requires PHP 8.4 or newer, because interfaces
@@ -92,7 +96,35 @@ constraint.
 
 ## Usage
 
-Type against the contract; the implementation is injected.
+Type against the contract; the implementation is injected. Save this example
+as `example.php` in the Composer project and run
+`php -d auto_prepend_file=vendor/autoload.php -d zend.assertions=1 example.php`.
+The deterministic implementation is only for demonstration: use an actual
+circuit breaker implementation for production.
+
+```php
+<?php
+
+use KaririCode\Contract\Resilience\CircuitBreaker;
+
+$breaker = new class implements CircuitBreaker {
+    public function execute(callable $operation): mixed
+    {
+        return $operation();
+    }
+
+    public function isOpen(): bool
+    {
+        return false;
+    }
+};
+
+assert($breaker->execute(static fn (): int => 42) === 42);
+assert(!$breaker->isOpen());
+```
+
+For a consumer that injects its dependencies, the same interface supports
+this application structure:
 
 ```php
 use KaririCode\Contract\Resilience\CallNotPermittedException;
@@ -878,6 +910,7 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 - [SPEC-001: kariricode/contract 2.17.1](docs/spec/SPEC-001-contract.md)
 - [Architecture decision records](docs/adr) (14)
+- [QD-V4103 — 2.17.3 candidate and current admission evidence](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480 Compliance — kariricode/contract 2.17.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V480 Compliance — kariricode/contract 2.16.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460 Compliance — kariricode/contract 2.16.1, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)
