@@ -6,6 +6,7 @@ namespace KaririCode\Contract\Tests\Unit\Security;
 
 use KaririCode\Contract\Security\Identity;
 use KaririCode\Contract\Tests\Unit\Security\Fixture\Principal;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -14,6 +15,7 @@ use ReflectionProperty;
 final class IdentityTest extends TestCase
 {
     #[Test]
+    #[Group('fail-closed')]
     public function checksOnlyReadTheIdentity(): void
     {
         $identity = self::editor();
@@ -44,6 +46,7 @@ final class IdentityTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anAnonymousCallerIsAnIdentityWithNothingGranted(): void
     {
         $anonymous = Principal::anonymous();
@@ -52,6 +55,10 @@ final class IdentityTest extends TestCase
         self::assertTrue($anonymous->isAnonymous());
         self::assertSame([], $anonymous->roles);
         self::assertSame([], $anonymous->scopes);
+        self::assertFalse($anonymous->hasRole('admin'));
+        self::assertFalse($anonymous->hasScope('orders:write'));
+        self::assertFalse($anonymous->hasAnyRole('admin', 'editor'));
+        self::assertFalse($anonymous->hasAllScopes('orders:read'));
         self::assertFalse(self::editor()->isAnonymous());
     }
 

@@ -1,6 +1,11 @@
+includes:
+    - .kcode/cognitive/extension.neon
+
 parameters:
     level: max
     phpVersion: 80400
     paths:
         - src
     treatPhpDocTypesAsCertain: false
+    cognitive_complexity:
+        function: 15

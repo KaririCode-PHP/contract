@@ -25,7 +25,8 @@ applicable law. This policy is not permission to test any system.
 Report it privately through GitHub's
 [security advisories](https://github.com/KaririCode-PHP/contract/security/advisories/new),
 or by e-mail to [security@kariricode.org](mailto:security@kariricode.org). Please do not open a public
-issue.
+issue. Include the affected release and contract, the expected and observed
+behaviour, and a minimal synthetic reproduction.
 
 ## Scope
 
@@ -35,16 +36,42 @@ are the ones its contracts state for their implementations, so a contract
 whose wording leads implementations into an unsafe design is in scope.
 Flaws of an implementation belong to the component that implements it.
 
-## ASVS 5.0
+## Threat model
 
-The package declares level 1. It implements no ASVS requirement itself;
-some contracts state what their implementations must do for one:
+The assets are stable, unambiguous public signatures, the meaning of
+security-relevant interfaces, and the integrity of the distributed package.
+The actors are the author, downstream implementers and callers, CI providers,
+and untrusted inputs received by downstream implementations. The package
+boundary ends at its types and attribute metadata; authenticating requests,
+executing authorization, reading external input and storing secrets are
+outside this boundary. The following are design threats, not confirmed
+exploits.
 
-| Contract | Statement | ASVS 5.0 |
+| Threat (STRIDE) | Control at this boundary | Residual risk | ASVS 5.0 relationship |
+|---|---|---|---|
+| Spoofing or elevation through an absent or anonymous caller | `Security\Identity` states that anonymity has no granted roles or scopes; negative fixture controls check this contract | An authenticator must validate credentials and an authorizer must require appropriate permissions | Downstream authentication/authorization requirements; not claimed here |
+| Tampering with context slot identity | `Context\ContextStorage` defines typed, isolated slots; the fixture refuses a value of a different type without replacing the previous value | Implementations must enforce the type and clear the context at the execution boundary | Downstream authorization and data protection; not claimed here |
+| Information disclosure between fibers or successive requests | The context contract requires isolation and clearing; fixtures exercise both | A shared instance in a nonconforming implementation could retain data | Downstream access control; not claimed here |
+| Information disclosure through an internal exception | Failure families and `Exception\ClientSafe` keep the client-facing text separate from the internal error; reference edge fixtures reject unsafe text even for a server fault implementing `ClientSafe` | Each real protocol edge must implement safe rendering, logging and redaction | 16.5.1 (level 2), partial contract evidence only |
+| Supply-chain tampering | No runtime dependency beyond PHP; committed toolchain lock, scanned source, authenticated release tags | Compromised author credentials, PHP or distribution infrastructure require separate controls | Supply-chain controls, Specification §32 |
+| Denial of service or misuse of processor attributes | The abstract attribute records metadata without running processors, accepts no network inputs and excludes null and false entries | A downstream processor can perform unbounded work or misuse metadata; the implementation owns validation and execution limits | Downstream resource controls; not claimed here |
+
+## ASVS 5.0 and verification
+
+The package declares level 1. It implements no complete application ASVS
+requirement itself. The following are executable **contract** controls,
+not evidence that a downstream application satisfies ASVS. In particular,
+16.5.1 is a level 2 requirement and is not claimed as met by this package.
+
+| Contract | Evidence of specified behaviour/negative case | ASVS 5.0 relationship |
 |---|---|---|
-| `Exception\*` families | a component exception implements one family, so the edge can answer by family with a generic message and keep the detail in the logs | 16.5.1 |
-| `Security\Identity` | an anonymous caller is an `Identity`, never null, so authorization never meets a missing principal | — (design rule, Spec V4.3.3 §24) |
-| `Context\ContextStorage` | slots are per request, coroutine or fiber, and the runtime clears them, so no identity leaks into the next request | — (design rule) |
+| `Exception\*` and `Exception\ClientSafe` | `ExceptionFamiliesTest::aClientSafeExceptionKeepsTheTextForTheCallerApartFromTheLogMessage`; `ExceptionFamiliesTest::aClientSafeTextReplacesTheGenericOneOnlyWhereTheModelAllowsIt` | 16.5.1 (partial; application edge must verify actual rendering) |
+| `Security\Identity` | `IdentityTest::checksOnlyReadTheIdentity`; `IdentityTest::anAnonymousCallerIsAnIdentityWithNothingGranted` | Authorization obligations belong to the implementation |
+| `Context\ContextStorage` | `ContextStorageTest::aValueOfTheWrongTypeCannotReplaceAnIdentity`; `ContextStorageTest::eachFiberSeesOnlyItsOwnContext`; `ContextStorageTest::storeReplacesTheSlotAndClearEmptiesEveryOne` | Context isolation obligations belong to the implementation |
+
+The `fail-closed` PHPUnit group runs the targeted refusal and isolation
+controls through `kcode test --group=fail-closed`. It tests reference
+fixtures and the declared boundaries, not production implementations.
 
 Source: [OWASP ASVS 5.0, V16 Security Logging and Error Handling](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md).
 
@@ -54,5 +81,10 @@ Source: [OWASP ASVS 5.0, V16 Security Logging and Error Handling](https://github
 - The QA toolchain is not in `require-dev`; KaririCode Devkit installs the
   versions pinned in `devkit.php` (ADR-008), and CI verifies the `kcode`
   PHAR by SHA-256.
-- `composer security` audits the toolchain lock and scans the tree for
-  secrets.
+- The project commits `composer.lock` and `devkit.lock`. Both require
+  dependency audit evidence in the owner-configured `kcode security:scan`;
+  `composer security` additionally validates the project, audits the toolchain
+  and runs the secret scan and its self-test. These checks are complementary:
+  the Composer script alone is not a full G6 verdict.
+- `composer sbom` produces the CycloneDX inventory; an official release
+  requires a verified signed tag (§32.2) on the admitted revision.
