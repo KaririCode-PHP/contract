@@ -3,6 +3,14 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+
+- Adopt the signed, admitted DevKit 1.14.0 and its first-party E-099
+  cognitive complexity checks without changing the public contract.
+  Remove the abandoned engineering dependency.
+
 ## [2.17.1] — 2026-12-17
 
 The package declares KaririCode Specification 4.8.1, a patch of 4.8.0 that
