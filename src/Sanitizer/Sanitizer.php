@@ -11,6 +11,16 @@ namespace KaririCode\Contract\Sanitizer;
  * Thread-safety: Sharing depends on implementation and configuration.
  * Side effects: sanitize() transforms a value according to the implementation.
  * Example: `$clean = $sanitizer->sanitize($input);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * $sanitizer = new class implements \KaririCode\Contract\Sanitizer\Sanitizer {
+ *     public function sanitize(mixed $input): mixed { return is_string($input) ? trim($input) : $input; }
+ * };
+ * assert($sanitizer->sanitize(' hello ') === 'hello');
+ * ```
+ *
  * References: Contract ADR-002 and ADR-010; Specification §20.2.
  * @category  Sanitizer
  * @api

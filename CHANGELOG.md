@@ -13,7 +13,8 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 - Make the security-contract boundaries explicit, verify refusal and isolation
   controls, and document the owner-approved risk-based dependency remediation
   targets (ASVS 5.0 V15.1.1). Complete the C1–C5 criteria for every public
-  type and correct inaccurate descriptions of existing contracts. No public
+  type, add executable fenced examples for all 93 API types and correct
+  inaccurate descriptions of existing contracts. No public
   API or runtime dependency changes.
 
 ## [2.17.2] — 2026-12-19

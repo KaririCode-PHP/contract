@@ -11,6 +11,17 @@ namespace KaririCode\Contract\Serializer;
  * Thread-safety: Concurrent parser state and sharing depend on the implementation.
  * Side effects: serialize() encodes text; deserialize() parses and reconstructs an implementation-defined value.
  * Example: `$encoded = $serializer->serialize(['status' => 'ok']);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * $serializer = new class implements \KaririCode\Contract\Serializer\Serializer {
+ *     public function serialize(mixed $input): string { return json_encode($input, JSON_THROW_ON_ERROR); }
+ *     public function deserialize(string $data): mixed { return json_decode($data, true, flags: JSON_THROW_ON_ERROR); }
+ * };
+ * assert($serializer->deserialize($serializer->serialize(['status' => 'ok'])) === ['status' => 'ok']);
+ * ```
+ *
  * References: Contract ADR-002; Specification §9.2.
  * @category  Serializer
  * @api

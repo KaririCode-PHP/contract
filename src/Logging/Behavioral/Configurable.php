@@ -20,6 +20,20 @@ use KaririCode\Contract\ImmutableValue;
  * Thread-safety: Coordinate configuration replacement with concurrent logging.
  * Side effects: setConfig() supplies changed configuration; getConfig() reads it.
  * Example: `$logger = $logger->setConfig($config);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\RecordFixture;
+ *
+ * $logger = new LoggerFixture();
+ * $config = new RecordFixture('config');
+ * $logger->setConfig($config);
+ * assert($logger->getConfig() === $config);
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  Logging
  * @api

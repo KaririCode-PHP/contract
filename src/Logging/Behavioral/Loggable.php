@@ -15,6 +15,17 @@ use Psr\Log\LoggerInterface;
  * Thread-safety: Sink ordering and thread-safety belong to the implementation.
  * Side effects: Logging operations may write to a configured sink.
  * Example: `$logger->info('Processing completed', ['count' => 2]);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * $logger = new LoggerFixture();
+ * $logger->info('Worker started');
+ * assert($logger->messages === ['Worker started']);
+ * ```
+ *
  * References: Contract ADR-002; PSR-3 logging vocabulary; Specification §23.6.
  * @category  Logging
  * @api

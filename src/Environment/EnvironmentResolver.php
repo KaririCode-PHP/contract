@@ -20,6 +20,17 @@ namespace KaririCode\Contract\Environment;
  * Preconditions: Use the variable name known to the resolver; null means absent, not an empty string.
  * Thread-safety: A request snapshot is consistent; cross-request sharing is implementation-specific.
  * Side effects: get() and has() read the snapshot; neither writes process globals.
+
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Environment\Fixture\ArrayEnvironmentResolver;
+ *
+ * $environment = new ArrayEnvironmentResolver(['MODE' => 'test']);
+ * assert($environment->get('MODE') === 'test');
+ * assert(!$environment->has('UNDEFINED'));
+ * ```
+ *
  * References: Specification §31.1; Contract SPEC-001 §2.1.
  * @api
  * @see https://github.com/KaririCode-PHP/contract

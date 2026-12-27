@@ -22,6 +22,18 @@ namespace KaririCode\Contract\Exception;
  * every edge answers it as Specification ADR-001 sets: HTTP 422, gRPC
  * INVALID_ARGUMENT, and a queue moves the job to its dead letters at once.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\InvalidEmail;
+ *
+ * try {
+ *     throw new InvalidEmail('Example failure');
+ * } catch (\KaririCode\Contract\Exception\Validation $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: Spec V4.3.3 §8.4; KaririCode Specification ADR-001; RFC 9110
  * §15.5.21 (422 Unprocessable Content).
  *

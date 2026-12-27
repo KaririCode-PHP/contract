@@ -13,6 +13,19 @@ namespace KaririCode\Contract\DataStructure\Behavioral;
  * Thread-safety: Coordinate sorting with concurrent readers and writers.
  * Side effects: sort() reorders the collection.
  * Example: `$collection->sort();`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\ListFixture;
+ *
+ * $list = new ListFixture();
+ * $list->add(2);
+ * $list->add(1);
+ * $list->sort();
+ * assert($list->getItems() === [1, 2]);
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Behavioral
  * @api

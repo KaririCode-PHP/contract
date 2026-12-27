@@ -11,6 +11,18 @@ namespace KaririCode\Contract\DataStructure\Behavioral;
  * Thread-safety: A lookup can become stale if the collection changes.
  * Side effects: contains() and find() query collection state.
  * Example: `$present = $collection->contains($value);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\ListFixture;
+ *
+ * $list = new ListFixture();
+ * $list->add('first');
+ * assert($list->contains('first'));
+ * assert($list->find('missing') === null);
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Behavioral
  * @api

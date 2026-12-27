@@ -440,6 +440,24 @@ final class ArfaConformanceTest extends TestCase
     }
 
     #[Test]
+    public function everyPublicTypeProvidesAnExecutableExample(): void
+    {
+        $missing = [];
+
+        foreach (self::types() as $type) {
+            $docblock = (string) $type->getDocComment();
+
+            if (preg_match('/Runnable example[^:]*:\s*\*\s*\* ```php\R(.*?)\R \* ```/s', $docblock, $matches) !== 1
+                || !str_contains($matches[1], 'assert(')
+                || str_contains($matches[1], '// illustrative')) {
+                $missing[] = $type->getName();
+            }
+        }
+
+        self::assertSame([], $missing);
+    }
+
+    #[Test]
     public function theExceptionFamiliesAreMemberFreeMarkersUnderOneRoot(): void
     {
         $root = new ReflectionClass(\KaririCode\Contract\Exception\ExceptionInterface::class);

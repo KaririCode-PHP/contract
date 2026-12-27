@@ -803,7 +803,8 @@ interfaces only, no `Interface`/`Manager`/`Helper`/`Util` names, no getters
 without parameters, no `toArray()`/`jsonSerialize()`, one type per file named
 after it, typed constants, no hooks in readonly types (E-013), no authorship
 tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
-documentation criteria C1–C5 for every public type (Specification §17);
+documentation criteria C1–C5 and executable fenced examples with assertions
+for every public type (Specification §17);
 synchronous signatures for the ports added since 2.10.0; exception families as markers without
 members under one root; deprecations that name their removal; exactly one
 tier on every type (Spec 4.5.0 §32.3); no static analysis baseline. Since

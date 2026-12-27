@@ -16,6 +16,21 @@ use KaririCode\Contract\ImmutableValue;
  * Thread-safety: Share processors under implementation statelessness or synchronization guarantees.
  * Side effects: process() returns an immutable record value; external effects depend on implementation.
  * Example: `$processed = $processor->process($record);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LogProcessorFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\RecordFixture;
+ *
+ * $processor = new LogProcessorFixture();
+ * $record = new RecordFixture(' hello ');
+ * $processed = $processor->process($record);
+ * assert($processed->message === 'hello');
+ * assert($record->message === ' hello ');
+ * ```
+ *
  * References: Contract ADR-002; Specification §23.6.
  * @category  Logging
  * @api

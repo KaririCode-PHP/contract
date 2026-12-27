@@ -34,6 +34,19 @@ use Throwable;
  *         $response = $this->serverError($errors->report($failure)->correlationId);
  *     }
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\ErrorHandling\Fixture\RecordingErrorHandler;
+ *
+ * $errors = new RecordingErrorHandler('req-42');
+ * $errors->install();
+ * $errors->install();
+ * assert($errors->installations === 1);
+ * $failure = new LogicException('Internal error');
+ * assert($errors->report($failure) === $errors->report($failure));
+ * ```
+ *
  * References: ADR-012; KaririCode Specification ADR-001 (decision 6).
  * kariricode/error-handling implements it; kariricode/runtime installs it
  * and reports each failed request through it.

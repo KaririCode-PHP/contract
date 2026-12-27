@@ -11,6 +11,18 @@ namespace KaririCode\Contract\DataStructure;
  * Thread-safety: Coordinate concurrent pushes and pops.
  * Side effects: push() and pop() change the stack; peek() reads its top.
  * Example: `$stack->push($item);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\StackFixture;
+ *
+ * $stack = new StackFixture();
+ * $stack->push('first');
+ * $stack->push('second');
+ * assert($stack->pop() === 'second');
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure
  * @api

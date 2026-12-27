@@ -11,6 +11,22 @@ namespace KaririCode\Contract\DI;
  * Thread-safety: Do not share compiler state or target files concurrently without synchronization.
  * Side effects: Compilation constructs a container; persistence and loading perform storage operations.
  * Example: `$compiled = $compiler->compile($container);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\CompilerFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LegacyContainerFixture;
+ *
+ * $container = new LegacyContainerFixture();
+ * $container->set('greeting', static fn (): string => 'hello');
+ * $compiler = new CompilerFixture();
+ * $compiled = $compiler->compile($container);
+ * assert($compiled !== $container);
+ * assert($compiled->get('greeting') === 'hello');
+ * ```
+ *
  * References: Contract ADR-005, ADR-009 (deprecated 2.x DI port).
  * @category  DependencyInjection
  * @deprecated 2.11.0 Removed in 3.0.0 without replacement: compilation is internal to the container (ADR-005).

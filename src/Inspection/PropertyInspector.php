@@ -40,6 +40,20 @@ namespace KaririCode\Contract\Inspection;
  *     $inspector->inspect($signUp, Sanitize::class, $rules);
  *     $result = $engine->sanitize($rules->values, $rules->rules);
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Inspection\Fixture\ReflectionPropertyInspector;
+ * use KaririCode\Contract\Tests\Unit\Inspection\Fixture\RuleCollector;
+ * use KaririCode\Contract\Tests\Unit\Inspection\Fixture\SignUp;
+ *
+ * $object = new SignUp(' A@B.org ', ' Walmir ', 30);
+ * $collector = new RuleCollector();
+ * (new ReflectionPropertyInspector())->inspect($object, \KaririCode\Contract\Tests\Unit\Inspection\Fixture\Attribute\Sanitize::class, $collector);
+ * assert($collector->rules['email'] === ['trim', 'lowercase']);
+ * assert(!isset($collector->rules['age']));
+ * ```
+ *
  * References: PHP manual, ReflectionProperty::getAttributes() with
  * ReflectionAttribute::IS_INSTANCEOF; kariricode/property-inspector
  * SPEC-001 (invariants INV-001 to INV-013), ADR-008 (object parameters) and

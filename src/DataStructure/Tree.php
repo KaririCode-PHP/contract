@@ -14,6 +14,17 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  * Thread-safety: Coordinate concurrent insertion with readers.
  * Side effects: insert() changes stored contents.
  * Example: `$tree->insert($index, $value);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TreeFixture;
+ *
+ * $tree = new TreeFixture();
+ * $tree->insert(10, 'ten');
+ * assert($tree->contains('ten'));
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure
  * @api

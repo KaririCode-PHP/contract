@@ -12,6 +12,18 @@ namespace KaririCode\Contract\Logging\Structural;
  * Thread-safety: Do not assume concurrent context changes are isolated.
  * Side effects: withContext() supplies context; whether it copies or modifies state depends on implementation.
  * Example: `$scoped = $logger->withContext(['job' => 'fixture']);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * $logger = new LoggerFixture();
+ * $scoped = $logger->withContext(['job' => 'demo']);
+ * assert($scoped->getContext() === ['job' => 'demo']);
+ * assert($logger->getContext() === []);
+ * ```
+ *
  * References: Contract ADR-002; Specification §23.6.
  * @category  Logging
  * @api

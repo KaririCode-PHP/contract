@@ -12,6 +12,17 @@ namespace KaririCode\Contract\Logging;
  * Thread-safety: The port exposes queries; share values according to implementation immutability.
  * Side effects: Declared methods read severity metadata.
  * Example: `$severity = $level->getLevel();`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LevelFixture;
+ *
+ * $level = new LevelFixture();
+ * assert($level->getLevel() === 'info');
+ * assert($level->getValue() === 200);
+ * ```
+ *
  * References: Contract ADR-002; PSR-3 severity vocabulary.
  * @category  Logging
  * @api

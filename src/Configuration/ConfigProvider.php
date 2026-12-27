@@ -18,6 +18,17 @@ namespace KaririCode\Contract\Configuration;
  * Preconditions: Register providers before reading configuration; defaults and schema keys are relative to the namespace.
  * Thread-safety: The composition uses a consistent declaration; synchronize any mutable implementation.
  * Side effects: Methods return configuration metadata; the builder consumes it.
+
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Configuration\Fixture\QueueConfigProvider;
+ *
+ * $provider = new QueueConfigProvider();
+ * assert($provider->namespace() === 'queue');
+ * assert($provider->defaults() !== []);
+ * ```
+ *
  * References: Specification §31.1; Contract SPEC-001 §2.1.
  * @api
  * @see https://github.com/KaririCode-PHP/contract

@@ -15,6 +15,20 @@ use KaririCode\Contract\Logging\LogLevel;
  * Thread-safety: Coordinate concurrent configuration and logging.
  * Side effects: Adding, pushing and popping change handlers; getHandlers() reads them.
  * Example: `$logger = $logger->addHandler($handler);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\HandlerFixture;
+ *
+ * $logger = new LoggerFixture();
+ * $handler = new HandlerFixture();
+ * $logger->addHandler($handler);
+ * assert($logger->getHandlers() === [$handler]);
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  Logging
  * @api

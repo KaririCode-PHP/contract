@@ -11,6 +11,19 @@ namespace KaririCode\Contract\Processor;
  * Thread-safety: Concurrent changes or execution require guarantees from the pipeline and its processors.
  * Side effects: addProcessor() changes the pipeline; process() invokes configured processors.
  * Example: `$result = $pipeline->addProcessor($processor)->process($input);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\PipelineFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $pipeline = new PipelineFixture();
+ * $pipeline->addProcessor(new TrimFixture());
+ * assert($pipeline->process(' hello ') === 'hello');
+ * ```
+ *
  * References: Contract ADR-002; ARFA §3.3.
  * @category  Processor
  * @api

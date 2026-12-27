@@ -12,6 +12,19 @@ namespace KaririCode\Contract\DataStructure;
  * Thread-safety: Concurrent modifications require implementation coordination.
  * Side effects: addFirst() and removeLast() change the deque; peekLast() reads the last value.
  * Example: `$deque->addFirst($job);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\QueueFixture;
+ *
+ * $queue = new QueueFixture();
+ * $queue->enqueue('normal');
+ * $queue->addFirst('urgent');
+ * assert($queue->removeLast() === 'normal');
+ * assert($queue->dequeue() === 'urgent');
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure
  * @api

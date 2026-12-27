@@ -11,6 +11,20 @@ namespace KaririCode\Contract\DataStructure\Structural;
  * Thread-safety: Deserialization changes state; coordinate it with readers.
  * Side effects: serialize() returns a representation; deserialize() updates object state.
  * Example: `$representation = $object->serialize();`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * $value = new class implements \KaririCode\Contract\DataStructure\Structural\Serializable {
+ *     private string $text = 'before';
+ *     public function serialize(): mixed { return $this->text; }
+ *     public function deserialize(mixed $data): void { $this->text = (string) $data; }
+ * };
+ * assert($value->serialize() === 'before');
+ * $value->deserialize('after');
+ * assert($value->serialize() === 'after');
+ * ```
+ *
  * References: Contract ADR-002; Specification §9.2 for the replacement reconstitution model.
  * @category  Interfaces
  * @api

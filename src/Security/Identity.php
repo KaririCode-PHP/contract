@@ -27,6 +27,17 @@ namespace KaririCode\Contract\Security;
  *     }
  *     $tenant = $identity->claim('tenant_id');
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Security\Fixture\Principal;
+ *
+ * $identity = new Principal('user-1', ['editor'], ['orders:read'], []);
+ * assert($identity->hasRole('editor'));
+ * assert(!$identity->hasRole('admin'));
+ * assert($identity->hasScope('orders:read'));
+ * ```
+ *
  * References: OpenID Connect Core 1.0 §2 (ID Token, `sub`); RFC 6749 §3.3
  * (scope); RFC 9068 (JWT access tokens).
  *

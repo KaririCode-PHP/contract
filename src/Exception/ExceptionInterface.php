@@ -29,6 +29,18 @@ use Throwable;
  *
  * Example: `catch (ExceptionInterface $failure) { $logger->error($failure->getMessage(), ['code' => $failure->getCode()]); }`
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\StoreDown;
+ *
+ * try {
+ *     throw new StoreDown('Example failure');
+ * } catch (\KaririCode\Contract\Exception\ExceptionInterface $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: KaririCode Spec V4.3.3 §8.4 and errata E-035; KaririCode
  * Specification ADR-001 (protocol-agnostic error model).
  *

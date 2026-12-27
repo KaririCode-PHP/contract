@@ -11,6 +11,18 @@ namespace KaririCode\Contract\Processor;
  * Thread-safety: Do not assume safe reconfiguration during concurrent processing.
  * Side effects: configure() changes settings; process() executes an operation.
  * Example: `$processor->configure($options);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $processor = new TrimFixture();
+ * $processor->configure(['minimum' => 3]);
+ * $processor->process('ab');
+ * assert(!$processor->isValid());
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  Processor
  * @api

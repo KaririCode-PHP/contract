@@ -12,6 +12,21 @@ use KaririCode\Contract\Logging\Logger;
  * Thread-safety: Configure before concurrent use unless replacement is explicitly safe.
  * Side effects: setLogger() changes the logger binding.
  * Example: `$component->setLogger($logger);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerAwareFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * $component = new LoggerAwareFixture();
+ * $logger = new LoggerFixture();
+ * $component->setLogger($logger);
+ * $component->report('hello');
+ * assert($logger->messages === ['hello']);
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  Logging
  * @api

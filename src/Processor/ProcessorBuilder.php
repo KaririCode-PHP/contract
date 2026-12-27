@@ -13,6 +13,21 @@ namespace KaririCode\Contract\Processor;
  * Thread-safety: Concurrent building and registry updates are not inherently safe.
  * Side effects: Building may allocate and configure processors.
  * Example: `$processor = $builder->build('validation', 'required');`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\BuilderFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\RegistryFixture;
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $registry = new RegistryFixture();
+ * $registry->register('sanitize', 'trim', new TrimFixture());
+ * $builder = new BuilderFixture($registry);
+ * assert($builder->build('sanitize', 'trim')->process(' hi ') === 'hi');
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  ProcessorPipeline
  * @api

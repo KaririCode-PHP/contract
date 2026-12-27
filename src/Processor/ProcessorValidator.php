@@ -16,6 +16,20 @@ namespace KaririCode\Contract\Processor;
  * Thread-safety: Share mutable processors only with implementation concurrency guarantees.
  * Side effects: validate() checks validation behavior and returns an error description or null.
  * Example: `$error = $validator->validate(processor: $processor, processorName: 'required', messages: $messages);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\ProcessorValidatorFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $processor = new TrimFixture();
+ * $processor->process('');
+ * $result = (new ProcessorValidatorFixture())->validate($processor, 'required', ['required' => 'Missing value']);
+ * assert($result['message'] === 'Missing value');
+ * ```
+ *
  * References: Contract ADR-002 and ADR-010.
  * @category  ProcessorPipeline
  * @api

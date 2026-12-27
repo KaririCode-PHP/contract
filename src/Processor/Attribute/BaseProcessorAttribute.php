@@ -13,6 +13,15 @@ namespace KaririCode\Contract\Processor\Attribute;
  * Thread-safety: Stored properties are readonly; nested values are not necessarily deeply immutable.
  * Side effects: Construction filters metadata; getters do not execute processors.
  * Example: `$attribute = new class (['trim']) extends \KaririCode\Contract\Processor\Attribute\BaseProcessorAttribute {};`
+
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * $attribute = new class (['trim'], ['trim' => 'Invalid value']) extends \KaririCode\Contract\Processor\Attribute\BaseProcessorAttribute {};
+ * assert($attribute->getProcessors() === ['trim']);
+ * assert($attribute->getMessage('trim') === 'Invalid value');
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009 (inherited abstract class).
  * @category  Processor
  * @api

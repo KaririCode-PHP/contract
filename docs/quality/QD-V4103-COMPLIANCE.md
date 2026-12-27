@@ -9,7 +9,7 @@ patch release is not published.
 
 The predecessor `eda0220a19e617d21cc4651c9ea8284100483842` (tree
 `9a4ccd3eb6e2c7017c74e9d8024f39001b47427c`) changed engineering tooling,
-documentation and tests. This successor completes the documented §17 public
+documentation and tests. This successor builds on the hosted-gated candidate c9600bb and completes the documented §17 public
 type criteria and corrects three stale or misleading API descriptions. All 93
 source files have identical executable PHP token streams to main; the Composer
 runtime manifest and lock are unchanged. The current documentation and test
@@ -23,8 +23,8 @@ PHP 8.4.29 locally, Xdebug 3.4.5 for line and branch evidence.
 | Check (§29.1) | Command | Measured | Result |
 |---|---|---|---|
 | Style, PHPStan max, Psalm 1, PHPUnit | `kcode quality` | 4/4 tools, no errors; serial CPU only due to unavailable parallel sockets | PASS |
-| PHP tests | `kcode test` | 366 tests, 4247 assertions | PASS |
-| Conformance | `kcode test --testsuite=conformance` | 45 tests, 279 assertions | PASS |
+| PHP tests | `kcode test` | 367 tests, 4248 assertions | PASS |
+| Conformance | `kcode test --testsuite=conformance` | 46 tests, 280 assertions | PASS |
 | Fail-closed | `kcode test --group=fail-closed` | 8 tests, 31 assertions | PASS |
 | Coverage | `kcode test --coverage --path-coverage` | lines 5/5, branches 4/4, paths 4/4, methods 4/4 (100%) | PASS |
 | Mutation | `kcode run infection` | 7/7 killed, covered MSI and mutation coverage 100% | PASS |
@@ -32,7 +32,7 @@ PHP 8.4.29 locally, Xdebug 3.4.5 for line and branch evidence.
 | Algorithm audit | `kcode perf:audit` | zero findings | PASS |
 | Instruction counts | §13.4 | Interfaces and attribute metadata, no request-path performance claim | NOT APPLICABLE |
 | Configuration | `kcode spec:check --repository=KaririCode-PHP/contract` | 7 passed, existing declaration-version warning, 0 failed | PASS |
-| Documentation | `kcode docs:lint`, `docs:references`, `docs:examples:run` | 16 runnable examples passed, 5 illustrative; zero issues | PASS |
+| Documentation | `kcode docs:lint`, `docs:references`, `docs:examples:run` | 109 runnable examples passed, 5 existing illustrative; zero issues | PASS |
 | Dependency/security | `kcode security:scan`, `kcode secret:scan`/self-test | predecessor exact hosted 6/6 controls complete and passed; successor awaits exact proof | BLOCKED |
 
 The common owner-approved risk-based remediation targets are recorded in
@@ -54,6 +54,14 @@ were independently checked against the admitted receipt verifier.
 - Policy SHA-256: `7ea49710bc6e7d638b83fec1c08efb065a69e2e5865c3d37f87d8bfd4528dbf2`.
 - Evidence receipt SHA-256: `4ac645f38b65282d2ceef429af0d280f06ef47510b28025184695937573b6136`.
 
+The exact c9600bb successor was also independently verified by the admitted
+receipt verifier in [hosted run 52117334513](https://github.com/KaririCode-PHP/devkit/actions/runs/52117334513)
+(artifact 17979620586, archive SHA-256
+`bf305060960f673cf5c590c33df4497ce14d6842070de33682d187ab573d315a`), with
+all six providers and all 24 artifact checksums passing, and its
+[CI run 52114026633](https://github.com/KaririCode-PHP/contract/actions/runs/52114026633)
+passed. The new executable-example successor requires its own exact receipt.
+
 The predecessor proof addresses the local DNS limitation without changing
 provider isolation or accepting an ordinary Composer audit as a substitute.
 It does not attest the successor. The active owner approval still requires
@@ -67,8 +75,14 @@ preconditions, thread-safety, side effects, example and references; the
 conformance test checks these fields and a source link in every public type.
 The three inaccurate descriptions (ProcessorRegistry Map return,
 Serializable input type, and ClientSafe example lacking a trusted edge
-classification) were corrected. Examples in interface docblocks describe
-usage by consumers of implementations, not executable application examples.
+classification) were corrected. All 93 public types now also have a fenced PHP block executed by the
+admitted DevKit with assertions enabled (§17.3). Existing unit fixtures
+and deliberately small reference implementations in tests/Documentation
+exercise the actual interfaces. They do not represent production adapters,
+B+ tree or heap performance, or certification of downstream implementations.
+The conformance suite rejects a missing, unasserted or illustrative API
+example. The five earlier illustrative documentation fragments remain
+explicitly marked and are not substituted for these 93 examples.
 The inherited API and all existing deprecation notices are retained.
 
 ### G3 — independent technical review
@@ -112,7 +126,7 @@ ASVS assertion or level promotion is made.
 ## Admission status
 
 - G1: exact successor local gates passed; final remote CI and G6 remain open.
-- G2: public type review completed, subject to the required maintainer approval.
+- G2: public type review and runnable examples completed, subject to the required maintainer approval.
 - G3: no new P0 identified by independent technical review.
 - G4: declared component minimums unchanged.
 - G5: documented 2.x compatibility dispositions retained as above.

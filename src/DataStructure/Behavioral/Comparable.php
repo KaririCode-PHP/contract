@@ -11,6 +11,18 @@ namespace KaririCode\Contract\DataStructure\Behavioral;
  * Thread-safety: Sharing mutable values requires implementation synchronization.
  * Side effects: The operation compares values; it declares no mutation.
  * Example: `$isBefore = $item->compareTo($other) < 0;`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * $number = new class (5) implements \KaririCode\Contract\DataStructure\Behavioral\Comparable {
+ *     public function __construct(private readonly int $value) {}
+ *     public function compareTo(mixed $other): int { return $this->value <=> $other; }
+ * };
+ * assert($number->compareTo(9) < 0);
+ * assert($number->compareTo(5) === 0);
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  DataStructure\Behavioral
  * @api

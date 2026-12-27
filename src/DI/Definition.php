@@ -11,6 +11,17 @@ namespace KaririCode\Contract\DI;
  * Thread-safety: Sharing guarantees depend on the definition implementation.
  * Side effects: The declared queries read metadata without resolving the service.
  * Example: `$parameters = $definition->getParameters();`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\DefinitionFixture;
+ *
+ * $definition = new DefinitionFixture(stdClass::class, [], ['demo']);
+ * assert($definition->getConcrete() === stdClass::class);
+ * assert($definition->getTags() === ['demo']);
+ * ```
+ *
  * References: Contract ADR-005, ADR-009 (deprecated 2.x DI port).
  * @category  DependencyInjection
  * @deprecated 2.11.0 Removed in 3.0.0 without replacement: binding definitions are internal to the container (ADR-005).

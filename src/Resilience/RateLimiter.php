@@ -33,6 +33,17 @@ namespace KaririCode\Contract\Resilience;
  *         // nothing was consumed; the same call can succeed in $decision->retryAfter seconds
  *     }
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Resilience\Fixture\FixedQuotaRateLimiter;
+ *
+ * $limiter = new FixedQuotaRateLimiter(5, 60);
+ * $decision = $limiter->attempt('stage:enrich', cost: 2);
+ * assert($decision->allowed);
+ * assert($decision->remaining === 3);
+ * ```
+ *
  * References: Resilience4j, "RateLimiter"; IETF draft-ietf-httpapi-ratelimit-headers.
  *
  * @api

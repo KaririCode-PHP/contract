@@ -21,6 +21,18 @@ namespace KaririCode\Contract\Exception;
  * every edge answers it as Specification ADR-001 sets: HTTP 404, gRPC
  * NOT_FOUND.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\TenantMissing;
+ *
+ * try {
+ *     throw new TenantMissing('Example failure');
+ * } catch (\KaririCode\Contract\Exception\NotFound $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: Spec V4.3.3 §8.4 and §9.3 (E-036); KaririCode Specification
  * ADR-001; RFC 9110 §15.5.5.
  *

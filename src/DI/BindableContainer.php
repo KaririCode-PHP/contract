@@ -32,6 +32,18 @@ use KaririCode\Contract\Exception\NotFound;
  *     $container->bind(RateLimiterRegistry::class, static fn (): RateLimiterRegistry => $registry, singleton: true);
  *     $container->instance('rate_limits.api', 600);
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\DI\Fixture\ArrayContainer;
+ * use KaririCode\Contract\Tests\Unit\DI\Fixture\Greeting;
+ *
+ * $container = new ArrayContainer();
+ * $container->instance(Greeting::class, new Greeting('hi'));
+ * assert($container->has(Greeting::class));
+ * assert($container->get(Greeting::class)->text === 'hi');
+ * ```
+ *
  * References: PHP-FIG PSR-11; Fowler, "Inversion of Control Containers and
  * the Dependency Injection pattern" (2004).
  *

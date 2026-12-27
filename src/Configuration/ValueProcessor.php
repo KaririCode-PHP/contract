@@ -18,6 +18,17 @@ namespace KaririCode\Contract\Configuration;
  * Preconditions: Call process() only after supports() accepts the value.
  * Thread-safety: Concurrent reuse is governed by the implementation's state and resolver.
  * Side effects: supports() probes eligibility; process() transforms and may consult a value resolver.
+
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Configuration\Fixture\IntegerCastProcessor;
+ *
+ * $processor = new IntegerCastProcessor();
+ * assert($processor->supports('int:8080'));
+ * assert($processor->process('int:8080') === 8080);
+ * ```
+ *
  * References: Specification §31.1; Contract SPEC-001 §2.1.
  * @api
  * @see https://github.com/KaririCode-PHP/contract

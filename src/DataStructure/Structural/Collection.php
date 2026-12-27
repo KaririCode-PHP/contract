@@ -16,6 +16,19 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  * Thread-safety: Do not assume returned items remain a snapshot under concurrent mutation.
  * Side effects: addAll() changes membership; getItems() reads elements.
  * Example: `$collection->addAll($other);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\ListFixture;
+ *
+ * $list = new ListFixture();
+ * $other = new ListFixture();
+ * $other->add('first');
+ * $list->addAll($other);
+ * assert($list->getItems() === ['first']);
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Structural
  * @api

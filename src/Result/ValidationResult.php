@@ -36,6 +36,17 @@ namespace KaririCode\Contract\Result;
  *         return new JsonResponse(['errors' => $messages], 422);
  *     }
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Result\Fixture\FieldError;
+ * use KaririCode\Contract\Tests\Unit\Result\Fixture\Report;
+ *
+ * $report = new Report(new FieldError('email', 'required', 'Email is required.'));
+ * assert(!$report->isValid);
+ * assert($report->errors[0]->field === 'email');
+ * ```
+ *
  * References: KaririCode Specification 4.6.1 §8.1, §8.2 and E-042; ARFA 1.3
  * §5.3, Algorithm 3; Beck, K. (1997), Smalltalk Best Practice Patterns,
  * "Collecting Parameter"; RFC 9110 §15.5.21 (422 Unprocessable Content).

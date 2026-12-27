@@ -29,6 +29,16 @@ namespace KaririCode\Contract\Result;
  *     $error->code;    // 'string.email'
  *     $error->message; // 'The email must be a valid email address.'
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Result\Fixture\FieldError;
+ *
+ * $error = new FieldError('email', 'required', 'Email is required.');
+ * assert($error->field === 'email');
+ * assert($error->code === 'required');
+ * ```
+ *
  * References: KaririCode Specification 4.6.1 §8.2 and E-047; RFC 9457 §3
  * (several errors of one problem type in one response).
  *

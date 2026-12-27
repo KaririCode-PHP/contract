@@ -11,6 +11,17 @@ namespace KaririCode\Contract\DataStructure\Behavioral;
  * Thread-safety: A mutable collection can change between reads.
  * Side effects: The method reads the count.
  * Example: `$isEmpty = $collection->size() === 0;`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\ListFixture;
+ *
+ * $list = new ListFixture();
+ * $list->add('first');
+ * assert($list->size() === 1);
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Behavioral
  * @api

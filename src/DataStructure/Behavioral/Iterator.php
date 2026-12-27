@@ -11,6 +11,21 @@ namespace KaririCode\Contract\DataStructure\Behavioral;
  * Thread-safety: Do not assume a shared cursor permits independent concurrent traversal.
  * Side effects: next() advances traversal; hasNext() checks availability.
  * Example: `if ($iterator->hasNext()) { $item = $iterator->next(); }`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * $iterator = new class implements \KaririCode\Contract\DataStructure\Behavioral\Iterator {
+ *     private array $values = ['first', 'second'];
+ *     public function hasNext(): bool { return $this->values !== []; }
+ *     public function next(): mixed { return array_shift($this->values); }
+ * };
+ * assert($iterator->hasNext());
+ * assert($iterator->next() === 'first');
+ * assert($iterator->next() === 'second');
+ * assert(!$iterator->hasNext());
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Behavioral
  * @api

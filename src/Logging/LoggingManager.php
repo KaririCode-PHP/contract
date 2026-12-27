@@ -20,6 +20,17 @@ use KaririCode\Contract\Logging\Structural\ProcessorAware;
  * Thread-safety: Composition and concurrent logging depend on its synchronization policy.
  * Side effects: Inherited methods can change configuration and write logs.
  * Example: `$name = $logger->getName();`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * $logger = new LoggerFixture();
+ * $logger->info('Worker started');
+ * assert($logger->messages === ['Worker started']);
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  Logging
  * @api

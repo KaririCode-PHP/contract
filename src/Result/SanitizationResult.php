@@ -27,6 +27,16 @@ namespace KaririCode\Contract\Result;
  *     $clean = $sanitization->sanitized;            // ['email' => 'ana@example.com']
  *     $validation = $validate($clean);              // the next phase reads the clean copy
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Result\Fixture\Sanitized;
+ *
+ * $result = Sanitized::by(['name' => ' Ana '], ['name' => trim(...)]);
+ * assert($result->original === ['name' => ' Ana ']);
+ * assert($result->sanitized === ['name' => 'Ana']);
+ * ```
+ *
  * References: ARFA 1.3 §5.3, Algorithm 3 (sanitize, validate, transform,
  * construct); KaririCode Specification 4.6.1 §8.1 and §31.
  *

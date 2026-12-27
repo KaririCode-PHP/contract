@@ -22,6 +22,18 @@ namespace KaririCode\Contract\Exception;
  * every edge answers it as Specification ADR-001 sets: HTTP 504, gRPC
  * DEADLINE_EXCEEDED.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\LedgerTimedOut;
+ *
+ * try {
+ *     throw new LedgerTimedOut('Example failure');
+ * } catch (\KaririCode\Contract\Exception\DeadlineExceeded $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: KaririCode Specification ADR-001; RFC 9110 §15.6.5 (504);
  * gRPC status codes (DEADLINE_EXCEEDED).
  *

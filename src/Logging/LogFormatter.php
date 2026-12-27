@@ -14,6 +14,18 @@ use KaririCode\Contract\ImmutableValue;
  * Thread-safety: Share only under implementation concurrency guarantees.
  * Side effects: Formatting creates strings; the port does not require writing a sink.
  * Example: `$text = $formatter->format($record);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\FormatterFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\RecordFixture;
+ *
+ * $formatter = new FormatterFixture();
+ * assert($formatter->format(new RecordFixture('hello')) === 'hello');
+ * ```
+ *
  * References: Contract ADR-002; Specification §20.2.
  * @category  Logging
  * @api

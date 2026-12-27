@@ -25,6 +25,18 @@ namespace KaririCode\Contract\Exception;
  * The trusted edge supplies $publicCategory after classifying the failure;
  * ambiguous or server-classified failures use the generic message.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\TokenExpired;
+ *
+ * $failure = new TokenExpired('Internal token diagnostic');
+ * $publicCategory = $failure instanceof \KaririCode\Contract\Exception\Unauthenticated;
+ * $text = $publicCategory && $failure instanceof \KaririCode\Contract\Exception\ClientSafe
+ *     ? $failure->clientMessage() : 'Operation failed.';
+ * assert($text === 'The access token has expired.');
+ * ```
+ *
  * References: KaririCode Specification ADR-001; Spec 4.6.1 §8.4 and §23.6;
  * MITRE CWE-209; OWASP Top 10 2025, A10.
  *

@@ -11,6 +11,16 @@ namespace KaririCode\Contract\Transformer;
  * Thread-safety: Sharing depends on implementation and input mutability.
  * Side effects: transform() applies rules; copy or in-place semantics are implementation-specific.
  * Example: `$output = $transformer->transform($input);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * $transformer = new class implements \KaririCode\Contract\Transformer\Transformer {
+ *     public function transform(mixed $object): mixed { return is_string($object) ? strtoupper($object) : $object; }
+ * };
+ * assert($transformer->transform('hello') === 'HELLO');
+ * ```
+ *
  * References: Contract ADR-002 and ADR-010.
  * @category  Transformer
  * @api

@@ -11,6 +11,15 @@ namespace KaririCode\Contract\Processor\Attribute;
  * Thread-safety: Sharing depends on the implementation and metadata values.
  * Side effects: getProcessors() reads metadata without prescribing execution.
  * Example: `$specifications = $attribute->getProcessors();`
+
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * $attribute = new class (['trim'], ['trim' => 'Invalid value']) extends \KaririCode\Contract\Processor\Attribute\BaseProcessorAttribute {};
+ * assert($attribute->getProcessors() === ['trim']);
+ * assert($attribute->getMessage('trim') === 'Invalid value');
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  Processor
  * @api

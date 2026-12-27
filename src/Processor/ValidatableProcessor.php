@@ -15,6 +15,18 @@ namespace KaririCode\Contract\Processor;
  * Thread-safety: A processor holding attempt state is not necessarily safe to share.
  * Side effects: reset() clears attempt state; isValid() and getErrorKey() query it.
  * Example: `if (!$processor->isValid()) { $key = $processor->getErrorKey(); }`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $processor = new TrimFixture();
+ * $processor->process('   ');
+ * assert(!$processor->isValid());
+ * assert($processor->getErrorKey() === 'required');
+ * ```
+ *
  * References: Contract ADR-002 and ADR-010.
  * @category  ProcessorPipeline
  * @api

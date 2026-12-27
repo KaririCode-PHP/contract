@@ -22,6 +22,16 @@ namespace KaririCode\Contract\ErrorHandling;
  *     $incident = $errors->report($failure);
  *     header('X-Correlation-ID: ' . $incident->correlationId);
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\ErrorHandling\Fixture\RecordingErrorHandler;
+ *
+ * $errors = new RecordingErrorHandler('req-42');
+ * $incident = $errors->report(new LogicException('Internal error'));
+ * assert($incident->correlationId !== '');
+ * ```
+ *
  * References: ADR-012; W3C Trace Context, trace-id.
  *
  * @api

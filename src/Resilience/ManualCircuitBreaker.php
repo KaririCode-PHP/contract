@@ -50,6 +50,18 @@ use Throwable;
  *     }
  *     $breaker->recordSuccess($permit);
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Resilience\Fixture\CountingManualCircuitBreaker;
+ *
+ * $breaker = new CountingManualCircuitBreaker(3, 30);
+ * $permit = $breaker->acquirePermit();
+ * assert($permit instanceof \KaririCode\Contract\Resilience\CallPermit);
+ * $breaker->recordSuccess($permit);
+ * assert(!$breaker->isOpen());
+ * ```
+ *
  * References: Nygard, Release It! (2nd ed.), ch. 5 "Circuit Breaker";
  * Fowler, "CircuitBreaker" (2014); Resilience4j, "CircuitBreaker".
  *

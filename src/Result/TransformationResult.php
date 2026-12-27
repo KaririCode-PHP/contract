@@ -27,6 +27,15 @@ namespace KaririCode\Contract\Result;
  *     $ready = $transformation->transformed;        // ['birthday' => DateTimeImmutable]
  *     $dpo = new SignUp(...$ready);                 // construct, the last phase
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Result\Fixture\Transformed;
+ *
+ * $result = new Transformed(['age' => (int) '42']);
+ * assert($result->transformed === ['age' => 42]);
+ * ```
+ *
  * References: ARFA 1.3 §5.3, Algorithm 3 (sanitize, validate, transform,
  * construct); KaririCode Specification 4.6.1 §8.1 and §31.
  *

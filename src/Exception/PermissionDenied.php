@@ -23,6 +23,18 @@ namespace KaririCode\Contract\Exception;
  * every edge answers it as Specification ADR-001 sets: HTTP 403, gRPC
  * PERMISSION_DENIED.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\TenantSuspended;
+ *
+ * try {
+ *     throw new TenantSuspended('Example failure');
+ * } catch (\KaririCode\Contract\Exception\PermissionDenied $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: KaririCode Specification ADR-001; Spec 4.6.1 §8.1 and §8.3;
  * RFC 9110 §15.5.4 (403); gRPC status codes.
  *

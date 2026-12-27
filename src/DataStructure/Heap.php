@@ -12,6 +12,18 @@ namespace KaririCode\Contract\DataStructure;
  * Thread-safety: Coordinate removals and insertions when sharing the heap.
  * Side effects: Insertion and removal change heap state; peek() reads the root.
  * Example: `$next = $heap->peek();`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\HeapFixture;
+ *
+ * $heap = new HeapFixture();
+ * $heap->add(3);
+ * $heap->add(1);
+ * assert($heap->poll() === 1);
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure
  * @api

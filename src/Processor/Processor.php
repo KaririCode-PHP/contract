@@ -11,6 +11,16 @@ namespace KaririCode\Contract\Processor;
  * Thread-safety: Concurrency depends on implementation and configuration.
  * Side effects: process() executes work; purity is not part of this port.
  * Example: `$value = $processor->process($input);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $processor = new TrimFixture();
+ * assert($processor->process(' hello ') === 'hello');
+ * ```
+ *
  * References: Contract ADR-001 and ADR-002.
  * @category  Processor
  * @api

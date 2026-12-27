@@ -15,6 +15,20 @@ use KaririCode\Contract\DataStructure\Map;
  * Thread-safety: Coordinate registration and lookup under implementation guarantees.
  * Side effects: register() changes bindings; lookup methods query them.
  * Example: `$processor = $registry->get('validation', 'required');`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\RegistryFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $registry = new RegistryFixture();
+ * $processor = new TrimFixture();
+ * $registry->register('sanitize', 'trim', $processor);
+ * assert($registry->get('sanitize', 'trim') === $processor);
+ * ```
+ *
  * References: Contract ADR-002 and ADR-009.
  * @category  ProcessorPipeline
  * @api

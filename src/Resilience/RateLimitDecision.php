@@ -25,6 +25,17 @@ namespace KaririCode\Contract\Resilience;
  *         $response = $response->withStatus(429)->withHeader('Retry-After', (string) $decision->retryAfter);
  *     }
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Resilience\Fixture\FixedQuotaRateLimiter;
+ *
+ * $limiter = new FixedQuotaRateLimiter(5, 60);
+ * $decision = $limiter->attempt('stage:enrich', cost: 2);
+ * assert($decision->allowed);
+ * assert($decision->remaining === 3);
+ * ```
+ *
  * References: RFC 9110 §10.2.3 (Retry-After); RFC 6585 §4 (429).
  *
  * @api

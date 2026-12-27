@@ -22,6 +22,18 @@ namespace KaririCode\Contract\Exception;
  * every edge answers it as Specification ADR-001 sets: HTTP 503 with
  * Retry-After when the delay is known, 500 otherwise, gRPC UNAVAILABLE.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\StoreDown;
+ *
+ * try {
+ *     throw new StoreDown('Example failure');
+ * } catch (\KaririCode\Contract\Exception\Runtime $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: Spec V4.3.3 §8.4; KaririCode Specification ADR-001; RFC 9110
  * §15.6.4 (503) and §10.2.3.
  *

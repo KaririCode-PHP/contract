@@ -14,6 +14,20 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  * Thread-safety: Do not assume a snapshot when an operand changes.
  * Side effects: The operations return Set values; sharing and mutation semantics belong to the implementation.
  * Example: `$common = $left->intersection($right);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\SetFixture;
+ *
+ * $left = new SetFixture();
+ * $right = new SetFixture();
+ * $left->add('a');
+ * $left->add('b');
+ * $right->add('b');
+ * assert(iterator_to_array($left->intersection($right)) === ['b']);
+ * ```
+ *
  * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure
  * @api

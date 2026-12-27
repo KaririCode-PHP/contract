@@ -20,6 +20,16 @@ namespace KaririCode\Contract\Resilience;
  * Preconditions: The operation must be callable; isOpen() is advisory and execute() remains authoritative.
  * Thread-safety: A shared implementation needs atomic backing-state transitions.
  * Side effects: execute() may invoke external work and records its outcome; isOpen() may consult remote state.
+
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Resilience\Fixture\CountingCircuitBreaker;
+ *
+ * $breaker = new CountingCircuitBreaker(3, 30);
+ * assert($breaker->execute(static fn (): int => 42) === 42);
+ * ```
+ *
  * References: Contract ADR-004; circuit breaker pattern (Fowler).
  * @api
  * @see https://martinfowler.com/bliki/CircuitBreaker.html

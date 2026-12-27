@@ -41,6 +41,20 @@ namespace KaririCode\Contract\Inspection;
  *         }
  *     }
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Inspection\Fixture\ReflectionPropertyInspector;
+ * use KaririCode\Contract\Tests\Unit\Inspection\Fixture\RuleCollector;
+ * use KaririCode\Contract\Tests\Unit\Inspection\Fixture\SignUp;
+ *
+ * $object = new SignUp(' A@B.org ', ' Walmir ', 30);
+ * $collector = new RuleCollector();
+ * (new ReflectionPropertyInspector())->inspect($object, \KaririCode\Contract\Tests\Unit\Inspection\Fixture\Attribute\Sanitize::class, $collector);
+ * assert($collector->rules['email'] === ['trim', 'lowercase']);
+ * assert(!isset($collector->rules['age']));
+ * ```
+ *
  * References: Gamma, Helm, Johnson and Vlissides, Design Patterns (1994),
  * "Visitor"; Martin, Agile Software Development (2002), Interface
  * Segregation Principle; PHP RFC "Asymmetric Visibility v2" (the example's

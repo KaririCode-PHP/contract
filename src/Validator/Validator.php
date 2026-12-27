@@ -11,6 +11,17 @@ namespace KaririCode\Contract\Validator;
  * Thread-safety: Validation state and concurrent sharing belong to the implementation.
  * Side effects: validate() evaluates rules; purity is not declared by this port.
  * Example: `$outcome = $validator->validate($input);`
+
+ * Runnable example (with a reference fixture where applicable):
+ *
+ * ```php
+ * $validator = new class implements \KaririCode\Contract\Validator\Validator {
+ *     public function validate(mixed $input): mixed { return is_string($input) && $input !== ''; }
+ * };
+ * assert($validator->validate('hello') === true);
+ * assert($validator->validate('') === false);
+ * ```
+ *
  * References: Contract ADR-002 and ADR-010; Specification §8.1.
  * @category  Validator
  * @api
