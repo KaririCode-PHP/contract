@@ -58,8 +58,8 @@ exploits.
 
 ## ASVS 5.0 and verification
 
-The package declares level 1. It implements no complete application ASVS
-requirement itself. The following are executable **contract** controls,
+The package declares level 1. It implements no complete application runtime
+ASVS requirement itself. The following are executable **contract** controls,
 not evidence that a downstream application satisfies ASVS. In particular,
 16.5.1 is a level 2 requirement and is not claimed as met by this package.
 
@@ -74,6 +74,51 @@ controls through `kcode test --group=fail-closed`. It tests reference
 fixtures and the declared boundaries, not production implementations.
 
 Source: [OWASP ASVS 5.0, V16 Security Logging and Error Handling](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md).
+
+## Dependency remediation (ASVS 5.0 V15.1.1)
+
+The owner reviews security advisories and proposed library and toolchain
+updates against their actual exposure, exploitability, support state and
+impact. Even though this package has no Composer runtime dependency other
+than PHP, its engineering toolchain and supported PHP runtime are in scope.
+From discovery of an applicable issue or the identification of an update
+that is needed, use the following risk-based remediation targets, in calendar
+days. Adopt the shorter target when an upstream or already approved rule is
+stricter; classify ordinary maintenance updates according to their risk, not
+only whether an advisory exists.
+
+| Risk | Triage | Remediation target |
+|---|---|---|
+| Critical or exploited | Immediate | 7 days |
+| High | Promptly, within 14 days | 30 days |
+| Medium | Within 14 days | 90 days |
+| Low (including low-risk maintenance) | Within 14 days | 180 days |
+
+An exploited vulnerability or exposed credential takes precedence regardless
+of severity; coordinate immediate containment and revocation of secrets
+through their owner. Receive reports privately, keep a private tracking ID
+and restrict access. Acknowledge within 7 calendar days and triage within
+14 calendar days at most (Specification §24.6). Assess impact and
+exploitability, record CWE, CVE, CVSS version and vector only when known,
+agree on remediation and disclosure with the reporter, reproduce and fix
+privately, and add a synthetic regression. Validate the exact fixed revision
+through every required gate, release with an advisory and review residual
+risk; request a CVE where applicable without promising it, and credit
+reporters only with their permission.
+
+These are targets, not guarantees. If a target cannot be met, the owner
+records the rationale, affected versions, compensating mitigation, responsible
+owner and specific expiry date in the private risk record; reassess before
+expiry. An exception to the remediation schedule is not a waiver of G6 or
+any other mandatory admission rule. Never publish a failing, incomplete or
+unverified fix as admitted.
+
+ASVS 5.0 requirement 15.1.1 (level 1) addresses the existence of these
+documented risk-based time frames. The conformance control
+`SecurityPolicyTest::declaresTheOwnerApprovedRemediationTargets`
+checks the maintained targets, approved exception conditions and preserved
+admission rule; it does not certify actual incident response performance.
+Source: [OWASP ASVS 5.0, V15 Secure Coding and Architecture](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x24-V15-Secure-Coding-and-Architecture.md).
 
 ## Supply chain
 
