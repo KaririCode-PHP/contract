@@ -6,18 +6,26 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
-The 2.17.x line retains the public API. Version 2.17.3 changes engineering
-tooling and documentation, not the public API. See the
-[quality record](docs/quality/QD-V4103-COMPLIANCE.md) for the measured candidate
-evidence and its admission scope.
+An order service that needs a circuit breaker, a request quota or the current
+user should not have to depend on the package that provides them. This
+package holds the interfaces for those needs. Your code types against the
+interface; the implementation is injected, and another package or a test fake
+can replace it.
+
+With it you can write an application service or a library that is independent
+of its infrastructure, publish an implementation that KaririCode components
+accept, give one failure its answer in HTTP and in gRPC, or ship a component
+that registers its own services in a container. It needs no framework, no
+running service and no other Composer package: only PHP.
 
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -45,40 +53,100 @@ evidence and its admission scope.
 
 ## Overview
 
-When one component needs a capability of another, depending on that other
-package couples their release cycles and, sooner or later, creates cycles.
-`kariricode/contract` holds only the interfaces: one package implements a
-contract, others type against it, and neither depends on the other.
+When one component depends on another only to use one of its capabilities,
+their release cycles are coupled and, sooner or later, the dependencies form
+a cycle. Here one package implements a contract, others type against it, and
+neither depends on the other.
 
-The package follows four rules:
+| You want to | Type against | See |
+|---|---|---|
+| Stop calling a service that is failing, respect a quota, or decide if a failed call runs again | `Resilience` | [Resilience](#resilience) |
+| Read an environment variable without global state, or declare the configuration a component needs | `Environment`, `Configuration` | [Environment and configuration](#environment-and-configuration) |
+| Throw one exception and let each protocol answer it correctly | `Exception` | [Failures](#failures) |
+| Know who is calling and for which tenant, anywhere in the request | `Security`, `Context` | [Cross-cutting contracts](#cross-cutting-contracts) |
+| Register a component's services in the application's container | `DI` | [Cross-cutting contracts](#cross-cutting-contracts) |
+| Build a sanitizer, a validator or a mapper driven by the attributes of an object | `Inspection`, `Result` | [Property inspection](#property-inspection), [Results](#results) |
+| Report a failure once and quote its correlation ID to the caller | `ErrorHandling` | [Error handling](#error-handling) |
+| Compose asynchronous work without choosing an event loop | `Async` | [Promises](#promises) |
 
-- **Interfaces only.** No classes, enums, functions or implementations, and
-  no runtime dependency beyond PHP.
-- **Synchronous, but for one port.** The ports a level-1 consumer uses are
-  synchronous (ARFA 1.3, level 1). `Async\Promise` and `Async\PromiseFactory`
-  are the one exception: the port of the Reactive level, which no other
-  port names (ADR-013); the promises and adapters belong to
-  kariricode/async.
-- **A second real consumer first.** An interface enters when a second
-  package actually uses it, with an ADR of its own (ADR-001). Where a
-  PHP-FIG interface covers the need (cache, events, logging, container,
-  clock), packages use the PSR.
-- **Additive within 2.x.** Every 2.8.6 type is unchanged in 2.9.0, and a
-  test compares the public API against a snapshot of 2.8.6 (ADR-002).
+The boundaries:
 
-2.9.0 added the circuit breaker contract of `kariricode/circuit-breaker`
-4.0.0 and the environment and configuration contracts of Configurator
-ADR-007. 2.10.0 added the resilience ports a processor pipeline composes:
-rate limiting (`kariricode/rate-limiter` 4.0.0), the manual permit protocol
-of the circuit breaker, and retry policies (ADR-004). 2.11.0 added the
-cross-cutting contracts the Spec requires (ADR-005) and a verifiable supply
-chain (ADR-006). 2.12.0 added the property inspection contracts that the
-data-processing components share with `kariricode/property-inspector`
-(ADR-007). 2.13.0 added the results that cross the phases of a DPO:
-sanitized data, the validation outcome and its errors, transformed data
-(ADR-010). 2.14.0 adds the failure families of the protocol-agnostic error
-model: authentication, permission, conflict, exhausted quota and deadline,
-and the text an exception carries for the caller (ADR-011).
+- **Contracts only.** Behaviour comes from an implementation that you install
+  or write; [Ecosystem](#ecosystem) names the KaririCode ones. The single
+  class is `BaseProcessorAttribute`, an abstract base inherited from 2.8.6.
+- **PHP-FIG first.** Where a PSR covers the need (cache, events, logging,
+  container, clock), KaririCode packages use the PSR, not a contract of their
+  own ([ADR-001](docs/adr/ADR-001-scope-and-promotion.md)).
+- **A second real consumer first.** An interface enters when a second package
+  uses it, with a decision record of its own (ADR-001).
+- **The application's work.** Wiring an implementation to each interface,
+  choosing quotas and thresholds, and mapping failures to responses stay
+  outside; [kariricode/exception](https://github.com/KaririCode-PHP/exception)
+  offers base classes and one classification for the failure families.
+
+## Features
+
+**Calls and limits**
+
+- **[Circuit breaker](#resilience).** Two protocols: `execute()` wraps a
+  callable, and the manual one hands out a permit that the caller settles, for
+  a call that does not fit in a callable.
+- **[Rate limiter](#resilience).** Quota per key, with a cost per call. A
+  denial is a value with the seconds to wait, not an exception; `peek()` asks
+  without consuming.
+- **[Retry policy](#resilience).** Decides whether to retry and how long to
+  wait; the caller owns the loop and the sleep.
+- **[Promises](#promises).** `then()` with the semantics of Promises/A+, and a
+  factory of settled promises. The only asynchronous port; all the others are
+  synchronous.
+
+**Application and request**
+
+- **[Environment](#environment).** Variables read from one snapshot, so your
+  code does not touch `$_ENV`, `$_SERVER` or `getenv()`.
+- **[Configuration](#configuration).** A component declares its namespace,
+  defaults and schema; a chain of processors transforms values while they load.
+- **[Service providers](#cross-cutting-contracts).** Bind first, resolve
+  after: `register()` and `boot()` against a small container interface whose
+  lookups have the signatures of PSR-11.
+- **[Identity and request context](#cross-cutting-contracts).** The
+  authenticated principal with roles, scopes and claims, and one typed slot
+  per kind of context, cleared when the request ends.
+
+**Failures**
+
+- **[Exception families](#failures).** Eleven meanings under one root, from
+  rejected input to an exhausted quota, without an HTTP status or an exit
+  code. An exception can carry a separate text that is safe for the caller.
+- **[Error-handling port](#error-handling).** Installs the last net of the
+  process and gives each reported failure a correlation ID.
+
+**Data objects**
+
+- **[Property inspection](#property-inspection).** Reads the attributes of an
+  object and writes changes to a copy, so readonly objects work.
+- **[Results](#results).** The sanitized data, the validation outcome with
+  every error by field and code, and the transformed data, as read-only values.
+- **[Markers](#cross-cutting-contracts).** `SerializableData` says that the
+  public readonly properties of an object are its JSON form; `ImmutableValue`
+  says that the object never changes.
+
+**Contracts inherited from 2.8.6**
+
+- **[Collections](#inherited-contracts).** Maps, sets, queues, deques, stacks,
+  heaps and trees, with their ordering, search and iteration behaviours.
+- **[Processing](#inherited-contracts).** Processors, pipelines, a registry
+  and attribute metadata, and one general contract each for a sanitizer, a
+  validator, a transformer and a serializer.
+- **[Logging](#inherited-contracts).** Loggers, handlers, formatters,
+  processors and rotation. For a new logger, type against PSR-3, as the
+  KaririCode packages do.
+- **[Container model](#inherited-contracts).** The container, definition,
+  provider and compiler of 2.x, deprecated in favour of the service providers
+  above.
+
+[All contracts](#all-contracts) lists every type with the version that added
+it.
 
 ## Requirements
 
@@ -90,8 +158,7 @@ and the text an exception carries for the caller (ADR-011).
 composer require kariricode/contract:^2.17
 ```
 
-Since 2.9.0 the package requires PHP 8.4 or newer, because interfaces
-declare properties.
+PHP 8.4 is the minimum since 2.9.0, because interfaces declare properties.
 Projects on PHP 8.3 keep resolving 2.8.x within the same `^2.x`
 constraint.
 
@@ -100,8 +167,9 @@ constraint.
 Type against the contract; the implementation is injected. Save this example
 as `example.php` in the Composer project and run
 `php -d auto_prepend_file=vendor/autoload.php -d zend.assertions=1 example.php`.
-The deterministic implementation is only for demonstration: use an actual
-circuit breaker implementation for production.
+It prints nothing when both assertions hold. The implementation in it is a
+test fake; [kariricode/circuit-breaker](https://github.com/KaririCode-PHP/circuit-breaker)
+is a real one.
 
 ```php
 <?php
@@ -157,11 +225,11 @@ final readonly class ExchangeRates
 |---|---|---|
 | `Resilience\CircuitBreaker` (2.9.0) | `execute(callable $operation): mixed`, `isOpen(): bool` | `kariricode/circuit-breaker` 4.0.0 |
 | `Resilience\CallNotPermittedException` (2.9.0) | extends `Exception\Runtime` since 2.11.0; `?int $retryAfterSeconds { get; }` | circuit-breaker's `CircuitOpenException` |
-| `Resilience\ManualCircuitBreaker` (2.10.0) | extends `CircuitBreaker`; `tryAcquirePermit(): ?CallPermit`, `acquirePermit(): CallPermit`, `recordSuccess(CallPermit)`, `recordFailure(CallPermit, Throwable)`, `releasePermit(CallPermit)` | circuit-breaker 4.0.0, after the changes in SPEC-001 §8.4 |
+| `Resilience\ManualCircuitBreaker` (2.10.0) | extends `CircuitBreaker`; `tryAcquirePermit(): ?CallPermit`, `acquirePermit(): CallPermit`, `recordSuccess(CallPermit)`, `recordFailure(CallPermit, Throwable)`, `releasePermit(CallPermit)` | `kariricode/circuit-breaker` |
 | `Resilience\CallPermit` (2.10.0) | none: opaque proof of one admitted call | circuit-breaker's `Core\CallPermit` |
 | `Resilience\RateLimiter` (2.10.0) | `attempt(string $key, int $cost = 1)`, `peek(string $key)`, `reset(string $key)` | `kariricode/rate-limiter` 4.0.0 |
 | `Resilience\RateLimitDecision` (2.10.0) | get-only `bool $allowed`, `int $limit`, `int $remaining`, `int $retryAfter`, `int $resetAfter` | rate-limiter's `RateLimitResult` |
-| `Resilience\RetryPolicy` (2.10.0) | `shouldRetry(Throwable $error, int $attempt): bool`, `delayMilliseconds(Throwable $error, int $attempt): int` | none yet; planned as an adapter in `kariricode/async-helper` (ADR-004 amendment) |
+| `Resilience\RetryPolicy` (2.10.0) | `shouldRetry(Throwable $error, int $attempt): bool`, `delayMilliseconds(Throwable $error, int $attempt): int` | `kariricode/async-primitives` (`BackoffRetryPolicy`), and policies of observability and orm for their own calls |
 
 - `execute()` runs the operation only when the call is admitted and returns
   its result; an exception thrown by the operation is rethrown unchanged. A
@@ -417,9 +485,8 @@ assert((new Outcome())->isValid);
   result is built (`merge()`, `addError()`) stays with the implementation.
 - Transform only input that passed validation: Algorithm 3 runs the
   transformation, and builds the DPO, only when `$errors` is empty.
-- Implementers: validator, sanitizer and transformer, each in its next
-  minor release. Consumers: dataflow's bridges and the framework's
-  `Preparation` (SPEC-001 §8.7).
+- Implemented by validator, sanitizer and transformer; read by dataflow's
+  bridges and by the framework (SPEC-001 §8.7).
 
 ## Failures
 
@@ -503,10 +570,9 @@ assert(new StaleOrder('x') instanceof Runtime);
 - `ResourceExhausted::$retryAfterSeconds` means what
   `CallNotPermittedException::$retryAfterSeconds` means: whole seconds, at
   least 1 when known, null when unknown.
-- Implementers, each in its next minor release: authenticator, tenancy,
-  orm, async-primitives, service-client and graphql. Consumer:
-  kariricode/exception's classification, and through it every protocol
-  edge (SPEC-001 §8.8).
+- Components implement the families in their own exceptions;
+  kariricode/exception classifies them for every protocol edge
+  (SPEC-001 §8.8).
 
 ## Error handling
 
@@ -577,9 +643,8 @@ assert($net->records === ['Ledger 7 has no owner.']);
   `report()` answers nothing, since the caller has, and does not throw.
 - The correlation ID is safe to show and to log: 1 to 128 letters, digits,
   dots, underscores and hyphens.
-- Implemented by kariricode/error-handling (its next minor). Installed by
-  kariricode/runtime (its next minor), which reports each failed request
-  through it (SPEC-001 §8.9).
+- Implemented by kariricode/error-handling. kariricode/runtime takes the
+  port and reports each failed request through it (SPEC-001 §8.9).
 
 ## Promises
 
@@ -658,8 +723,8 @@ assert($outcome === 'stock service down');
   recovers it.
 - `catch()`, `finally()` and waiting stay on the implementation: a consumer
   composes, and the owner of the loop runs it.
-- Implemented by kariricode/async (its next minor). The pipeline of
-  Algorithm 2 in kariricode/framework builds on it (SPEC-001 §8.10).
+- Implemented by kariricode/async. The flow of kariricode/framework
+  composes through it (SPEC-001 §8.10).
 
 ## Inherited contracts
 
@@ -727,8 +792,8 @@ methods.
 
 ## Limits
 
-- Interfaces only: the package holds no implementation and no default
-  behaviour. The components implement the contracts (see *Implemented by*
+- No implementation and no default behaviour: installing this package alone
+  limits, retries or logs nothing. The components implement the contracts (see *Implemented by*
   in each section).
 - Synchronous signatures everywhere but the `Async` namespace (ARFA 1.3 P2
   is not required at level 1); the promises live in kariricode/async, and
@@ -780,42 +845,42 @@ docs/adr/  docs/spec/  docs/quality/
 ## Ecosystem
 
 ```text
- implemented by                     contract                  consumed by
- circuit-breaker 4.0.0 ───────────▶ CircuitBreaker      ◀─── dataflow, observability, processor-pipeline
-                                    ManualCircuitBreaker ◀── processor-pipeline, dataflow (async stages), async
- rate-limiter 4.0.0 ──────────────▶ RateLimiter         ◀─── processor-pipeline, observability, dataflow, authenticator
- async-helper (planned adapter) ──▶ RetryPolicy         ◀─── processor-pipeline, queue; dataflow, observability
- authenticator ───────────────────▶ Security\Identity   ◀─── authorization, router, graphql, grpc, websocket, sse
- runtime, observability ──────────▶ Context\ContextStorage ◀─ observability, tenancy, authenticator
- every component ─────────────────▶ Exception\*         ◀─── exception (classification), every protocol edge, runtime
- error-handling (next minor) ─────▶ ErrorHandling\*     ◀─── runtime (installs it, reports each failed request)
- async (next minor) ──────────────▶ Async\*             ◀─── framework (the pipeline of ARFA's Algorithm 2)
- dependency-injection ────────────▶ DI\BindableContainer ◀── every component's ServiceProvider
- dotenv, configurator ────────────▶ Environment         ◀─── configurator (interpolation)
- components, configurator ────────▶ Configuration       ◀─── configurator (builder, value chain)
- configurator (ConfigurationProcessor) ─▶ Processor     ◀─── processor-pipeline (registry)
- property-inspector 3.0 (planned) ─▶ Inspection\PropertyInspector,
-                                    Inspection\PropertyChangeApplier ◀─ sanitizer, transformer, serializer, validator
- the processors' handlers ────────▶ Inspection\PropertyAttributeHandler ◀─ property-inspector
- validator, sanitizer, transformer (next minors) ─▶ Result\*   ◀─ dataflow (bridges), framework (Preparation)
+ implemented by                                contract                    used by
+ circuit-breaker ─────────────────────────────▶ CircuitBreaker         ◀── dataflow, event-dispatcher, observability, service-client
+                                                ManualCircuitBreaker   ◀── async, processor-pipeline
+ rate-limiter ────────────────────────────────▶ RateLimiter            ◀── authenticator, dataflow, event-dispatcher, observability,
+                                                                           processor-pipeline, queue, service-client
+ async-primitives, observability, orm ────────▶ RetryPolicy            ◀── dataflow, processor-pipeline
+ authenticator ───────────────────────────────▶ Security\Identity      ◀── authorization
+ observability, orm, queue, tenancy ──────────▶ Context\ContextStorage ◀── authenticator
+ every component ─────────────────────────────▶ Exception\*            ◀── exception (classification), the protocol edges
+ error-handling ──────────────────────────────▶ ErrorHandling\*        ◀── runtime
+ async ───────────────────────────────────────▶ Async\*                ◀── framework
+ dependency-injection, framework ─────────────▶ DI\BindableContainer   ◀── every component's ServiceProvider
+ configurator, dotenv ────────────────────────▶ Environment            ◀── framework, runtime
+ configurator (values), components (defaults) ▶ Configuration          ◀── configurator
+ property-inspector ──────────────────────────▶ PropertyInspector,
+                                                PropertyChangeApplier  ◀── mapper, normalizer, sanitizer, serializer, transformer;
+                                                                           validator (inspection only)
+ validator, sanitizer, transformer ───────────▶ Result\*               ◀── dataflow, framework
+ configurator, sanitizer, transformer,
+ validator ───────────────────────────────────▶ Processor              ◀── processor-pipeline
+ data-structure ──────────────────────────────▶ DataStructure
 ```
 
 Cache and events between packages go through PSR-16 and PSR-14, not
 through this package (ADR-001).
 
-On Packagist, checked 2026-09-30, the latest tagged version of each
-`kariricode/*` package that requires the contract asks for `^2.0` to `^2.8`:
-data-structure `^2.0`, configurator and logging `^2.6`, validator `^2.7`,
-processor-pipeline and property-inspector `^2.8`. 2.11.0 and 2.12.0 satisfy
-all of them on PHP 8.4. Migration of the consumers: SPEC-001 §8.
+A component requires `^2.x` with the minor release that added the newest
+contract it uses, so one installed version of this package serves all of them.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The current candidate quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
@@ -840,42 +905,21 @@ documentation criteria C1–C5 and executable fenced examples with assertions
 for every public type (Specification §17);
 synchronous signatures for the ports added since 2.10.0; exception families as markers without
 members under one root; deprecations that name their removal; exactly one
-tier on every type (Spec 4.5.0 §32.3); no static analysis baseline. Since
+tier on every type (Spec 4.11.0 §32.3); no static analysis baseline. Since
 Specification 4.8.0 they also check that no name contradicts its
 declaration (§18, E-089), that the suffixed logger is deprecated for its
 rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 
-### Metrics
-
-Measured in [CI run 49105544662](https://github.com/KaririCode-PHP/contract/actions/runs/49105544662)
-on 2026-12-12, with PHP 8.4.28, KaririCode Devkit 1.8.0 and the locked
-toolchain, on the source of 2.15.0.
-
-| Metric | Value |
-|---|---|
-| Types | 93 (92 interfaces, 1 inherited abstract class), 24 namespaces |
-| Public methods | 181 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0, 1 from 2.14.0, 2 from 2.15.0, 3 from 2.16.0); interface properties: 19 |
-| Lines in `src/` (`wc -l`) | 3,855 (84 new in 2.15.0) |
-| Runtime dependencies | 0 |
-| Tests | 357 tests, 4,214 assertions, all passing; PHPUnit fails on notices and deprecations |
-| Mutation (Infection) | covered-code MSI 100%, mutation code coverage 100% |
-| PHPStan (level max) | 0 errors, no baseline |
-| Psalm (error level 1) | 0 errors, no baseline, over the whole `src/`; three issues of inherited code suppressed by file in `psalm.xml`, each with its reason (ADR-002) |
-| Algorithmic cost (`kcode perf:audit`) | 93 files, 0 findings, empty baseline |
-| Examples (`kcode docs:examples:run`) | 21: 16 run and pass, 5 illustrative |
-| Specification (`kcode spec:check`) | 8 passed, 0 warnings, 0 failed |
-| Known vulnerabilities | none in the locked toolchain (`composer security`); secret scan: 0 findings |
-| SBOM | CycloneDX 1.5: 0 runtime, 112 toolchain components (`composer sbom`) |
-| Line coverage | not reported |
+The measured results of each check are in the newest record of [docs/quality](docs/quality), [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 ## Compatibility
 
 Every one of the 93 types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
-a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
+a method to an interface (Spec 4.11.0 §32.3). `BackwardCompatibilityTest`
 checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. A deprecation names its replacement and the major release that
 removes it: the four DI contracts (2.11.0) and `LoggerExtendedInterface`
@@ -887,13 +931,7 @@ records the promise.
 
 The package has no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`).
 
-Install `kcode` 1.14.0 once (PHP 8.4+), only when the release's checksum matches:
-
-```bash
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar
-curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar.sha256
-sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
-```
+`kcode` is the release that [`.github/workflows/ci.yml`](.github/workflows/ci.yml) pins by version and SHA-256 (`KCODE_VERSION` and `KCODE_SHA256`). Download `kcode.phar` from that [release](https://github.com/KaririCode-PHP/devkit/releases), check its SHA-256 against the pinned one and put it on your `PATH` as `kcode`, once.
 
 From the repository root:
 
@@ -901,7 +939,7 @@ From the repository root:
 composer install            # no runtime dependencies
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, all suites
-kcode spec:check            # the configuration KaririCode Specification 4.8.1 asks for
+kcode spec:check            # the configuration KaririCode Specification 4.11.0 asks for
 kcode docs:examples:run     # every PHP example of the README and docs/
 composer security           # known vulnerabilities in the toolchain
 composer sbom               # CycloneDX 1.5 SBOM
@@ -909,11 +947,10 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Documentation
 
-- [SPEC-001: kariricode/contract 2.17.1](docs/spec/SPEC-001-contract.md)
+- [SPEC-001: kariricode/contract 2.17.4](docs/spec/SPEC-001-contract.md)
 - [Architecture decision records](docs/adr) (14)
-- [QD-V4103 — 2.17.3 candidate and current admission evidence](docs/quality/QD-V4103-COMPLIANCE.md)
+- [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md): quality record of 2.17.3
 - [QD-V480 Compliance — kariricode/contract 2.17.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
-- [QD-V480 Compliance — kariricode/contract 2.16.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460 Compliance — kariricode/contract 2.16.1, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V450 Compliance — kariricode/contract 2.12.3](docs/quality/QD-V450-COMPLIANCE.md)
 - [QD-V40 Compliance — kariricode/contract 2.12.0](docs/quality/QD-V40-COMPLIANCE.md)

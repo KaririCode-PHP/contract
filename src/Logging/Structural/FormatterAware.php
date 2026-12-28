@@ -7,8 +7,8 @@ namespace KaririCode\Contract\Logging\Structural;
 use KaririCode\Contract\ImmutableValue;
 
 /**
- * FormatterAware interface.
- * This interface defines methods for managing formatters.
+ * Lets an application choose the text form of a logger's records, such as
+ * one line for a person or JSON for a collector.
  * Formatters are responsible for formatting log records into strings.
  * Obs.:
  * ```

@@ -1,6 +1,6 @@
 # kariricode/contract — Documentation
 
-Index of the design records for version 2.17.1. Read them in this order: the
+Index of the design records of the current version. Read them in this order: the
 specification states what the package contains and promises, the ADRs state
 why, and the quality record states what has been verified.
 
@@ -21,6 +21,8 @@ why, and the quality record states what has been verified.
 | [ADR-012](adr/ADR-012-the-error-handling-port.md) | Decision | the error-handling port of the process-level net (Specification ADR-001, decision 6): `ErrorHandling\ErrorHandler` installs it and takes reports, `ErrorHandling\Incident` carries the correlation ID |
 | [ADR-013](adr/ADR-013-the-promise-port.md) | Decision | the promise port of ARFA 1.3's Reactive level: `Async\Promise` composes with the semantics of Promises/A+, `Async\PromiseFactory` makes the first link of a chain |
 | [ADR-014](adr/ADR-014-the-rename-of-the-suffixed-logger.md) | Decision | `LoggerExtendedInterface` deprecated in 2.17.0 and renamed `ExtendedLogger` in 3.0.0 (Specification 4.8.0, E-088); its file named after it so PSR-4 loads it |
+| [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Quality record | Gate results of 2.17.4 against Specification 4.11.0 |
+| [QD-V4103-COMPLIANCE](quality/QD-V4103-COMPLIANCE.md) | Quality record | 2.17.3, reviewed against Spec 4.10.3 |
 | [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Quality record | gates against Spec 4.8.1, measured in CI |
 | [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Quality record | gates against Spec 4.6.0, measured in CI |
 | [QD-V450-COMPLIANCE](quality/QD-V450-COMPLIANCE.md) | Quality record | gates against Spec 4.5.0, the examples run, the tiers, open documentation items |
@@ -34,17 +36,17 @@ why, and the quality record states what has been verified.
                             interfaces only
                             depends on PHP ≥ 8.4, nothing else
 
- Resilience      ◀── circuit-breaker 4.0.0, rate-limiter 4.0.0 (implement; async-helper planned for RetryPolicy)
+ Resilience      ◀── circuit-breaker, rate-limiter, async-primitives, observability, orm (implement)
                  ◀── processor-pipeline, dataflow, observability, authenticator, async (consume)
  Exception       ◀── every component's exceptions (implement) · exception's classification, the protocol edges (consume)
  ErrorHandling   ◀── error-handling (implements) · runtime (installs it, reports each failed request)
  DI              ◀── dependency-injection (implements) · every component's provider
- Security        ◀── authenticator (implements) · authorization, router, graphql, grpc, websocket, sse
- Context         ◀── runtime, observability (implement) · observability, tenancy, authenticator
+ Security        ◀── authenticator (implements) · authorization (consumes)
+ Context         ◀── observability, orm, queue, tenancy (implement) · authenticator (consumes)
  Environment     ◀── dotenv, configurator (implement and consume)
  Configuration   ◀── components (providers), configurator (processors, builder)
- Inspection      ◀── property-inspector 3.0 (implements, planned) · sanitizer, transformer, serializer, validator (consume; their handlers implement PropertyAttributeHandler)
- Result          ◀── validator, sanitizer, transformer (implement, next minors) · dataflow bridges, framework Preparation (consume)
+ Inspection      ◀── property-inspector (implements) · mapper, normalizer, sanitizer, transformer, serializer, validator (consume; their handlers implement PropertyAttributeHandler)
+ Result          ◀── validator, sanitizer, transformer (implement) · dataflow bridges, framework (consume)
  2.8.6 contracts ◀── unchanged; processor-pipeline and five more on Packagist
 ```
 
@@ -55,5 +57,4 @@ why, and the quality record states what has been verified.
   sections Context, Decision, Alternatives Considered, Consequences,
   ARFA 1.3 and References.
 - Performance or quality statements appear only with a measurement and its
-  environment (E-006). The compliance record stays PENDING until the gates
-  run in CI.
+  environment (E-006). A compliance record states only what was measured.

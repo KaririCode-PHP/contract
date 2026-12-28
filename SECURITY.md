@@ -110,14 +110,14 @@ These are targets, not guarantees. If a target cannot be met, the owner
 records the rationale, affected versions, compensating mitigation, responsible
 owner and specific expiry date in the private risk record; reassess before
 expiry. An exception to the remediation schedule is not a waiver of G6 or
-any other mandatory admission rule. Never publish a failing, incomplete or
-unverified fix as admitted.
+any other mandatory release rule. Never publish a failing, incomplete or
+unverified fix.
 
 ASVS 5.0 requirement 15.1.1 (level 1) addresses the existence of these
 documented risk-based time frames. The conformance control
 `SecurityPolicyTest::declaresTheOwnerApprovedRemediationTargets`
 checks the maintained targets, approved exception conditions and preserved
-admission rule; it does not certify actual incident response performance.
+release rule; it does not certify actual incident response performance.
 Source: [OWASP ASVS 5.0, V15 Secure Coding and Architecture](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x24-V15-Secure-Coding-and-Architecture.md).
 
 ## Supply chain
@@ -132,4 +132,4 @@ Source: [OWASP ASVS 5.0, V15 Secure Coding and Architecture](https://github.com/
   and runs the secret scan and its self-test. These checks are complementary:
   the Composer script alone is not a full G6 verdict.
 - `composer sbom` produces the CycloneDX inventory; an official release
-  requires a verified signed tag (§32.2) on the admitted revision.
+  requires a verified signed tag (§32.2) on the released revision.

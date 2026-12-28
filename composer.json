@@ -47,7 +47,8 @@
             "@composer validate --strict",
             "@composer audit --locked --working-dir=.kcode",
             "kcode secret:scan",
-            "kcode secret:scan --self-test"
+            "kcode secret:scan --self-test",
+            "kcode test --group=fail-closed"
         ],
         "sbom": "kcode sbom sbom.cdx.json",
         "cs-check": "kcode cs:fix --check",
@@ -66,7 +67,7 @@
     },
     "extra": {
         "kariricode": {
-            "spec": "4.8.1",
+            "spec": "4.11.0",
             "arfa": {
                 "version": "1.3",
                 "level": 1

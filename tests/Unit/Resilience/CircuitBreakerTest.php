@@ -8,6 +8,7 @@ use KaririCode\Contract\Resilience\CallNotPermittedException;
 use KaririCode\Contract\Resilience\CircuitBreaker;
 use KaririCode\Contract\Tests\Unit\Resilience\Fixture\CountingCircuitBreaker;
 use LogicException;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -40,6 +41,7 @@ final class CircuitBreakerTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anOpenCircuitRejectsWithoutRunningTheOperation(): void
     {
         $breaker = new CountingCircuitBreaker(failureThreshold: 1, retryAfterSeconds: 30);

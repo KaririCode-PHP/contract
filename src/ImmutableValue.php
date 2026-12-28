@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace KaririCode\Contract;
 
 /**
- * ImmutableValue interface.
- * This interface is used to mark a class as an immutable value object.
+ * Marks an object whose state never changes after construction, so it can be
+ * shared, cached and passed between components without a defensive copy.
  * Preconditions: The implementing type must preserve immutability; the marker does not enforce it mechanically.
  * Thread-safety: Share values only according to the actual immutability guarantee.
  * Side effects: The marker declares no operations.

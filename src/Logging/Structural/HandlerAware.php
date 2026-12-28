@@ -8,8 +8,8 @@ use KaririCode\Contract\Logging\LogHandler;
 use KaririCode\Contract\Logging\LogLevel;
 
 /**
- * HandlerAware interface.
- * This interface defines methods for managing handlers.
+ * Lets an application choose where a logger's records go: files, streams,
+ * remote services, one handler for each.
  * Handlers are responsible for processing log records.
  * Preconditions: Use a handler and optional level accepted by the logger.
  * Thread-safety: Coordinate concurrent configuration and logging.

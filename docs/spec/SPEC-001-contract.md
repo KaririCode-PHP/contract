@@ -1,12 +1,12 @@
-# SPEC-001: kariricode/contract 2.17.1
+# SPEC-001: kariricode/contract 2.17.4
 
 | Field | Value |
 |---|---|
-| Status | Accepted (content); quality gate PENDING — see QD-V40-COMPLIANCE |
+| Status | Accepted; the measured results of each release are in `docs/quality/` |
 | Date | 2026-09-30 |
-| Component | kariricode/contract 2.17.1 |
+| Component | kariricode/contract 2.17.4 |
 | Authors | Walmir Silva <walmir.silva@kariricode.org> |
-| Standards | ARFA 1.3 (level 1); KaririCode Specification 4.8.1 (the rules of §10 began as the Code Quality Directive V4.0) |
+| Standards | ARFA 1.3 (level 1); KaririCode Specification 4.11.0 (the rules of §10 began as the Code Quality Directive V4.0) |
 | Error codes | none: the package declares interfaces and throws nothing |
 | PHP | ^8.4 |
 | Base | 2.8.6 Packagist dist, reference `35935418be93009a1ce389460e6fbf87353f0dd7`; 2.9.0 release tarball, SHA-256 `86b11923ea913650a8c4a3e877be4c734057ace9b40d0e434ba985f1b2946217`; 2.10.0 release tarball, SHA-256 `7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4`; 2.11.0 commit `62dea5b1b093720292596fface927dac92d7a2ea` on main; 2.12.3 signed tag, commit `14b1de474fdb6767243cc6c6d02d76269f862d6c`; 2.13.0 tag, commit `ed1bd0f6f24398b6c46a6c59874d3197841065ee`; 2.14.1 tag, commit `2a473c478216598bbae328216ed0ba63363ab80b`; 2.15.0 tag, commit `494b36681b69c23092b20a3032b50c0b8c694bbf`; 2.16.1 tag, commit `021b13589816d1875a963b749d2b0559704b9015` |
@@ -26,7 +26,8 @@ model); 2.15.0 adds the error-handling port of ADR-012, the process-level
 net of that ADR's decision 6; 2.16.0 adds the promise port of ADR-013;
 2.17.0 declares Specification 4.8.0, deprecates `LoggerExtendedInterface`
 for its rename in 3.0.0 (ADR-014) and adds no type; 2.17.1 declares
-Specification 4.8.1, which changes no rule. No type of an earlier
+Specification 4.8.1, which changes no rule; 2.17.2 to 2.17.4 change documentation, tests
+and tooling only. No type of an earlier
 release lost or changed a member; `CallNotPermittedException`
 gained the member-free supertype `Exception\Runtime` (§4).
 
@@ -794,6 +795,10 @@ the literal copy (SHA-256 of `CircuitBreaker.php`
 
 ### 8.4 Resilience ports (2.10.0)
 
+This table is the migration plan written for 2.10.0. Where it names async-helper,
+the package that implements `RetryPolicy` today is async-primitives
+(`BackoffRetryPolicy`); observability and orm have their own implementation.
+
 | Package | Today | With 2.10.0 | Change |
 |---|---|---|---|
 | circuit-breaker 4.0.0 | implements `CircuitBreaker`; manual permits only on `Core\CircuitBreaker` | implements `ManualCircuitBreaker` | add `tryAcquirePermit()` (null where `acquirePermit()` throws `CircuitOpenException`); add `releasePermit()` (frees a half-open trial of the same epoch, no-op otherwise); `Core\CallPermit implements Contract\Resilience\CallPermit`; type `recordSuccess()` / `recordFailure()` against the contract's `CallPermit`, keeping the 7130 check; require `^2.10`; drop `kariricode-contract-resilience/` |
@@ -935,7 +940,7 @@ renumbering.
 | No runtime dependency | `require` is `php: ^8.4` only | `theRuntimeRequiresNothingButPhp` |
 | Additive minor release | 2.8.6 API unchanged | `BackwardCompatibilityTest` |
 | E-003 backed enums | no enum is declared | not applicable |
-| E-006 measured claims only | README metrics measured; QD stays PENDING | `docs/quality/QD-V40-COMPLIANCE.md` |
+| E-006 measured claims only | the README links the quality record, which states what was measured | `docs/quality/QD-V4110-COMPLIANCE.md` |
 | Static analysis | PHPStan max and Psalm 1 over the whole `src/`: 0 errors, no baseline; three inherited issues suppressed by file in `psalm.xml` (ADR-009) | `staticAnalysisRunsWithoutBaselines`, `composer phpstan`, `composer psalm` |
 | Documentation criteria C1–C5 (Spec V4.3.3 §17) on the types added since 2.10.0 | preconditions and thread-safety (C2), side effects (C3), example (C4), references (C5) | `theTypesAddedSince210DocumentTheFiveCriteria` |
 | Level 1: nothing asynchronous | no promise, fiber or generator in the signatures of the types added since 2.10.0 | `theTypesAddedSince210AreSynchronousInterfaces` |
@@ -1004,20 +1009,19 @@ Other findings, outside the automated rules:
   fixture from the 2.8.6 dist.
 - Line coverage was not measured; the only executable code in `src/` is the
   inherited `BaseProcessorAttribute`.
-- `RetryPolicy` has no implementation yet (planned as an adapter in
-  async-helper, ADR-004 amendment); its semantics rest on the test fixture
-  `FullJitterBackoff`. `ManualCircuitBreaker` and `CallPermit` need
-  the circuit-breaker changes of §8.4 before a library implements them.
+- The tests of this package check the semantics of `RetryPolicy` with the
+  fixture `FullJitterBackoff`. kariricode/async-primitives implements it
+  (`BackoffRetryPolicy`), and kariricode/circuit-breaker implements
+  `ManualCircuitBreaker` and `CallPermit`.
 - The line numbers of the libraries' own APIs could not be checked: their
   release tarballs were not available when 2.10.0 was written (ADR-004 cites
   their design records).
-- No library implements the 2.11.0 families yet; their semantics rest on
-  the unit fixtures (`ArrayContainer`, `Principal`, `FiberContextStorage`).
-- property-inspector 3.0.0 implements the 2.12.0 inspection contracts on
-  its `release/3.0.0` branch (`db76ea7`), not yet released. Its suite runs 24
-  of the 25 semantic tests of §2.4 under the same names and lacks
-  `anExceptionFromAGetHookPropagatesUnchanged`, although its code already
-  lets a get hook's exception through. Its review found that the first
+- The tests of this package check the semantics of the 2.11.0 families with
+  the unit fixtures (`ArrayContainer`, `Principal`, `FiberContextStorage`);
+  the implementations are tested in their own packages.
+- property-inspector implements the 2.12.0 inspection contracts since its
+  3.0.0. Its suite has no `anExceptionFromAGetHookPropagatesUnchanged`,
+  although its code lets a get hook's exception through. Its review found that the first
   version of the `ReflectionChangeApplier` fixture wrote a property a
   subclass redeclares once per declaring class, which fails on a readonly
   property; the fixture now writes each storage slot once, and 2.12.0 was
@@ -1025,8 +1029,9 @@ Other findings, outside the automated rules:
 - The copy-on-write semantics were measured on PHP 8.4.23 only. A later
   PHP release that changed readonly initialization through reflection
   would show up as a failing `PropertyChangeApplierTest`.
-- No library implements the 2.13.0 result contracts yet; their semantics
-  rest on the unit fixtures (`Report`, `Collector`, `FieldError`,
+- validator, sanitizer and transformer implement the 2.13.0 result contracts
+  and test them in their own packages; the tests of this package check the
+  semantics with the unit fixtures (`Report`, `Collector`, `FieldError`,
   `Sanitized`, `Transformed`). The break of dataflow's sanitizer and
   transformer bridges (§8.7) was found by reading the code of the tagged
   releases, not by running it.
