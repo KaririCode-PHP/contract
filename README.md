@@ -912,28 +912,7 @@ rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 
-### Metrics
-
-Measured in [CI run 49105544662](https://github.com/KaririCode-PHP/contract/actions/runs/49105544662)
-on 2026-12-12, with PHP 8.4.28, KaririCode Devkit 1.8.0 and the locked
-toolchain, on the source of 2.15.0.
-
-| Metric | Value |
-|---|---|
-| Types | 93 (92 interfaces, 1 inherited abstract class), 24 namespaces |
-| Public methods | 181 (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0, 1 from 2.14.0, 2 from 2.15.0, 3 from 2.16.0); interface properties: 19 |
-| Lines in `src/` (`wc -l`) | 3,855 (84 new in 2.15.0) |
-| Runtime dependencies | 0 |
-| Tests | 357 tests, 4,214 assertions, all passing; PHPUnit fails on notices and deprecations |
-| Mutation (Infection) | covered-code MSI 100%, mutation code coverage 100% |
-| PHPStan (level max) | 0 errors, no baseline |
-| Psalm (error level 1) | 0 errors, no baseline, over the whole `src/`; three issues of inherited code suppressed by file in `psalm.xml`, each with its reason (ADR-002) |
-| Algorithmic cost (`kcode perf:audit`) | 93 files, 0 findings, empty baseline |
-| Examples (`kcode docs:examples:run`) | 21: 16 run and pass, 5 illustrative |
-| Specification (`kcode spec:check`) | 8 passed, 0 warnings, 0 failed |
-| Known vulnerabilities | none in the locked toolchain (`composer security`); secret scan: 0 findings |
-| SBOM | CycloneDX 1.5: 0 runtime, 112 toolchain components (`composer sbom`) |
-| Line coverage | not reported |
+The measured results of each check are in the newest record of [docs/quality](docs/quality), [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
 
 ## Compatibility
 
@@ -968,7 +947,7 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Documentation
 
-- [SPEC-001: kariricode/contract 2.17.1](docs/spec/SPEC-001-contract.md)
+- [SPEC-001: kariricode/contract 2.17.4](docs/spec/SPEC-001-contract.md)
 - [Architecture decision records](docs/adr) (14)
 - [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md): quality record of 2.17.3
 - [QD-V480 Compliance — kariricode/contract 2.17.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)

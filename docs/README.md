@@ -35,7 +35,7 @@ why, and the quality record states what has been verified.
                             interfaces only
                             depends on PHP ≥ 8.4, nothing else
 
- Resilience      ◀── circuit-breaker, rate-limiter, async-primitives (RetryPolicy) (implement)
+ Resilience      ◀── circuit-breaker, rate-limiter, async-primitives, observability, orm (implement)
                  ◀── processor-pipeline, dataflow, observability, authenticator, async (consume)
  Exception       ◀── every component's exceptions (implement) · exception's classification, the protocol edges (consume)
  ErrorHandling   ◀── error-handling (implements) · runtime (installs it, reports each failed request)
@@ -56,5 +56,4 @@ why, and the quality record states what has been verified.
   sections Context, Decision, Alternatives Considered, Consequences,
   ARFA 1.3 and References.
 - Performance or quality statements appear only with a measurement and its
-  environment (E-006). The compliance record stays PENDING until the gates
-  run in CI.
+  environment (E-006). A compliance record states only what was measured.

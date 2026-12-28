@@ -9,6 +9,9 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 - The README opens with what the package is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101).
+- The README links the quality record instead of repeating figures measured on
+  2.15.0. The specification and the documentation index name the packages that
+  implement `RetryPolicy`, the inspection contracts and the result contracts.
 
 ## [2.17.3] — 2026-12-28
 
