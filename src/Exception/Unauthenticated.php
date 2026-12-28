@@ -23,6 +23,18 @@ namespace KaririCode\Contract\Exception;
  * every edge answers it as Specification ADR-001 sets: HTTP 401 with a
  * WWW-Authenticate challenge, gRPC UNAUTHENTICATED.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\TokenExpired;
+ *
+ * try {
+ *     throw new TokenExpired('Example failure');
+ * } catch (\KaririCode\Contract\Exception\Unauthenticated $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: KaririCode Specification ADR-001 (protocol-agnostic error
  * model); RFC 9110 §15.5.2 (401) and §11.6.1 (WWW-Authenticate); gRPC
  * status codes.

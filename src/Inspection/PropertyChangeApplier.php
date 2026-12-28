@@ -40,6 +40,19 @@ namespace KaririCode\Contract\Inspection;
  *     $clean = $applier->applyChanges($signUp, ['email' => 'walmir@kariricode.org']);
  *     // $clean !== $signUp, and $signUp->email is unchanged
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Inspection\Fixture\ReflectionChangeApplier;
+ * use KaririCode\Contract\Tests\Unit\Inspection\Fixture\SignUp;
+ *
+ * $original = new SignUp(' A@B.org ', ' Walmir ', 30);
+ * $copy = (new ReflectionChangeApplier())->applyChanges($original, ['email' => 'a@b.org']);
+ * assert($copy !== $original);
+ * assert($copy->email === 'a@b.org');
+ * assert($original->email === ' A@B.org ');
+ * ```
+ *
  * References: PHP RFC "Readonly properties 2.0" (reflection may initialize
  * a readonly property); PHP RFC "Property hooks"
  * (ReflectionProperty::setRawValue()); kariricode/property-inspector

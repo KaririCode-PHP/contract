@@ -5,12 +5,26 @@ declare(strict_types=1);
 namespace KaririCode\Contract\DataStructure\Behavioral;
 
 /**
- * Interface Searchable.
- *
+ * Finds elements or checks membership without exposing storage layout.
  * Defines the contract for searching elements in a collection.
+ * Preconditions: Element comparison and missing-value results belong to the implementation.
+ * Thread-safety: A lookup can become stale if the collection changes.
+ * Side effects: contains() and find() query collection state.
+ * Example: `$present = $collection->contains($value);`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\ListFixture;
+ *
+ * $list = new ListFixture();
+ * $list->add('first');
+ * assert($list->contains('first'));
+ * assert($list->find('missing') === null);
+ * ```
+ *
+ * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Behavioral
- *
  * @api
  * @see       https://kariricode.org/
  */

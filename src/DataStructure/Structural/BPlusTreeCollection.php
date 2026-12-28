@@ -8,12 +8,28 @@ use KaririCode\Contract\DataStructure\Behavioral\Sortable;
 use KaririCode\Contract\DataStructure\Tree;
 
 /**
- * Interface BPlusTreeCollection.
- *
+ * Supports ordered range queries and balancing for a B+ tree collection.
  * Defines the contract for B+ Tree data structures.
+ * Preconditions: Use bounds comparable under the tree's ordering; empty-range treatment is implementation-specific.
+ * Thread-safety: Coordinate balancing and mutation with readers.
+ * Side effects: balance() changes tree structure; range and extremum operations query it.
+ * Example: `$range = $tree->rangeSearch($start, $end);`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TreeFixture;
+ *
+ * // Ordered-map reference fixture; no B+ tree complexity claim.
+ * $tree = new TreeFixture();
+ * $tree->insert(10, 'ten');
+ * $tree->insert(20, 'twenty');
+ * $tree->insert(30, 'thirty');
+ * assert($tree->rangeSearch(10, 20) === [10 => 'ten', 20 => 'twenty']);
+ * ```
+ *
+ * References: Contract ADR-002 and SPEC-001.
  * @category  DataStructure\Structural
- *
  * @api
  * @see       https://kariricode.org/
  */

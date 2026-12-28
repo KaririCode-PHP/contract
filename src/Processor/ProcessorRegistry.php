@@ -7,14 +7,30 @@ namespace KaririCode\Contract\Processor;
 use KaririCode\Contract\DataStructure\Map;
 
 /**
- * Interface ProcessorRegistry.
- *
+ * Registers and resolves processors by context and name.
  * Defines the contract for a registry that manages processors within specific contexts.
  * This registry allows for the registration, retrieval, and management of processors
  * organized by context and name.
+ * Preconditions: Register intended identifiers; missing context or name is a runtime fault.
+ * Thread-safety: Coordinate registration and lookup under implementation guarantees.
+ * Side effects: register() changes bindings; lookup methods query them.
+ * Example: `$processor = $registry->get('validation', 'required');`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\RegistryFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $registry = new RegistryFixture();
+ * $processor = new TrimFixture();
+ * $registry->register('sanitize', 'trim', $processor);
+ * assert($registry->get('sanitize', 'trim') === $processor);
+ * ```
+ *
+ * References: Contract ADR-002 and ADR-009.
  * @category  ProcessorPipeline
- *
  * @api
  * @see       https://kariricode.org/
  */
@@ -52,7 +68,7 @@ interface ProcessorRegistry
     /**
      * Retrieves all processors registered under a specific context.
      *
-     * This method returns a HashMap containing all processors associated
+     * This method returns a Map containing all processors associated
      * with the given context.
      *
      * @param string $context The context for which to retrieve processors

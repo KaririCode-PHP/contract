@@ -23,6 +23,18 @@ namespace KaririCode\Contract\Exception;
  * every edge answers it as Specification ADR-001 sets: HTTP 500 with a
  * generic text and a correlation ID, gRPC INTERNAL.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\CircularDependency;
+ *
+ * try {
+ *     throw new CircularDependency('Example failure');
+ * } catch (\KaririCode\Contract\Exception\ContainerFailure $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: Spec V4.3.3 §8.4; KaririCode Specification ADR-001; PHP-FIG
  * PSR-11 §1.3.
  *

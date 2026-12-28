@@ -6,12 +6,25 @@ namespace KaririCode\Contract\Logging\Behavioral;
 
 /**
  * LoggerConfigurable interface.
- *
  * This interface defines methods for managing configuration.
  * Configuration settings can affect the behavior of logging.
+ * Preconditions: Supply option keys and values supported by the implementation.
+ * Thread-safety: Do not reconfigure concurrent logging unless the implementation supports it.
+ * Side effects: configure() changes logger state or behavior.
+ * Example: `$logger->configure($options);`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * $logger = new LoggerFixture();
+ * $logger->configure(['name' => 'demo']);
+ * assert($logger->getConfig()->message === 'demo');
+ * ```
+ *
+ * References: Contract ADR-002 and ADR-009.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

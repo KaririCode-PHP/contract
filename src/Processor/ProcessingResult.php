@@ -5,12 +5,26 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Processor;
 
 /**
- * Interface ProcessingResult.
- *
+ * Collects errors and processed data for the legacy mutable processing flow.
  * Defines the contract for handling processing results, including errors and processed data management.
+ * Preconditions: Use recognized property/error keys and avoid capturing sensitive raw input in errors.
+ * Thread-safety: The mutable collector must be confined or synchronized.
+ * Side effects: Adding errors/data and clear() change state; retrieval and toArray() read it.
+ * Example: `$result->addError(property: 'email', errorKey: 'required', message: 'Email is required.');`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\ProcessingResultFixture;
+ *
+ * $result = new ProcessingResultFixture();
+ * $result->addError('email', 'required', 'Email is required.');
+ * assert($result->hasErrors());
+ * assert($result->getErrors()['email'][0] === ['errorKey' => 'required', 'message' => 'Email is required.']);
+ * ```
+ *
+ * References: Contract ADR-002 and ADR-010.
  * @category  Processor
- *
  * @api
  * @see       https://kariricode.org/
  */

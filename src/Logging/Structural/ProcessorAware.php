@@ -8,12 +8,28 @@ use KaririCode\Contract\Logging\LogProcessor;
 
 /**
  * ProcessorAware interface.
- *
  * This interface defines methods for managing processors.
  * Processors can modify or augment log records.
+ * Preconditions: Use processors compatible with the supported record model.
+ * Thread-safety: Coordinate processor-list changes with logging.
+ * Side effects: addProcessor() changes configuration; getProcessors() reads it.
+ * Example: `$logger = $logger->addProcessor($processor);`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LogProcessorFixture;
+ *
+ * $logger = new LoggerFixture();
+ * $processor = new LogProcessorFixture();
+ * $logger->addProcessor($processor);
+ * assert($logger->getProcessors() === [$processor]);
+ * ```
+ *
+ * References: Contract ADR-002 and ADR-009.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

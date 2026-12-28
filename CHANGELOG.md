@@ -3,6 +3,27 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [2.17.3] — Unreleased
+
+### Changed
+
+- Adopt the signed, admitted DevKit 1.14.0 and its first-party E-099
+  cognitive complexity checks without changing the public contract.
+  Remove the abandoned engineering dependency.
+- Make the security-contract boundaries explicit, verify refusal and isolation
+  controls, and document the owner-approved risk-based dependency remediation
+  targets (ASVS 5.0 V15.1.1). Complete the C1–C5 criteria for every public
+  type, add executable fenced examples for all 93 API types and correct
+  inaccurate descriptions of existing contracts. No public
+  API or runtime dependency changes.
+
+## [2.17.2] — 2026-12-19
+
+### Changed
+
+- Clarify private security reporting and supported scope; no runtime changes
+  (PR #59, signed tag v2.17.2).
+
 ## [2.17.1] — 2026-12-17
 
 The package declares KaririCode Specification 4.8.1, a patch of 4.8.0 that

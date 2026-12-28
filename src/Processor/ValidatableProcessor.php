@@ -5,17 +5,30 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Processor;
 
 /**
- * Interface ValidatableProcessor.
- *
+ * Exposes validity and error metadata of a validation-capable processor.
  * Defines the contract for processors that include validation capabilities.
  * A ValidatableProcessor is a specialized Processor that can perform validation
  * during its execution, and may return specific error details if validation fails.
- *
  * This interface extends the basic Processor contract by adding methods to check
  * for validity and retrieve validation error information.
+ * Preconditions: Read validity for the relevant processing attempt; reset before reuse when required.
+ * Thread-safety: A processor holding attempt state is not necessarily safe to share.
+ * Side effects: reset() clears attempt state; isValid() and getErrorKey() query it.
+ * Example: `if (!$processor->isValid()) { $key = $processor->getErrorKey(); }`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\TrimFixture;
+ *
+ * $processor = new TrimFixture();
+ * $processor->process('   ');
+ * assert(!$processor->isValid());
+ * assert($processor->getErrorKey() === 'required');
+ * ```
+ *
+ * References: Contract ADR-002 and ADR-010.
  * @category  ProcessorPipeline
- *
  * @api
  * @see       https://kariricode.org/
  */

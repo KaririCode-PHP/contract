@@ -22,6 +22,18 @@ namespace KaririCode\Contract\Exception;
  * generic text and a correlation ID, gRPC INTERNAL; the detail stays in
  * the logs.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\InvalidQuota;
+ *
+ * try {
+ *     throw new InvalidQuota('Example failure');
+ * } catch (\KaririCode\Contract\Exception\Configuration $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: Spec V4.3.3 §8.4 and §8.5; KaririCode Specification ADR-001;
  * RFC 9110 §15.6.1.
  *

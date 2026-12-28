@@ -5,15 +5,29 @@ declare(strict_types=1);
 namespace KaririCode\Contract\DI;
 
 /**
- * Interface Container.
- *
+ * Resolves services and manages bindings, aliases and their construction.
  * Defines the contract for a dependency injection container that manages the creation and resolution of services.
+ * Preconditions: Register intended service identifiers before resolution and pass parameters compatible with their factory.
+ * Thread-safety: Concurrent mutation and singleton construction guarantees belong to the implementation.
+ * Side effects: Registration changes bindings; resolution and call() can invoke application code.
+ * Example: `$service = $container->get('clock');`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LegacyContainerFixture;
+ *
+ * $container = new LegacyContainerFixture();
+ * $container->set('greeting', static fn (): string => 'hello');
+ * assert($container->has('greeting'));
+ * assert($container->get('greeting') === 'hello');
+ * ```
+ *
+ * References: Contract ADR-005, ADR-009 (deprecated 2.x DI port).
  * @category  DependencyInjection
- *
  * @deprecated 2.11.0 Removed in 3.0.0; providers bind through BindableContainer, and applications resolve through PSR-11 (ADR-005).
- *
  * @api
+ * @see https://github.com/KaririCode-PHP/contract
  */
 interface Container
 {

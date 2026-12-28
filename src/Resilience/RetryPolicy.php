@@ -39,6 +39,17 @@ use Throwable;
  *         }
  *     }
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Resilience\Fixture\FullJitterBackoff;
+ *
+ * $policy = new FullJitterBackoff(3, 100, 2000, new Random\Randomizer());
+ * $failure = new RuntimeException('Transient');
+ * assert($policy->shouldRetry($failure, 1));
+ * assert(!$policy->shouldRetry($failure, 3));
+ * ```
+ *
  * References: Brooker, "Exponential Backoff And Jitter", AWS Architecture
  * Blog (2015); Resilience4j, "Retry"; Nygard, Release It! (2nd ed.), ch. 5.
  *

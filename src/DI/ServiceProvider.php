@@ -31,6 +31,22 @@ namespace KaririCode\Contract\DI;
  *         public function boot(): void {}
  *     }
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\DI\Fixture\ArrayContainer;
+ * use KaririCode\Contract\Tests\Unit\DI\Fixture\Greeting;
+ * use KaririCode\Contract\Tests\Unit\DI\Fixture\RecordingProvider;
+ *
+ * $container = new ArrayContainer();
+ * $provider = new RecordingProvider(static function (\KaririCode\Contract\DI\BindableContainer $c): void {
+ *     $c->instance(Greeting::class, new Greeting('hi'));
+ * });
+ * $provider->register($container);
+ * $provider->boot();
+ * assert($container->get(Greeting::class)->text === 'hi');
+ * ```
+ *
  * References: Spec V4.3.3 §31 (the Provider/ directory of every component);
  * Laravel, "Service Providers" (the two-phase register/boot life cycle).
  *

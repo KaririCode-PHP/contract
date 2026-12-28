@@ -24,6 +24,18 @@ namespace KaririCode\Contract\Resilience;
  *
  * Example: `$permit = $breaker->tryAcquirePermit() ?? throw new StageSkipped($stage);`
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Resilience\Fixture\CountingManualCircuitBreaker;
+ *
+ * $breaker = new CountingManualCircuitBreaker(3, 30);
+ * $permit = $breaker->acquirePermit();
+ * assert($permit instanceof \KaririCode\Contract\Resilience\CallPermit);
+ * $breaker->recordSuccess($permit);
+ * assert(!$breaker->isOpen());
+ * ```
+ *
  * References: Resilience4j, "CircuitBreaker" (permissions); Kleppmann,
  * Designing Data-Intensive Applications, ch. 8 (fencing tokens).
  *

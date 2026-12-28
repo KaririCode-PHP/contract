@@ -10,6 +10,11 @@
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
+The 2.17.x line retains the public API. Version 2.17.3 changes engineering
+tooling and documentation, not the public API. See the
+[quality record](docs/quality/QD-V4103-COMPLIANCE.md) for the measured candidate
+evidence and its admission scope.
+
 ## Contents
 
 - [Overview](#overview)
@@ -82,7 +87,7 @@ and the text an exception carries for the caller (ADR-011).
 ## Installation
 
 ```bash
-composer require kariricode/contract:^2.12
+composer require kariricode/contract:^2.17
 ```
 
 Since 2.9.0 the package requires PHP 8.4 or newer, because interfaces
@@ -92,7 +97,35 @@ constraint.
 
 ## Usage
 
-Type against the contract; the implementation is injected.
+Type against the contract; the implementation is injected. Save this example
+as `example.php` in the Composer project and run
+`php -d auto_prepend_file=vendor/autoload.php -d zend.assertions=1 example.php`.
+The deterministic implementation is only for demonstration: use an actual
+circuit breaker implementation for production.
+
+```php
+<?php
+
+use KaririCode\Contract\Resilience\CircuitBreaker;
+
+$breaker = new class implements CircuitBreaker {
+    public function execute(callable $operation): mixed
+    {
+        return $operation();
+    }
+
+    public function isOpen(): bool
+    {
+        return false;
+    }
+};
+
+assert($breaker->execute(static fn (): int => 42) === 42);
+assert(!$breaker->isOpen());
+```
+
+For a consumer that injects its dependencies, the same interface supports
+this application structure:
 
 ```php
 use KaririCode\Contract\Resilience\CallNotPermittedException;
@@ -778,7 +811,7 @@ all of them on PHP 8.4. Migration of the consumers: SPEC-001 §8.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The current candidate quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -803,8 +836,9 @@ interfaces only, no `Interface`/`Manager`/`Helper`/`Util` names, no getters
 without parameters, no `toArray()`/`jsonSerialize()`, one type per file named
 after it, typed constants, no hooks in readonly types (E-013), no authorship
 tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
-for the types added since 2.10.0, documentation criteria C1–C5 (Spec V4.3.3
-§17) and synchronous signatures; exception families as markers without
+documentation criteria C1–C5 and executable fenced examples with assertions
+for every public type (Specification §17);
+synchronous signatures for the ports added since 2.10.0; exception families as markers without
 members under one root; deprecations that name their removal; exactly one
 tier on every type (Spec 4.5.0 §32.3); no static analysis baseline. Since
 Specification 4.8.0 they also check that no name contradicts its
@@ -853,11 +887,11 @@ records the promise.
 
 The package has no QA tool in `require-dev`. [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools pinned in `devkit.php` into `.kcode/` (git-ignored) and runs this repository's own configs (`'root_configs' => true`).
 
-Install `kcode` 1.9.0 once (PHP 8.4+), only when the release's checksum matches:
+Install `kcode` 1.14.0 once (PHP 8.4+), only when the release's checksum matches:
 
 ```bash
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
-curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar
+curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.14.0/kcode.phar.sha256
 sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 ```
 
@@ -877,6 +911,7 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 - [SPEC-001: kariricode/contract 2.17.1](docs/spec/SPEC-001-contract.md)
 - [Architecture decision records](docs/adr) (14)
+- [QD-V4103 — 2.17.3 candidate and current admission evidence](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480 Compliance — kariricode/contract 2.17.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V480 Compliance — kariricode/contract 2.16.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460 Compliance — kariricode/contract 2.16.1, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)

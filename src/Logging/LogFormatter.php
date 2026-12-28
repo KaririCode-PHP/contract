@@ -7,13 +7,27 @@ namespace KaririCode\Contract\Logging;
 use KaririCode\Contract\ImmutableValue;
 
 /**
- * Interface Formatter.
- *
+ * Renders immutable log records into the sink's representation.
  * Defines the contract for log formatters.
  * Log formatters are responsible for formatting log records into a specific string format.
+ * Preconditions: Pass values compatible with the formatter's expected record model.
+ * Thread-safety: Share only under implementation concurrency guarantees.
+ * Side effects: Formatting creates strings; the port does not require writing a sink.
+ * Example: `$text = $formatter->format($record);`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\FormatterFixture;
+ *
+ * use KaririCode\Contract\Tests\Documentation\Fixture\RecordFixture;
+ *
+ * $formatter = new FormatterFixture();
+ * assert($formatter->format(new RecordFixture('hello')) === 'hello');
+ * ```
+ *
+ * References: Contract ADR-002; Specification §20.2.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

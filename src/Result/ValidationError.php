@@ -11,7 +11,7 @@ namespace KaririCode\Contract\Result;
  * Read-only by contract: get-only properties that a readonly class
  * satisfies with plain readonly properties (E-040).
  *
- * Preconditions an implementation guarantees: $field is the key the caller
+ * Preconditions: an implementation guarantees $field is the key the caller
  * named in its rules, a dotted path for nested data; $code is non-empty and
  * stable across releases and locales, because clients and message catalogs
  * key on it; $message is plain text in the configured locale, which whoever
@@ -28,6 +28,16 @@ namespace KaririCode\Contract\Result;
  *     $error->field;   // 'email'
  *     $error->code;    // 'string.email'
  *     $error->message; // 'The email must be a valid email address.'
+ *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Result\Fixture\FieldError;
+ *
+ * $error = new FieldError('email', 'required', 'Email is required.');
+ * assert($error->field === 'email');
+ * assert($error->code === 'required');
+ * ```
  *
  * References: KaririCode Specification 4.6.1 §8.2 and E-047; RFC 9457 §3
  * (several errors of one problem type in one response).

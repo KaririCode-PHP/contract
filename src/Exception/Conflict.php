@@ -26,6 +26,18 @@ namespace KaririCode\Contract\Exception;
  * ABORTED (retry at a higher level), and a queue retries the job with
  * backoff.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\StaleVersion;
+ *
+ * try {
+ *     throw new StaleVersion('Example failure');
+ * } catch (\KaririCode\Contract\Exception\Conflict $failure) {
+ *     assert($failure->getMessage() === 'Example failure');
+ * }
+ * ```
+ *
  * References: KaririCode Specification ADR-001; Spec 4.6.1 §8.1; RFC 9110
  * §15.5.10 (409); gRPC status codes (ABORTED).
  *

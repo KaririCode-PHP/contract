@@ -27,6 +27,17 @@ namespace KaririCode\Contract;
  *
  *     json_encode(new Money(1250, 'BRL'), JSON_THROW_ON_ERROR); // {"amount":1250,"currency":"BRL"}
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Serialization\Fixture\Money;
+ * use KaririCode\Contract\Tests\Unit\Serialization\Fixture\Currency;
+ *
+ * $money = new Money(1250, Currency::BRL);
+ * assert($money instanceof \KaririCode\Contract\SerializableData);
+ * assert(json_encode($money, JSON_THROW_ON_ERROR) === '{"amount":1250,"currency":"BRL"}');
+ * ```
+ *
  * References: KaririCode Spec V4.3.3 §9 and errata E-001.
  *
  * @api

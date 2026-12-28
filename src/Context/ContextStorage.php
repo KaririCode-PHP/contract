@@ -28,6 +28,20 @@ namespace KaririCode\Contract\Context;
  *     $identity = $context->find(Identity::class);         // authorization
  *     $context->clear();                                   // runtime, end of request
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Context\Fixture\FiberContextStorage;
+ * use KaririCode\Contract\Tests\Unit\Context\Fixture\TenantContext;
+ *
+ * $context = new FiberContextStorage();
+ * $tenant = new TenantContext('acme');
+ * $context->store(TenantContext::class, $tenant);
+ * assert($context->find(TenantContext::class) === $tenant);
+ * $context->clear();
+ * assert($context->find(TenantContext::class) === null);
+ * ```
+ *
  * References: KaririCode Spec V4.3.3 §12; OpenTelemetry Specification,
  * "Context".
  *

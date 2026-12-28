@@ -27,6 +27,23 @@ use Throwable;
  *         $chain = $chain->then($stage);
  *     }
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Async\Fixture\TaskQueue;
+ * use KaririCode\Contract\Tests\Unit\Async\Fixture\QueuedPromiseFactory;
+ *
+ * $tasks = new TaskQueue();
+ * $factory = new QueuedPromiseFactory($tasks);
+ * $seen = new ArrayObject();
+ * $factory->resolved(21)->then(static function (int $value) use ($seen): void {
+ *     $seen[] = $value * 2;
+ * });
+ * assert($seen->getArrayCopy() === []);
+ * $tasks->run();
+ * assert($seen->getArrayCopy() === [42]);
+ * ```
+ *
  * References: ADR-013; ARFA 1.3 §4.3 (Algorithm 2) and §6.3.
  * kariricode/async implements it.
  *

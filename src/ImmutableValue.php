@@ -6,11 +6,24 @@ namespace KaririCode\Contract;
 
 /**
  * ImmutableValue interface.
- *
  * This interface is used to mark a class as an immutable value object.
+ * Preconditions: The implementing type must preserve immutability; the marker does not enforce it mechanically.
+ * Thread-safety: Share values only according to the actual immutability guarantee.
+ * Side effects: The marker declares no operations.
+ * Example: `$isImmutable = $value instanceof ImmutableValue;`
+
+ * Runnable example (with a test fixture where applicable):
  *
+ * ```php
+ * $value = new readonly class ('ready') implements \KaririCode\Contract\ImmutableValue {
+ *     public function __construct(public string $status) {}
+ * };
+ * assert($value instanceof \KaririCode\Contract\ImmutableValue);
+ * assert($value->status === 'ready');
+ * ```
+ *
+ * References: Specification §5.2; Contract ADR-009.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

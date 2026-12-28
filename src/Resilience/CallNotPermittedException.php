@@ -24,6 +24,18 @@ use KaririCode\Contract\Exception\Runtime;
  *
  * Example: `catch (CallNotPermittedException $e) { $wait = $e->retryAfterSeconds ?? 1; }`
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Resilience\Fixture\CallRejected;
+ *
+ * try {
+ *     throw new CallRejected(12);
+ * } catch (\KaririCode\Contract\Resilience\CallNotPermittedException $failure) {
+ *     assert($failure->retryAfterSeconds === 12);
+ * }
+ * ```
+ *
  * References: Nygard, Release It! (2nd ed.), ch. 5; RFC 9110 §10.2.3
  * (Retry-After); Spec V4.3.3 §8.4.
  *

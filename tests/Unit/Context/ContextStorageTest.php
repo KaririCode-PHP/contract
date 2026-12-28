@@ -10,6 +10,7 @@ use KaririCode\Contract\Security\Identity;
 use KaririCode\Contract\Tests\Unit\Context\Fixture\FiberContextStorage;
 use KaririCode\Contract\Tests\Unit\Context\Fixture\TenantContext;
 use KaririCode\Contract\Tests\Unit\Security\Fixture\Principal;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,7 @@ final class ContextStorageTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function storeReplacesTheSlotAndClearEmptiesEveryOne(): void
     {
         $context = new FiberContextStorage();
@@ -48,6 +50,7 @@ final class ContextStorageTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aValueMustBeAnInstanceOfItsType(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -56,6 +59,23 @@ final class ContextStorageTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
+    public function aValueOfTheWrongTypeCannotReplaceAnIdentity(): void
+    {
+        $context = new FiberContextStorage();
+        $principal = new Principal(subject: 'user-1', roles: [], scopes: [], claims: []);
+        $context->store(Identity::class, $principal);
+
+        try {
+            $context->store(Identity::class, new TenantContext('t-2'));
+            self::fail('The slot must refuse a value of the wrong type.');
+        } catch (InvalidArgumentException) {
+            self::assertSame($principal, $context->find(Identity::class));
+        }
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
     public function eachFiberSeesOnlyItsOwnContext(): void
     {
         $context = new FiberContextStorage();

@@ -24,6 +24,18 @@ namespace KaririCode\Contract\Exception;
  * every edge answers it as Specification ADR-001 sets: HTTP 429 with
  * Retry-After, gRPC RESOURCE_EXHAUSTED.
  *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Exception\Fixture\QuotaUsedUp;
+ *
+ * try {
+ *     throw new QuotaUsedUp(10);
+ * } catch (\KaririCode\Contract\Exception\ResourceExhausted $failure) {
+ *     assert($failure->retryAfterSeconds === 10);
+ * }
+ * ```
+ *
  * References: KaririCode Specification ADR-001; RFC 6585 §4 (429); RFC 9110
  * §10.2.3 (Retry-After); gRPC status codes.
  *

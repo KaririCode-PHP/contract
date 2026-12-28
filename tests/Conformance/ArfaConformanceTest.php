@@ -21,7 +21,7 @@ use ReflectionMethod;
  * docs/quality/QD-V40-COMPLIANCE.md. A new violation anywhere fails, and so
  * does a listed deviation that no longer exists. The namespaces added since
  * 2.9.0 have no exceptions, and the 2.10.0 resilience ports must document
- * the E-005 criteria. TestNamesTest checks how the tests are named (§19.8).
+ * the E-005 criteria. All public types document C1–C5. TestNamesTest checks how the tests are named (§19.8).
  */
 final class ArfaConformanceTest extends TestCase
 {
@@ -111,8 +111,8 @@ final class ArfaConformanceTest extends TestCase
         \KaririCode\Contract\Resilience\CallNotPermittedException::class => ['$retryAfterSeconds'],
     ];
 
-    /** Types added since 2.10.0; their docblocks follow criteria C1–C5 of Spec V4.3.3 §17. */
-    private const array DOCUMENTED_TYPES = [
+    /** Types added since 2.10.0 checked for synchronous signatures. */
+    private const array SYNCHRONOUS_TYPES = [
         \KaririCode\Contract\Context\ContextStorage::class,
         \KaririCode\Contract\DI\BindableContainer::class,
         \KaririCode\Contract\DI\ServiceProvider::class,
@@ -410,14 +410,15 @@ final class ArfaConformanceTest extends TestCase
     }
 
     #[Test]
-    public function theTypesAddedSince210DocumentTheFiveCriteria(): void
+    public function everyPublicTypeDocumentsTheFiveCriteria(): void
     {
         $missing = [];
 
-        foreach (self::DOCUMENTED_TYPES as $port) {
-            $docblock = (string) (new ReflectionClass($port))->getDocComment();
+        foreach (self::types() as $type) {
+            $port = $type->getName();
+            $docblock = (string) $type->getDocComment();
             $criteria = [
-                'preconditions (C2)' => 'Preconditions',
+                'preconditions (C2)' => 'Preconditions:',
                 'thread-safety (C2)' => 'Thread-safety:',
                 'side effects (C3)' => 'Side effects:',
                 'example (C4)' => 'Example',
@@ -430,8 +431,26 @@ final class ArfaConformanceTest extends TestCase
                 }
             }
 
-            if (!str_contains($docblock, '@see https://')) {
+            if (preg_match('/@see\s+https:\/\//', $docblock) !== 1) {
                 $missing[] = $port . ': @see link (C5)';
+            }
+        }
+
+        self::assertSame([], $missing);
+    }
+
+    #[Test]
+    public function everyPublicTypeProvidesAnExecutableExample(): void
+    {
+        $missing = [];
+
+        foreach (self::types() as $type) {
+            $docblock = (string) $type->getDocComment();
+
+            if (preg_match('/Runnable example[^:]*:\s*\*\s*\* ```php\R(.*?)\R \* ```/s', $docblock, $matches) !== 1
+                || !str_contains($matches[1], 'assert(')
+                || str_contains($matches[1], '// illustrative')) {
+                $missing[] = $type->getName();
             }
         }
 
@@ -541,7 +560,7 @@ final class ArfaConformanceTest extends TestCase
     {
         $found = [];
 
-        foreach (self::DOCUMENTED_TYPES as $port) {
+        foreach (self::SYNCHRONOUS_TYPES as $port) {
             $type = new ReflectionClass($port);
             self::assertTrue($type->isInterface(), $port);
 

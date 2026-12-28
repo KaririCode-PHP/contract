@@ -31,6 +31,7 @@ use KaririCode\Contract\Tests\Unit\Exception\Fixture\TenantSuspended;
 use KaririCode\Contract\Tests\Unit\Exception\Fixture\TokenExpired;
 use KaririCode\Contract\Tests\Unit\Resilience\Fixture\CallRejected;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -133,6 +134,7 @@ final class ExceptionFamiliesTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aClientSafeExceptionKeepsTheTextForTheCallerApartFromTheLogMessage(): void
     {
         $failure = new TokenExpired('signature checked against key k1, which expired');
@@ -145,6 +147,7 @@ final class ExceptionFamiliesTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aClientSafeTextReplacesTheGenericOneOnlyWhereTheModelAllowsIt(): void
     {
         self::assertSame('The access token has expired.', self::callerText(new TokenExpired('internal detail')));

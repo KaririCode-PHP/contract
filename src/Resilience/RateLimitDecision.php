@@ -10,7 +10,7 @@ namespace KaririCode\Contract\Resilience;
  * Read-only by contract: get-only properties (PHP 8.4) that a readonly
  * class satisfies with plain readonly properties, without hooks (E-013).
  *
- * Preconditions an implementation guarantees: 0 <= remaining <= limit;
+ * Preconditions: an implementation guarantees 0 <= remaining <= limit;
  * retryAfter is 0 when allowed and at least 1 when denied; durations are
  * whole seconds, rounded up.
  *
@@ -24,6 +24,17 @@ namespace KaririCode\Contract\Resilience;
  *     if (!$decision->allowed) {
  *         $response = $response->withStatus(429)->withHeader('Retry-After', (string) $decision->retryAfter);
  *     }
+ *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Resilience\Fixture\FixedQuotaRateLimiter;
+ *
+ * $limiter = new FixedQuotaRateLimiter(5, 60);
+ * $decision = $limiter->attempt('stage:enrich', cost: 2);
+ * assert($decision->allowed);
+ * assert($decision->remaining === 3);
+ * ```
  *
  * References: RFC 9110 §10.2.3 (Retry-After); RFC 6585 §4 (429).
  *

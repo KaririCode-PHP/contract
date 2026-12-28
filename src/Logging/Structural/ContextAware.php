@@ -6,12 +6,26 @@ namespace KaririCode\Contract\Logging\Structural;
 
 /**
  * ContextAware interface.
- *
  * This interface defines methods for managing context.
  * Context is additional information that can be included in log records.
+ * Preconditions: Use supported context keys and exclude secrets or unnecessary personal data.
+ * Thread-safety: Do not assume concurrent context changes are isolated.
+ * Side effects: withContext() supplies context; whether it copies or modifies state depends on implementation.
+ * Example: `$scoped = $logger->withContext(['job' => 'fixture']);`
+
+ * Runnable example (with a reference fixture where applicable):
  *
+ * ```php
+ * use KaririCode\Contract\Tests\Documentation\Fixture\LoggerFixture;
+ *
+ * $logger = new LoggerFixture();
+ * $scoped = $logger->withContext(['job' => 'demo']);
+ * assert($scoped->getContext() === ['job' => 'demo']);
+ * assert($logger->getContext() === []);
+ * ```
+ *
+ * References: Contract ADR-002; Specification §23.6.
  * @category  Logging
- *
  * @api
  * @see       https://kariricode.org/
  */

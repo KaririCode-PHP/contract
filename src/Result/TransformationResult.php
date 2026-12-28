@@ -12,7 +12,7 @@ namespace KaririCode\Contract\Result;
  * Read-only by contract: a get-only property that a readonly class satisfies
  * with a plain readonly property (E-040).
  *
- * Preconditions an implementation guarantees: $transformed has the keys of
+ * Preconditions: an implementation guarantees $transformed has the keys of
  * the input it was built from, and a field without rules keeps its value.
  * Callers transform only input that passed validation (ARFA 1.3,
  * Algorithm 3), so a rule may assume the value is valid.
@@ -26,6 +26,15 @@ namespace KaririCode\Contract\Result;
  *
  *     $ready = $transformation->transformed;        // ['birthday' => DateTimeImmutable]
  *     $dpo = new SignUp(...$ready);                 // construct, the last phase
+ *
+ * Runnable example (with a test fixture where applicable):
+ *
+ * ```php
+ * use KaririCode\Contract\Tests\Unit\Result\Fixture\Transformed;
+ *
+ * $result = new Transformed(['age' => (int) '42']);
+ * assert($result->transformed === ['age' => 42]);
+ * ```
  *
  * References: ARFA 1.3 §5.3, Algorithm 3 (sanitize, validate, transform,
  * construct); KaririCode Specification 4.6.1 §8.1 and §31.
