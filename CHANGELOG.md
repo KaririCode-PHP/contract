@@ -3,7 +3,9 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [2.17.3] — Unreleased
+## [Unreleased]
+
+## [2.17.3] — 2026-12-28
 
 ### Changed
 
