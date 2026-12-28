@@ -1,11 +1,10 @@
 # QD-V4103-COMPLIANCE: kariricode/contract 2.17.3 candidate
 
-**Status: BLOCKED (not admitted).** Reviewed 2026-12-27 against signed
+**Status: measured automated checks passed; publication pending.** Reviewed 2026-12-27 against signed
 Specification 4.10.3 and admitted DevKit 1.14.0, whose bundled Specification
 4.10.1 rules relevant to Contract remain unchanged by E-100. The declared
 Specification remains 4.8.1; ARFA 1.3 level 1 and ASVS 5.0 level 1 remain
-unchanged. No full admission or promotion claim is made. The proposed
-patch release is not published.
+unchanged. The measured successor evidence below updates the earlier candidate disposition; final publication requires exact promotion checks.
 
 The predecessor `eda0220a19e617d21cc4651c9ea8284100483842` (tree
 `9a4ccd3eb6e2c7017c74e9d8024f39001b47427c`) changed engineering tooling,
@@ -132,3 +131,35 @@ ASVS assertion or level promotion is made.
 - G5: documented 2.x compatibility dispositions retained as above.
 - G6: exact predecessor passed, successor hosted scan remains pending.
 - Signed release tag and final applicable admission record are pending.
+
+## Final candidate measurement (2026-12-28)
+
+**Measured component version:** 2.17.3. Source revision `99c47fa59446dcd1ede51ccb15624965000e8cf8`,
+tree `1699eae84ec4b24bfb33ae5cd3399a8f238dd973`, Git archive SHA-256
+`bc15853fc422fbe3a23a263746604afdb62abbe6a00c6a42e7cb7260806c1754`.
+
+- [Exact hosted CI](https://github.com/KaririCode-PHP/contract/actions/runs/52213725743)
+  passed every reported required job. 367 tests / 4,248 assertions; 110 executable examples (five illustrative); seven direct mutation kills; no runtime instruction changes; no runtime dependencies.
+- [Independent owner-governed G6 run](https://github.com/KaririCode-PHP/devkit/actions/runs/52214142091)
+  completed on this exact candidate using signed DevKit 1.14.2. All six
+  required providers completed with zero findings, every recorded exit
+  was zero, and the fail-closed group passed (8 tests / 31 assertions).
+- The owner-control revision was `572f8cf57cd3079cd3f070dc467e229f2178b372`;
+  the manifest SHA-256 was
+  `0d71d5c2398b66b4a68874bb40224d4e961f68efd9bfe8340511cde65200a3dc`.
+  All receipt manifest checksums and committed lock hashes were verified,
+  as were source, tree, configuration and policy. The admitted verifier
+  independently recomputed a valid passing decision for receipt SHA-256
+  `311eff636606d3978c85257f96f1f5c302dead59ae276db2ae4132cddff615f8`.
+- G2 content and G3 no-P0 remain manual, non-numerical reviewer
+  dispositions; earlier reviewed scope and the independently reviewed
+  documentation and runtime diff remain recorded above. No broader
+  certification of downstream implementations or previously unreviewed
+  paths is asserted. G4 retains the declared levels. Existing normative
+  compatibility dispositions remain unchanged.
+
+This is a documentation-only promotion successor of the exact measured
+candidate, not a self-referential claim. The final hosted CI, fresh
+revision-bound independent G6 evidence, signed tag, SBOM and publication
+verification are external promotion receipts and must be recorded against
+the final candidate and release.
