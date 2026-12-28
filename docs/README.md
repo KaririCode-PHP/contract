@@ -1,6 +1,6 @@
 # kariricode/contract — Documentation
 
-Index of the design records for version 2.17.1. Read them in this order: the
+Index of the design records of the current version. Read them in this order: the
 specification states what the package contains and promises, the ADRs state
 why, and the quality record states what has been verified.
 
@@ -35,17 +35,17 @@ why, and the quality record states what has been verified.
                             interfaces only
                             depends on PHP ≥ 8.4, nothing else
 
- Resilience      ◀── circuit-breaker 4.0.0, rate-limiter 4.0.0 (implement; async-helper planned for RetryPolicy)
+ Resilience      ◀── circuit-breaker, rate-limiter, async-primitives (RetryPolicy) (implement)
                  ◀── processor-pipeline, dataflow, observability, authenticator, async (consume)
  Exception       ◀── every component's exceptions (implement) · exception's classification, the protocol edges (consume)
  ErrorHandling   ◀── error-handling (implements) · runtime (installs it, reports each failed request)
  DI              ◀── dependency-injection (implements) · every component's provider
- Security        ◀── authenticator (implements) · authorization, router, graphql, grpc, websocket, sse
- Context         ◀── runtime, observability (implement) · observability, tenancy, authenticator
+ Security        ◀── authenticator (implements) · authorization (consumes)
+ Context         ◀── observability, orm, queue, tenancy (implement) · authenticator (consumes)
  Environment     ◀── dotenv, configurator (implement and consume)
  Configuration   ◀── components (providers), configurator (processors, builder)
- Inspection      ◀── property-inspector 3.0 (implements, planned) · sanitizer, transformer, serializer, validator (consume; their handlers implement PropertyAttributeHandler)
- Result          ◀── validator, sanitizer, transformer (implement, next minors) · dataflow bridges, framework Preparation (consume)
+ Inspection      ◀── property-inspector (implements) · mapper, normalizer, sanitizer, transformer, serializer, validator (consume; their handlers implement PropertyAttributeHandler)
+ Result          ◀── validator, sanitizer, transformer (implement) · dataflow bridges, framework (consume)
  2.8.6 contracts ◀── unchanged; processor-pipeline and five more on Packagist
 ```
 

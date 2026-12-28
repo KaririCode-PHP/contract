@@ -127,8 +127,9 @@ The boundaries:
   object and writes changes to a copy, so readonly objects work.
 - **[Results](#results).** The sanitized data, the validation outcome with
   every error by field and code, and the transformed data, as read-only values.
-- **[Serialization marker](#cross-cutting-contracts).** Says that the public
-  readonly properties of an object are its JSON form.
+- **[Markers](#cross-cutting-contracts).** `SerializableData` says that the
+  public readonly properties of an object are its JSON form; `ImmutableValue`
+  says that the object never changes.
 
 **Contracts inherited from 2.8.6**
 
@@ -862,6 +863,8 @@ docs/adr/  docs/spec/  docs/quality/
                                                 PropertyChangeApplier  ◀── mapper, normalizer, sanitizer, serializer, transformer;
                                                                            validator (inspection only)
  validator, sanitizer, transformer ───────────▶ Result\*               ◀── dataflow, framework
+ configurator, sanitizer, transformer,
+ validator ───────────────────────────────────▶ Processor              ◀── processor-pipeline
  data-structure ──────────────────────────────▶ DataStructure
 ```
 

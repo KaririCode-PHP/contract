@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Logging\Behavioral;
 
 /**
- * LoggerConfigurable interface.
- * This interface defines methods for managing configuration.
+ * Changes the settings of a logger from an array, such as a section of the
+ * application's configuration.
  * Configuration settings can affect the behavior of logging.
  * Preconditions: Supply option keys and values supported by the implementation.
  * Thread-safety: Do not reconfigure concurrent logging unless the implementation supports it.

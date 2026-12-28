@@ -8,8 +8,8 @@ use KaririCode\Contract\Logging\LogLevel;
 use Psr\Log\LoggerInterface;
 
 /**
- * Loggable interface.
- * This interface defines the logging methods for various log levels.
+ * Writes application events by severity, from debug to emergency, with one
+ * method for each level.
  * Implementers can log messages at different severity levels.
  * Preconditions: Supply a message/context suitable for the application's policy and avoid credentials.
  * Thread-safety: Sink ordering and thread-safety belong to the implementation.

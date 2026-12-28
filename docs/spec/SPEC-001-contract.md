@@ -1004,15 +1004,16 @@ Other findings, outside the automated rules:
   fixture from the 2.8.6 dist.
 - Line coverage was not measured; the only executable code in `src/` is the
   inherited `BaseProcessorAttribute`.
-- `RetryPolicy` has no implementation yet (planned as an adapter in
-  async-helper, ADR-004 amendment); its semantics rest on the test fixture
-  `FullJitterBackoff`. `ManualCircuitBreaker` and `CallPermit` need
-  the circuit-breaker changes of §8.4 before a library implements them.
+- The tests of this package check the semantics of `RetryPolicy` with the
+  fixture `FullJitterBackoff`. kariricode/async-primitives implements it
+  (`BackoffRetryPolicy`), and kariricode/circuit-breaker implements
+  `ManualCircuitBreaker` and `CallPermit`.
 - The line numbers of the libraries' own APIs could not be checked: their
   release tarballs were not available when 2.10.0 was written (ADR-004 cites
   their design records).
-- No library implements the 2.11.0 families yet; their semantics rest on
-  the unit fixtures (`ArrayContainer`, `Principal`, `FiberContextStorage`).
+- The tests of this package check the semantics of the 2.11.0 families with
+  the unit fixtures (`ArrayContainer`, `Principal`, `FiberContextStorage`);
+  the implementations are tested in their own packages.
 - property-inspector 3.0.0 implements the 2.12.0 inspection contracts on
   its `release/3.0.0` branch (`db76ea7`), not yet released. Its suite runs 24
   of the 25 semantic tests of §2.4 under the same names and lacks

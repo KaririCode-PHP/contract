@@ -7,8 +7,8 @@ namespace KaririCode\Contract\Logging\Structural;
 use KaririCode\Contract\Logging\LogProcessor;
 
 /**
- * ProcessorAware interface.
- * This interface defines methods for managing processors.
+ * Lets an application enrich or redact a logger's records before any
+ * handler writes them.
  * Processors can modify or augment log records.
  * Preconditions: Use processors compatible with the supported record model.
  * Thread-safety: Coordinate processor-list changes with logging.

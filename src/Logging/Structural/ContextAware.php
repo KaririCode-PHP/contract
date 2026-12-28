@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Logging\Structural;
 
 /**
- * ContextAware interface.
- * This interface defines methods for managing context.
+ * Gives a logger the data that every record of an operation repeats, such as
+ * a request or job identifier.
  * Context is additional information that can be included in log records.
  * Preconditions: Use supported context keys and exclude secrets or unnecessary personal data.
  * Thread-safety: Do not assume concurrent context changes are isolated.

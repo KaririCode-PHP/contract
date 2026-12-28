@@ -7,7 +7,7 @@ namespace KaririCode\Contract\Logging\Structural;
 use KaririCode\Contract\Logging\Logger;
 
 /**
- * LoggerAware interface.
+ * Lets the application give a component the logger it writes to.
  * Preconditions: Supply a logger appropriate for the component's scope.
  * Thread-safety: Configure before concurrent use unless replacement is explicitly safe.
  * Side effects: setLogger() changes the logger binding.

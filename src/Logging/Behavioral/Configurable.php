@@ -7,8 +7,7 @@ namespace KaririCode\Contract\Logging\Behavioral;
 use KaririCode\Contract\ImmutableValue;
 
 /**
- * Configurable interface.
- * This interface defines methods for managing configuration.
+ * Gives a logger its settings as one immutable value, and reads them back.
  * Configuration settings can affect the behavior of logging.
  * Obs.:
  * ```
