@@ -12,6 +12,8 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 - The README links the quality record instead of repeating figures measured on
   2.15.0. The specification and the documentation index name the packages that
   implement `RetryPolicy`, the inspection contracts and the result contracts.
+- The summaries of `ImmutableValue` and of eight logging contracts say what each
+  one is for. No signature changes.
 
 ## [2.17.3] — 2026-12-28
 

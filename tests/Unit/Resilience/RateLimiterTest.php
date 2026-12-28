@@ -7,6 +7,7 @@ namespace KaririCode\Contract\Tests\Unit\Resilience;
 use KaririCode\Contract\Resilience\RateLimitDecision;
 use KaririCode\Contract\Tests\Unit\Resilience\Fixture\Decision;
 use KaririCode\Contract\Tests\Unit\Resilience\Fixture\FixedQuotaRateLimiter;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -25,6 +26,7 @@ final class RateLimiterTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aDenialConsumesNothingAndSaysWhenToRetry(): void
     {
         $limiter = new FixedQuotaRateLimiter(limit: 5, windowSeconds: 60);

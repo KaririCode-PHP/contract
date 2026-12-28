@@ -9,6 +9,7 @@ use KaririCode\Contract\Resilience\CallNotPermittedException;
 use KaririCode\Contract\Resilience\CircuitBreaker;
 use KaririCode\Contract\Tests\Unit\Resilience\Fixture\CountingManualCircuitBreaker;
 use LogicException;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -16,6 +17,7 @@ use RuntimeException;
 final class ManualCircuitBreakerTest extends TestCase
 {
     #[Test]
+    #[Group('fail-closed')]
     public function tryAcquirePermitReturnsNullInsteadOfThrowingWhenOpen(): void
     {
         $breaker = self::openBreaker();
