@@ -5,6 +5,11 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Documentation
+
+- The README opens with what the package is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+
 ## [2.17.3] — 2026-12-28
 
 ### Changed
