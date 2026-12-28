@@ -940,7 +940,7 @@ renumbering.
 | No runtime dependency | `require` is `php: ^8.4` only | `theRuntimeRequiresNothingButPhp` |
 | Additive minor release | 2.8.6 API unchanged | `BackwardCompatibilityTest` |
 | E-003 backed enums | no enum is declared | not applicable |
-| E-006 measured claims only | the README links the quality record, which states what was measured | `docs/quality/QD-V4103-COMPLIANCE.md` |
+| E-006 measured claims only | the README links the quality record, which states what was measured | `docs/quality/QD-V4110-COMPLIANCE.md` |
 | Static analysis | PHPStan max and Psalm 1 over the whole `src/`: 0 errors, no baseline; three inherited issues suppressed by file in `psalm.xml` (ADR-009) | `staticAnalysisRunsWithoutBaselines`, `composer phpstan`, `composer psalm` |
 | Documentation criteria C1–C5 (Spec V4.3.3 §17) on the types added since 2.10.0 | preconditions and thread-safety (C2), side effects (C3), example (C4), references (C5) | `theTypesAddedSince210DocumentTheFiveCriteria` |
 | Level 1: nothing asynchronous | no promise, fiber or generator in the signatures of the types added since 2.10.0 | `theTypesAddedSince210AreSynchronousInterfaces` |

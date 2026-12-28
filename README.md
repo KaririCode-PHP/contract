@@ -912,7 +912,7 @@ rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 
-The measured results of each check are in the newest record of [docs/quality](docs/quality), [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+The measured results of each check are in the newest record of [docs/quality](docs/quality), [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 ## Compatibility
 
