@@ -10,9 +10,10 @@
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
-The latest published release is 2.17.2. The 2.17.3 candidate changes engineering
-tooling and documentation, not the public API; it remains subject to
-[admission](docs/quality/QD-V4103-COMPLIANCE.md).
+The 2.17.x line retains the public API. Version 2.17.3 changes engineering
+tooling and documentation, not the public API. See the
+[quality record](docs/quality/QD-V4103-COMPLIANCE.md) for the measured candidate
+evidence and its admission scope.
 
 ## Contents
 
