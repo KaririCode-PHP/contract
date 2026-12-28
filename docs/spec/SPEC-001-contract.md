@@ -6,7 +6,7 @@
 | Date | 2026-09-30 |
 | Component | kariricode/contract 2.17.4 |
 | Authors | Walmir Silva <walmir.silva@kariricode.org> |
-| Standards | ARFA 1.3 (level 1); KaririCode Specification 4.8.1 (the rules of §10 began as the Code Quality Directive V4.0) |
+| Standards | ARFA 1.3 (level 1); KaririCode Specification 4.11.0 (the rules of §10 began as the Code Quality Directive V4.0) |
 | Error codes | none: the package declares interfaces and throws nothing |
 | PHP | ^8.4 |
 | Base | 2.8.6 Packagist dist, reference `35935418be93009a1ce389460e6fbf87353f0dd7`; 2.9.0 release tarball, SHA-256 `86b11923ea913650a8c4a3e877be4c734057ace9b40d0e434ba985f1b2946217`; 2.10.0 release tarball, SHA-256 `7197a54377da3aaee7d3c0f82f01ff0686e312cf08a8bd099ac6d9c39bc6cbb4`; 2.11.0 commit `62dea5b1b093720292596fface927dac92d7a2ea` on main; 2.12.3 signed tag, commit `14b1de474fdb6767243cc6c6d02d76269f862d6c`; 2.13.0 tag, commit `ed1bd0f6f24398b6c46a6c59874d3197841065ee`; 2.14.1 tag, commit `2a473c478216598bbae328216ed0ba63363ab80b`; 2.15.0 tag, commit `494b36681b69c23092b20a3032b50c0b8c694bbf`; 2.16.1 tag, commit `021b13589816d1875a963b749d2b0559704b9015` |

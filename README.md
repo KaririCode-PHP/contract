@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
@@ -876,11 +876,11 @@ contract it uses, so one installed version of this package serves all of them.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
@@ -905,7 +905,7 @@ documentation criteria C1–C5 and executable fenced examples with assertions
 for every public type (Specification §17);
 synchronous signatures for the ports added since 2.10.0; exception families as markers without
 members under one root; deprecations that name their removal; exactly one
-tier on every type (Spec 4.5.0 §32.3); no static analysis baseline. Since
+tier on every type (Spec 4.11.0 §32.3); no static analysis baseline. Since
 Specification 4.8.0 they also check that no name contradicts its
 declaration (§18, E-089), that the suffixed logger is deprecated for its
 rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
@@ -919,7 +919,7 @@ The measured results of each check are in the newest record of [docs/quality](do
 Every one of the 93 types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
-a method to an interface (Spec 4.5.0 §32.3). `BackwardCompatibilityTest`
+a method to an interface (Spec 4.11.0 §32.3). `BackwardCompatibilityTest`
 checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. A deprecation names its replacement and the major release that
 removes it: the four DI contracts (2.11.0) and `LoggerExtendedInterface`
@@ -939,7 +939,7 @@ From the repository root:
 composer install            # no runtime dependencies
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, all suites
-kcode spec:check            # the configuration KaririCode Specification 4.8.1 asks for
+kcode spec:check            # the configuration KaririCode Specification 4.11.0 asks for
 kcode docs:examples:run     # every PHP example of the README and docs/
 composer security           # known vulnerabilities in the toolchain
 composer sbom               # CycloneDX 1.5 SBOM
