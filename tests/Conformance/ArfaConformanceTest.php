@@ -533,6 +533,28 @@ final class ArfaConformanceTest extends TestCase
     }
 
     #[Test]
+    public function collectionGettersDeclareTheNextMajorMigration(): void
+    {
+        $collection = \KaririCode\Contract\DataStructure\Structural\Collection::class;
+        $tree = \KaririCode\Contract\DataStructure\Structural\BPlusTreeCollection::class;
+        $deprecations = [
+            [$collection, 'getItems', 'Use items()'],
+            [$tree, 'getMinimum', 'Use minimum()'],
+            [$tree, 'getMaximum', 'Use maximum()'],
+            [$tree, 'getOrder', 'Use the read-only $order property'],
+        ];
+
+        foreach ($deprecations as [$type, $method, $replacement]) {
+            $reflection = new ReflectionMethod($type, $method);
+
+            self::assertStringContainsString(
+                '@deprecated 2.18.0 ' . $replacement,
+                (string) $reflection->getDocComment(),
+            );
+        }
+    }
+
+    #[Test]
     public function composerDeclaresTheSpecificationArfaAndAsvsLevels(): void
     {
         /** @var array{extra?: array{kariricode?: array{spec?: string, arfa?: array{version?: string, level?: int}, asvs?: array{version?: string, level?: int}}, arfa?: mixed, asvs?: mixed}} $composer */
