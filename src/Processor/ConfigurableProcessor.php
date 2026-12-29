@@ -20,7 +20,7 @@ namespace KaririCode\Contract\Processor;
  * $processor = new TrimFixture();
  * $processor->configure(['minimum' => 3]);
  * $processor->process('ab');
- * assert(!$processor->isValid());
+ * assert(!$processor->valid());
  * ```
  *
  * References: Contract ADR-002 and ADR-009.

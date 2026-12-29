@@ -20,7 +20,9 @@ why, and the quality record states what has been verified.
 | [ADR-011](adr/ADR-011-failure-families.md) | Decision | failure families of the protocol-agnostic error model (Specification ADR-001): `Unauthenticated`, `PermissionDenied`, and `Conflict`, `ResourceExhausted`, `DeadlineExceeded` under `Runtime`; `ClientSafe` for the caller's text |
 | [ADR-012](adr/ADR-012-the-error-handling-port.md) | Decision | the error-handling port of the process-level net (Specification ADR-001, decision 6): `ErrorHandling\ErrorHandler` installs it and takes reports, `ErrorHandling\Incident` carries the correlation ID |
 | [ADR-013](adr/ADR-013-the-promise-port.md) | Decision | the promise port of ARFA 1.3's Reactive level: `Async\Promise` composes with the semantics of Promises/A+, `Async\PromiseFactory` makes the first link of a chain |
-| [ADR-014](adr/ADR-014-the-rename-of-the-suffixed-logger.md) | Decision | `LoggerExtendedInterface` deprecated in 2.17.0 and renamed `ExtendedLogger` in 3.0.0 (Specification 4.8.0, E-088); its file named after it so PSR-4 loads it |
+| [ADR-014](adr/ADR-014-the-rename-of-the-suffixed-logger.md) | Decision | `LoggerExtendedInterface` deprecated in 2.17.0; superseded by ADR-015 |
+| [ADR-015](adr/ADR-015-retire-legacy-logging-contracts.md) | Accepted | retire the 16 legacy logging types in favour of PSR-3 and the logger component |
+| [ADR-016](adr/ADR-016-retire-inherited-processor-abstractions.md) | Accepted | retire five superseded processor types |
 | [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Quality record | Gate results of 2.17.4 against Specification 4.11.0 |
 | [QD-V4103-COMPLIANCE](quality/QD-V4103-COMPLIANCE.md) | Quality record | 2.17.3, reviewed against Spec 4.10.3 |
 | [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Quality record | gates against Spec 4.8.1, measured in CI |

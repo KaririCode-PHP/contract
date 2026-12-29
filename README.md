@@ -72,8 +72,8 @@ neither depends on the other.
 The boundaries:
 
 - **Contracts only.** Behaviour comes from an implementation that you install
-  or write; [Ecosystem](#ecosystem) names the KaririCode ones. The single
-  class is `BaseProcessorAttribute`, an abstract base inherited from 2.8.6.
+  or write; [Ecosystem](#ecosystem) names the KaririCode ones. Every
+  production declaration is an interface.
 - **PHP-FIG first.** Where a PSR covers the need (cache, events, logging,
   container, clock), KaririCode packages use the PSR, not a contract of their
   own ([ADR-001](docs/adr/ADR-001-scope-and-promotion.md)).
@@ -135,15 +135,11 @@ The boundaries:
 
 - **[Collections](#inherited-contracts).** Maps, sets, queues, deques, stacks,
   heaps and trees, with their ordering, search and iteration behaviours.
-- **[Processing](#inherited-contracts).** Processors, pipelines, a registry
-  and attribute metadata, and one general contract each for a sanitizer, a
-  validator, a transformer and a serializer.
-- **[Logging](#inherited-contracts).** Loggers, handlers, formatters,
-  processors and rotation. For a new logger, type against PSR-3, as the
-  KaririCode packages do.
-- **[Container model](#inherited-contracts).** The container, definition,
-  provider and compiler of 2.x, deprecated in favour of the service providers
-  above.
+- **[Processing](#inherited-contracts).** Processors, pipelines, registries,
+  builders and validators; dedicated inspection and immutable result ports
+  replace inherited attribute and mutable result abstractions.
+- **Logging.** Use PSR-3 and the logger component, not duplicate contracts.
+
 
 [All contracts](#all-contracts) lists every type with the version that added
 it.
@@ -740,32 +736,27 @@ The 3.0 collection contracts replace `getItems()`, `getMinimum()` and
 `getMaximum()` with `items()`, `minimum()` and `maximum()`. B+ tree
 order is exposed as a read-only `$order` property contract.
 
-Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too: 3.0.0
-renames it `Logging\ExtendedLogger` (ADR-014).
+The entire inherited logging family (16 types) and five superseded
+processor types are removed under [ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)
+and [ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md).
+Use PSR-3 for logging, the Inspection and Result contracts for processing,
+and component-owned implementation details. ADR-015 supersedes ADR-014.
 
 | Namespace | Purpose |
 |---|---|
 | `ImmutableValue` (root) | marker for immutable value objects |
 | `DI` | bindable container and two-phase service providers |
 | `DataStructure`, `\Behavioral`, `\Structural` | collections, maps, sets, queues, stacks, heaps, trees and their behaviours |
-| `Logging`, `\Behavioral`, `\Structural` | loggers, handlers, formatters, processors, levels, rotation |
 | `Processor`, `\Attribute` | processors, pipelines, registry, builder, results, processor attributes |
 | `Sanitizer`, `Serializer`, `Transformer`, `Validator` | single-purpose component contracts |
 
-Some inherited types break Spec V4.0 rules and stay as they are until 3.0.0,
-because fixing them would break implementers: one abstract class, two names,
-24 getters without parameters and one `toArray()`. The conformance test names
-each of them, and QD-V40-COMPLIANCE §5 lists them.
-
-Until 2.16.1, `Logging\LoggerExtendedInterface` lived in
-`LoggerExtended.php`, so Composer's PSR-4 autoloader could not load it.
-2.17.0 names the file after the type, and the type loads until 3.0.0
-renames it; type against `Logging\Logger` unless you need its three
-methods.
+The only remaining parameterless getter follows the PHP iterator protocol:
+`IterableCollection::getIterator()`. Historical 2.x deviations and signatures
+remain in the immutable snapshots and previous quality records.
 
 ## All contracts
 
-89 types in 24 namespaces; the full signatures are in SPEC-001 §3.
+68 interfaces in 20 namespaces; the full signatures are in SPEC-001 §3.
 
 | Namespace | Types | Since |
 |---|---|---|
@@ -781,11 +772,7 @@ methods.
 | `ErrorHandling` | `ErrorHandler`, `Incident` | 2.15.0 |
 | `Exception` | `ClientSafe` (2.14.0), `Configuration`, `Conflict` (2.14.0), `ContainerFailure`, `DeadlineExceeded` (2.14.0), `ExceptionInterface`, `NotFound`, `PermissionDenied` (2.14.0), `Protocol`, `ResourceExhausted` (2.14.0), `Runtime`, `Unauthenticated` (2.14.0), `Validation` | 2.11.0, 2.14.0 |
 | `Inspection` | `PropertyAttributeHandler`, `PropertyChangeApplier`, `PropertyInspector` | 2.12.0 |
-| `Logging` | `LogFormatter`, `LogHandler`, `LogLevel`, `LogProcessor`, `LogRotator`, `Logger`, `LoggerExtendedInterface`, `LoggingManager` | ≤ 2.8.6 |
-| `Logging\Behavioral` | `Configurable`, `Loggable`, `LoggerConfigurable` | ≤ 2.8.6 |
-| `Logging\Structural` | `ContextAware`, `FormatterAware`, `HandlerAware`, `LoggerAware`, `ProcessorAware` | ≤ 2.8.6 |
-| `Processor` | `ConfigurableProcessor`, `Pipeline`, `ProcessingResult`, `Processor`, `ProcessorBuilder`, `ProcessorRegistry`, `ProcessorValidator`, `ValidatableProcessor` | ≤ 2.8.6 |
-| `Processor\Attribute` | `BaseProcessorAttribute`, `CustomizableMessageAttribute`, `ProcessableAttribute` | ≤ 2.8.6 |
+| `Processor` | `ConfigurableProcessor`, `Pipeline`, `Processor`, `ProcessorBuilder`, `ProcessorRegistry`, `ProcessorValidator` | ≤ 2.8.6 |
 | `Resilience` | `CallNotPermittedException` (2.9.0), `CallPermit` (2.10.0), `CircuitBreaker` (2.9.0), `ManualCircuitBreaker` (2.10.0), `RateLimitDecision` (2.10.0), `RateLimiter` (2.10.0), `RetryPolicy` (2.10.0) | 2.9.0, 2.10.0 |
 | `Result` | `SanitizationResult`, `TransformationResult`, `ValidationError`, `ValidationResult` | 2.13.0 |
 | `Sanitizer` | `Sanitizer` | ≤ 2.8.6 |
@@ -805,16 +792,8 @@ methods.
 - No transport types: a rejection carries seconds, never an HTTP status
   (ARFA 1.3 P4); each edge maps the families to its own answers, as
   KaririCode Specification ADR-001 sets.
-- The contracts inherited from 2.8.6 keep their deviations until 3.0.0
-  ([ADR-002](docs/adr/ADR-002-release-2.9.0-on-the-2.x-line.md)):
-  `BaseProcessorAttribute` has no `#[\Override]` and names the parameter of
-  `getMessage()` `$processorName` where `CustomizableMessageAttribute`
-  names it `$validatorName`.
-- `LoggerExtendedInterface`, the last capability contract with the
-  `Interface` suffix, is deprecated in 2.17.0 and renamed `ExtendedLogger`
-  in 3.0.0 (Specification 4.8.0, E-088;
-  [ADR-014](docs/adr/ADR-014-the-rename-of-the-suffixed-logger.md)). Its
-  file is named after it since 2.17.0, so PSR-4 loads it until then.
+- The 3.0 candidate removes the obsolete logging and processor families
+  rather than maintaining duplicate abstractions (ADR-015 and ADR-016).
 - The four DI contracts deprecated in 2.11.0 (`Container`, `Definition`,
   `Compiler`, `Provider`) are removed in 3.0.0
   ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)).
@@ -909,11 +888,10 @@ tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
 documentation criteria C1–C5 and executable fenced examples with assertions
 for every public type (Specification §17);
 synchronous signatures for the ports added since 2.10.0; exception families as markers without
-members under one root; deprecations that name their removal; exactly one
+members under one root; absence of the approved retired types; exactly one
 tier on every type (Spec 4.11.0 §32.3); no static analysis baseline. Since
 Specification 4.8.0 they also check that no name contradicts its
-declaration (§18, E-089), that the suffixed logger is deprecated for its
-rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
+declaration (§18, E-089), that the retired types are absent, and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 
@@ -921,15 +899,15 @@ Previous 2.x release evidence is recorded in [QD-V4110-COMPLIANCE](docs/quality/
 
 ## Compatibility
 
-Every one of the 89 remaining types is `@api`: within 2.x, a release does not remove
+Every one of the 68 remaining interfaces is `@api`: within a major line, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
 a method to an interface (Spec 4.11.0 §32.3). `BackwardCompatibilityTest`
 checks that the 3.0 candidate changes only explicitly enumerated signatures against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
-2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. A deprecation names its replacement and the major release that
-removes it: the four DI contracts (2.11.0) and `LoggerExtendedInterface`
-(2.17.0) go in 3.0.0. Not covered: docblock prose and the inherited deviations listed
-under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
+2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. Historical 2.x APIs are retained in the existing release tags. The 3.0
+candidate removes 25 explicitly authorized types and migrates collection
+signatures; the migration ledger records pending admission and consumer
+verification. [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.
 
 ## Development

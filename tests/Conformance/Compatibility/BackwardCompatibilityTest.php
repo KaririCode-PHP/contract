@@ -58,6 +58,30 @@ final class BackwardCompatibilityTest extends TestCase
         'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.items: added to an inherited type',
     ];
 
+    private const array RETIRED_CONTRACTS = [
+        'KaririCode\\Contract\\Logging\\Behavioral\\Configurable: removed',
+        'KaririCode\\Contract\\Logging\\Behavioral\\Loggable: removed',
+        'KaririCode\\Contract\\Logging\\Behavioral\\LoggerConfigurable: removed',
+        'KaririCode\\Contract\\Logging\\LogFormatter: removed',
+        'KaririCode\\Contract\\Logging\\LogHandler: removed',
+        'KaririCode\\Contract\\Logging\\LogLevel: removed',
+        'KaririCode\\Contract\\Logging\\LogProcessor: removed',
+        'KaririCode\\Contract\\Logging\\LogRotator: removed',
+        'KaririCode\\Contract\\Logging\\Logger: removed',
+        'KaririCode\\Contract\\Logging\\LoggerExtendedInterface: removed',
+        'KaririCode\\Contract\\Logging\\LoggingManager: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\ContextAware: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\FormatterAware: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\HandlerAware: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\LoggerAware: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\ProcessorAware: removed',
+        'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute: removed',
+        'KaririCode\\Contract\\Processor\\Attribute\\CustomizableMessageAttribute: removed',
+        'KaririCode\\Contract\\Processor\\Attribute\\ProcessableAttribute: removed',
+        'KaririCode\\Contract\\Processor\\ProcessingResult: removed',
+        'KaririCode\\Contract\\Processor\\ValidatableProcessor: removed',
+    ];
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -74,7 +98,7 @@ final class BackwardCompatibilityTest extends TestCase
     {
         $differences = self::differences(self::baseline($version), self::currentTypes());
 
-        self::assertSame([...self::REMOVED_DI_CONTRACTS, ...self::COLLECTION_CHANGES], $differences, implode("\n", $differences));
+        self::assertSame([...self::REMOVED_DI_CONTRACTS, ...self::COLLECTION_CHANGES, ...self::RETIRED_CONTRACTS], $differences, implode("\n", $differences));
     }
 
     #[Test]
@@ -122,7 +146,9 @@ final class BackwardCompatibilityTest extends TestCase
                 ...array_slice(self::COLLECTION_CHANGES, 0, 7),
                 'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.addAll: added to an inherited type',
                 self::COLLECTION_CHANGES[7],
+                ...array_slice(self::RETIRED_CONTRACTS, 0, -1),
                 'KaririCode\\Contract\\Processor\\Processor.methods.process.return: "string" -> "mixed"',
+                self::RETIRED_CONTRACTS[20],
                 'KaririCode\\Contract\\Removed\\Type: removed',
             ],
             self::differences($baseline, self::currentTypes()),

@@ -8,12 +8,13 @@ Specification 4.11.0; DevKit 1.15.0.
 | Workstream | Disposition |
 |---|---|
 | ADR-005 deprecated DI contracts | Removed; historical API snapshots retained and exact removal tested |
-| ADR-014 logging rename and inherited logging API | Pending coordinated consumer migration |
+| ADR-015 (supersedes ADR-014) | All 16 logging contracts removed in the candidate; consumer migration pending |
+| ADR-016 | Five superseded processor contracts removed in the candidate; consumer migration pending |
 | ADR-002 inherited collection deviations | Collection items and B+ tree queries migrated; order exposed as a read-only property contract; consumer validation pending |
-| ADR-002 other inherited deviations | Pending; no blanket exceptions authorized |
+| ADR-002 other inherited deviations | Remaining deviations require explicit disposition; only authorized removals implemented |
 | Exception 3.x | Pending Contract 3.0 candidate validation |
 | Parser | Pending Contract ^3.0 and Exception ^3.0 integration, including competitive performance gates |
-| §32.3 collection deprecation | Compatible 2.18.0 bridge proposed in [#63](https://github.com/KaririCode-PHP/contract/pull/63); the exact candidate `2747083` passed hosted CI and local checks; admission and publication still required before 3.0 |
+| §32.3 collection deprecation | Compatible 2.18.0 bridge proposed in [#63](https://github.com/KaririCode-PHP/contract/pull/63); the exact candidate `2747083` passed hosted CI and local checks; successor `59c6106` records all approved deprecations but has 15 Psalm DeprecatedInterface findings on unchanged cross-family signatures; admission and publication remain pending |
 | Remaining consumers | Inventory, migrate in dependency order, test and admit each package; the four-library parallel workstream is recorded below |
 | G1–G6 | Not yet established for 3.0 |
 
@@ -53,6 +54,19 @@ evidence or a published dependency constraint.
 The reported Data Structure patch has not been merged into its compatibility
 release. Coordinate migration after the approved Contract version is published.
 The other three reports are promising but must be repeated against the final
-major release and their exact consumer candidates. The proposed ADR-015 and
-ADR-016 in the minor bridge are distinct architectural decisions and do not
-authorize additional public API removals until approved.
+major release and their exact consumer candidates. ADR-015 and ADR-016 were approved by the maintainer on 2026-12-29.
+The candidate removes the exact approved families; prior release history is
+preserved. No unapproved public API removal is authorized.
+
+
+## Major candidate gates after removal
+
+PHP 8.4.29 and signed DevKit 1.15.0: 284 tests and 4,049 assertions;
+PHPStan, Psalm, coding style, complexity (104 methods), specification
+checks (8/8), and algorithmic audit (68 files; zero findings) passed.
+All 68 production files declare interfaces. Infection exits nonzero
+with `No source code was executed by the test framework`: there are no
+implementation bodies left to mutate. No mutation score is asserted,
+no configuration or threshold is altered, and G1 remains blocked until
+the applicability is resolved through the official engineering workflow.
+The minor-bridge analyzer findings remain separate and unresolved.

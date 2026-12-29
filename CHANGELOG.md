@@ -15,19 +15,15 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 - Retain the original 2.x signature snapshots and assert the exact
   major-version differences.
 
-These are candidate changes, not an admitted release. The required
-prior minor-release deprecation and coordinated consumer migration
-remain release prerequisites for the collection changes (§32.3).
+- Retire all 16 inherited logging contracts (ADR-015), using PSR-3 and
+  the logger component instead of duplicate abstractions.
+- Retire five superseded processor types (ADR-016), using Inspection and
+  Result contracts and component-owned implementations.
+- Remove obsolete inherited Psalm suppressions.
 
-### Removed
-
-- Begin the 3.0 transition by removing the four DI contracts deprecated in
-  2.11.0 (ADR-005): `Compiler`, `Container`, `Definition` and `Provider`.
-  Use `DI\BindableContainer` and `DI\ServiceProvider`; compiler and
-  definition implementation details belong to the DI component.
-- Keep historical API snapshots unchanged and verify the precise breaking
-  change rather than allowing arbitrary public API differences.
-
+These are candidate changes, not an admitted release. The approved
+deprecation transition, coordinated consumer migration and admission gates
+remain explicit release prerequisites.
 
 ## [2.17.4] — 2026-12-28
 

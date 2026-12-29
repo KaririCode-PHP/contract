@@ -151,42 +151,14 @@ final class ArfaConformanceTest extends TestCase
     ];
 
     private const array INHERITED_DEVIATIONS = [
-        'not-an-interface' => [
-            'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute',
-        ],
-        // LoggerExtendedInterface is deprecated in 2.17.0 and renamed
-        // ExtendedLogger in 3.0.0 (Specification 4.8.0, E-088; ADR-014).
-        'forbidden-name' => [
-            'KaririCode\\Contract\\Logging\\LoggerExtendedInterface',
-            'KaririCode\\Contract\\Logging\\LoggingManager',
-        ],
+        'not-an-interface' => [],
+        'forbidden-name' => [],
         'zero-argument-getter' => [
             'KaririCode\\Contract\\DataStructure\\Behavioral\\IterableCollection::getIterator',
-            'KaririCode\\Contract\\Logging\\Behavioral\\Configurable::getConfig',
-            'KaririCode\\Contract\\Logging\\LogLevel::getColor',
-            'KaririCode\\Contract\\Logging\\LogLevel::getLevel',
-            'KaririCode\\Contract\\Logging\\LogLevel::getValue',
-            'KaririCode\\Contract\\Logging\\Logger::getName',
-            'KaririCode\\Contract\\Logging\\LoggerExtendedInterface::getName',
-            'KaririCode\\Contract\\Logging\\LoggingManager::getName',
-            'KaririCode\\Contract\\Logging\\Structural\\ContextAware::getContext',
-            'KaririCode\\Contract\\Logging\\Structural\\FormatterAware::getFormatter',
-            'KaririCode\\Contract\\Logging\\Structural\\HandlerAware::getHandlers',
-            'KaririCode\\Contract\\Logging\\Structural\\ProcessorAware::getProcessors',
-            'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute::getProcessors',
-            'KaririCode\\Contract\\Processor\\Attribute\\ProcessableAttribute::getProcessors',
-            'KaririCode\\Contract\\Processor\\ProcessingResult::getErrors',
-            'KaririCode\\Contract\\Processor\\ProcessingResult::getProcessedData',
-            'KaririCode\\Contract\\Processor\\ValidatableProcessor::getErrorKey',
         ],
-        'serializes-itself' => [
-            'KaririCode\\Contract\\Processor\\ProcessingResult::toArray',
-        ],
-        // 2.17.0 named the file of LoggerExtendedInterface after it, so
-        // PSR-4 loads the deprecated name until 3.0.0 renames it.
+        'serializes-itself' => [],
         'file-not-named-after-type' => [],
         'untyped-constant' => [],
-        // Specification 4.8.0 §18 (E-089): none, inherited code included.
         'contradicting-name' => [],
     ];
 
@@ -505,19 +477,36 @@ final class ArfaConformanceTest extends TestCase
         self::assertTrue(interface_exists(\KaririCode\Contract\DI\ServiceProvider::class));
     }
 
-    /**
-     * Specification 4.8.0 (E-088) holds this package to the rule without
-     * suffix too: the name is deprecated in a minor release and renamed in
-     * the next major (§32.3, ADR-014). The file is named after the type, so
-     * the deprecated name keeps loading until then.
-     */
     #[Test]
-    public function theSuffixedLoggerIsDeprecatedForItsRenameIn300(): void
+    public function approvedLegacyContractsAreRetired(): void
     {
-        $type = new ReflectionClass(\KaririCode\Contract\Logging\LoggerExtendedInterface::class);
+        $types = [
+            'KaririCode\\Contract\\Logging\\Behavioral\\Configurable',
+            'KaririCode\\Contract\\Logging\\Behavioral\\Loggable',
+            'KaririCode\\Contract\\Logging\\Behavioral\\LoggerConfigurable',
+            'KaririCode\\Contract\\Logging\\LogFormatter',
+            'KaririCode\\Contract\\Logging\\LogHandler',
+            'KaririCode\\Contract\\Logging\\LogLevel',
+            'KaririCode\\Contract\\Logging\\LogProcessor',
+            'KaririCode\\Contract\\Logging\\LogRotator',
+            'KaririCode\\Contract\\Logging\\Logger',
+            'KaririCode\\Contract\\Logging\\LoggerExtendedInterface',
+            'KaririCode\\Contract\\Logging\\LoggingManager',
+            'KaririCode\\Contract\\Logging\\Structural\\ContextAware',
+            'KaririCode\\Contract\\Logging\\Structural\\FormatterAware',
+            'KaririCode\\Contract\\Logging\\Structural\\HandlerAware',
+            'KaririCode\\Contract\\Logging\\Structural\\LoggerAware',
+            'KaririCode\\Contract\\Logging\\Structural\\ProcessorAware',
+            'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute',
+            'KaririCode\\Contract\\Processor\\Attribute\\CustomizableMessageAttribute',
+            'KaririCode\\Contract\\Processor\\Attribute\\ProcessableAttribute',
+            'KaririCode\\Contract\\Processor\\ProcessingResult',
+            'KaririCode\\Contract\\Processor\\ValidatableProcessor',
+        ];
 
-        self::assertStringContainsString('@deprecated 2.17.0 Renamed ExtendedLogger in 3.0.0', (string) $type->getDocComment());
-        self::assertSame(realpath(self::SOURCE . '/Logging/LoggerExtendedInterface.php'), $type->getFileName());
+        foreach ($types as $type) {
+            self::assertFalse(interface_exists($type) || class_exists($type), $type);
+        }
     }
 
     #[Test]
