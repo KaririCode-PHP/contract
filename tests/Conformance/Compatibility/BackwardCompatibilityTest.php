@@ -47,6 +47,17 @@ final class BackwardCompatibilityTest extends TestCase
         'KaririCode\\Contract\\DI\\Provider: removed',
     ];
 
+    private const array COLLECTION_CHANGES = [
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.properties.order: added to an inherited type',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.getMaximum: removed',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.getMinimum: removed',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.getOrder: removed',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.maximum: added to an inherited type',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.minimum: added to an inherited type',
+        'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.getItems: removed',
+        'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.items: added to an inherited type',
+    ];
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -63,7 +74,7 @@ final class BackwardCompatibilityTest extends TestCase
     {
         $differences = self::differences(self::baseline($version), self::currentTypes());
 
-        self::assertSame(self::REMOVED_DI_CONTRACTS, $differences, implode("\n", $differences));
+        self::assertSame([...self::REMOVED_DI_CONTRACTS, ...self::COLLECTION_CHANGES], $differences, implode("\n", $differences));
     }
 
     #[Test]
@@ -102,13 +113,15 @@ final class BackwardCompatibilityTest extends TestCase
         self::assertIsArray($baseline['KaririCode\\Contract\\DataStructure\\Structural\\Collection']);
 
         $baseline['KaririCode\\Contract\\Processor\\Processor']['methods']['process']['return'] = 'string';
-        unset($baseline['KaririCode\\Contract\\DataStructure\\Structural\\Collection']['methods']['getItems']);
+        unset($baseline['KaririCode\\Contract\\DataStructure\\Structural\\Collection']['methods']['addAll']);
         $baseline['KaririCode\\Contract\\Removed\\Type'] = ['kind' => 'interface'];
 
         self::assertSame(
             [
                 ...self::REMOVED_DI_CONTRACTS,
-                'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.getItems: added to an inherited type',
+                ...array_slice(self::COLLECTION_CHANGES, 0, 7),
+                'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.addAll: added to an inherited type',
+                self::COLLECTION_CHANGES[7],
                 'KaririCode\\Contract\\Processor\\Processor.methods.process.return: "string" -> "mixed"',
                 'KaririCode\\Contract\\Removed\\Type: removed',
             ],

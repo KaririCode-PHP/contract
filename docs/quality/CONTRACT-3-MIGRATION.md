@@ -9,7 +9,8 @@ Specification 4.11.0; DevKit 1.15.0.
 |---|---|
 | ADR-005 deprecated DI contracts | Removed; historical API snapshots retained and exact removal tested |
 | ADR-014 logging rename and inherited logging API | Pending coordinated consumer migration |
-| ADR-002 inherited processor, collection and other deviations | Pending; no blanket exceptions authorized |
+| ADR-002 inherited collection deviations | Collection items and B+ tree queries migrated; order exposed as a read-only property contract; consumer validation pending |
+| ADR-002 other inherited deviations | Pending; no blanket exceptions authorized |
 | Exception 3.x | Pending Contract 3.0 candidate validation |
 | Parser | Pending Contract ^3.0 and Exception ^3.0 integration, including competitive performance gates |
 | Remaining consumers | Inventory, migrate in dependency order, test and admit each package |

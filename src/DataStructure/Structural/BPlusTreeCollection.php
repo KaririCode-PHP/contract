@@ -38,9 +38,9 @@ interface BPlusTreeCollection extends Collection, Tree, Sortable
     /**
      * Retrieves the order (maximum number of children) of the B+ Tree.
      *
-     * @return int The order of the B+ Tree
+     * @var int The order of the B+ Tree
      */
-    public function getOrder(): int;
+    public int $order { get; }
 
     /**
      * Performs a range search in the B+ Tree.
@@ -57,14 +57,14 @@ interface BPlusTreeCollection extends Collection, Tree, Sortable
      *
      * @return mixed The minimum value
      */
-    public function getMinimum(): mixed;
+    public function minimum(): mixed;
 
     /**
      * Retrieves the maximum value in the B+ Tree.
      *
      * @return mixed The maximum value
      */
-    public function getMaximum(): mixed;
+    public function maximum(): mixed;
 
     /**
      * Balances the B+ Tree to maintain its properties.

@@ -736,6 +736,10 @@ the supertype brings no member (`CallNotPermittedException` gained
 `Exception\Runtime` that way). The 3.0 candidate removes the four DI contracts deprecated in 2.11.0:
 `DI\Provider`, `DI\Container`, `DI\Definition` and `DI\Compiler`. Use
 `DI\ServiceProvider` with `DI\BindableContainer`.
+The 3.0 collection contracts replace `getItems()`, `getMinimum()` and
+`getMaximum()` with `items()`, `minimum()` and `maximum()`. B+ tree
+order is exposed as a read-only `$order` property contract.
+
 Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too: 3.0.0
 renames it `Logging\ExtendedLogger` (ADR-014).
 

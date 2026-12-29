@@ -162,10 +162,6 @@ final class ArfaConformanceTest extends TestCase
         ],
         'zero-argument-getter' => [
             'KaririCode\\Contract\\DataStructure\\Behavioral\\IterableCollection::getIterator',
-            'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection::getMaximum',
-            'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection::getMinimum',
-            'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection::getOrder',
-            'KaririCode\\Contract\\DataStructure\\Structural\\Collection::getItems',
             'KaririCode\\Contract\\Logging\\Behavioral\\Configurable::getConfig',
             'KaririCode\\Contract\\Logging\\LogLevel::getColor',
             'KaririCode\\Contract\\Logging\\LogLevel::getLevel',

@@ -76,13 +76,13 @@ final class CollectionTest extends TestCase
     }
 
     #[Test]
-    public function getItemsReturnsEveryItem(): void
+    public function itemsReturnsEveryItem(): void
     {
         $mock = $this->createMock(Collection::class);
-        $mock->method('getItems')
+        $mock->method('items')
             ->willReturn(['item1', 'item2']);
 
-        $this->assertSame(['item1', 'item2'], $mock->getItems());
+        $this->assertSame(['item1', 'item2'], $mock->items());
     }
 
     #[Test]
