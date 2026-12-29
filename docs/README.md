@@ -24,6 +24,7 @@ why, and the quality record states what has been verified.
 | [ADR-015](adr/ADR-015-retire-legacy-logging-contracts.md) | Proposed decision | Retire legacy logging ports in favor of PSR-3 and logging-owned extension points |
 | [ADR-016](adr/ADR-016-retire-inherited-processor-abstractions.md) | Proposed decision | Retire inherited processor abstractions in favor of actual immutable component APIs |
 | [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Quality record | Gate results of 2.17.4 against Specification 4.11.0 |
+| [QD-V4110-CONTRACT-218](quality/QD-V4110-CONTRACT-218.md) | Candidate quality record | Pending 2.18 deprecation admission |
 | [QD-V4103-COMPLIANCE](quality/QD-V4103-COMPLIANCE.md) | Quality record | 2.17.3, reviewed against Spec 4.10.3 |
 | [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Quality record | gates against Spec 4.8.1, measured in CI |
 | [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Quality record | gates against Spec 4.6.0, measured in CI |

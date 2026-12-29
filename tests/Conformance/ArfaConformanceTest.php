@@ -548,7 +548,7 @@ final class ArfaConformanceTest extends TestCase
             $reflection = new ReflectionMethod($type, $method);
 
             self::assertStringContainsString(
-                '@deprecated 2.18.0 ' . $replacement,
+                '@deprecated 2.18.0 ' . $replacement . ' in Contract 3.0.',
                 (string) $reflection->getDocComment(),
             );
         }

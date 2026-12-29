@@ -893,7 +893,7 @@ contract it uses, so one installed version of this package serves all of them.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The 2.17.4 release record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md); the 2.18 candidate is [pending admission](docs/quality/QD-V4110-CONTRACT-218.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -929,7 +929,7 @@ rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 
-The measured results of each check are in the newest record of [docs/quality](docs/quality), [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+The admitted 2.17.4 quality record remains [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). The 2.18 deprecation candidate has a separate [pending quality record](docs/quality/QD-V4110-CONTRACT-218.md).
 
 ## Compatibility
 
