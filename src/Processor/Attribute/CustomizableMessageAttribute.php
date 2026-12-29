@@ -22,7 +22,6 @@ namespace KaririCode\Contract\Processor\Attribute;
  *
  * References: Contract ADR-002 and ADR-009.
  * @category  Processor
- * @deprecated 2.18.0 Use component-owned MessageResolver and validation error codes; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */

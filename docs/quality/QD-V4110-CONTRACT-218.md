@@ -35,19 +35,15 @@ analyzer settings, and public signatures are unchanged. This successor
 adds the requested SPEC-001 traceability and tests the complete marker
 rather than only its prefix. Those changes require their own CI result.
 
-## Approved deprecation extension (2026-12-29)
+## Closed major retirement decision (2026-12-29)
 
-ADR-015 and ADR-016 were accepted by the maintainer. The current candidate
-adds the twenty new type deprecations and revises the upgrade guidance of
-the logger interface deprecated in 2.17.0. All nine historical snapshots
-are unchanged. Local PHP 8.4.29 / DevKit 1.15.0 checks: 369 tests,
-4,272 assertions, 110 executable examples, style, PHPStan, specification,
-documentation lint and complexity passed.
+ADR-015 and ADR-016 were accepted by the maintainer. The experimental
+twenty new type deprecations resulted in fifteen Psalm DeprecatedInterface
+findings. The bridge restores the prior source declarations and the
+historical logger marker, preserves all four collection getter deprecations
+and all nine snapshots, and keeps the analyzer configuration unchanged.
 
-Psalm reports 15 DeprecatedInterface diagnostics: thirteen in the
-deprecated logging family and two on the native interface declarations
-of the deprecated BaseProcessorAttribute. No source signature was changed,
-no diagnostic was suppressed, and the configuration remains unchanged.
-G1 is FAIL for this candidate until a conforming resolution is established.
-G2, G3, G5 and G6 must still be established on the final candidate.
-No release or admission is implied.
+Specification E-102 is proposed in Specification PR #57. Its publication
+and the current consumer inventory are prerequisites to the closed
+Contract 3.0 retirement. The previously measured evidence above remains
+historical; the successor requires fresh validation and admission.

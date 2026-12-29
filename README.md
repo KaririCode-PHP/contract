@@ -737,7 +737,8 @@ the supertype brings no member (`CallNotPermittedException` gained
 `DI\Container`, `DI\Definition` and `DI\Compiler` are deprecated, for
 removal in 3.0.0; use `DI\ServiceProvider` with `DI\BindableContainer`.
 Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too;
-ADR-015 supersedes the planned rename with retirement in 3.0.0.
+ADR-015 proposes retirement in 3.0.0 under Specification E-102, pending
+publication of that erratum.
 
 ### Upgrade to Contract 3.0
 
@@ -754,7 +755,9 @@ implemented logging-owned ports. The accepted
 [ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)
 migrates five inherited processor types to the existing component
 attributes and immutable Result contracts. All legacy signatures remain
-available in the 2.18 candidate; the approved removals belong to 3.0.
+available in the 2.18 candidate, without new type deprecation markers. The
+closed 3.0 retirement requires publication of Specification E-102 and
+current consumer evidence. The collection deprecations remain in 2.18.
 The ADRs identify the replacement for each type.
 
 | Namespace | Purpose |

@@ -24,11 +24,12 @@ logging boundary; logging-specific extension points remain with their
 implementation owner. Keep the central configuration, processor and
 exception contracts.
 
-Deprecate the fifteen additional legacy logging types in a 2.x minor
-release, with the table below as the upgrade guide. Preserve signatures,
-behavior, original snapshots and the original 2.17.0 deprecation of
-`LoggerExtendedInterface`. Raise no runtime notices. After publication of the minor release, remove exactly sixteen logging types
-in Contract 3.0, update the inventory and verify consumer resolution.
+The accepted decision targets the exact sixteen legacy logging types for
+retirement in Contract 3.0 under the proposed Specification E-102. The
+2.18 bridge preserves every signature, behavior, original snapshot and
+the original 2.17.0 deprecation of `LoggerExtendedInterface`. It adds no
+new type deprecation markers. Before removal, publish E-102 and verify
+current consumers, references and the exact inventory.
 No aliases or new mutable ports are introduced.
 
 | Legacy type (Contract Logging namespace) | Migration |
@@ -50,12 +51,11 @@ These are migration alternatives, not signature-equivalent aliases.
 
 ## Engineering status
 
-All approved type deprecation markers are present in the candidate.
-The 369 functional and conformance tests pass. Psalm still reports
-13 DeprecatedInterface diagnostics on unchanged declarations inside this
-deprecated family. These findings remain visible and block admission:
-the original signatures and native interface relationships cannot be
-changed in a minor release. No analyzer configuration was changed.
+The simultaneous type deprecation experiment produced Psalm
+DeprecatedInterface findings on unchanged native relationships. The
+2.18 bridge restores the original declarations; no diagnostic is
+suppressed. E-102 must be published before the approved major retirement.
+The ordinary collection migration remains subject to §32.3.
 
 ## Consequences
 

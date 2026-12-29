@@ -18,10 +18,11 @@ collection. External consumers may exist.
 
 ## Decision
 
-Deprecate the exact five types in the 2.18 minor candidate, retaining
-their original signatures and behavior. Remove them only in Contract 3.0
-after the minor release. Keep original
-compatibility snapshots and assert the exact major delta.
+The accepted decision targets the exact five types for retirement in
+Contract 3.0 under the proposed Specification E-102. The 2.18 bridge
+retains every signature and behavior without new type deprecation markers.
+Before removal, publish E-102, verify current consumers, keep original
+compatibility snapshots, and assert the exact major delta.
 
 | Legacy type | Migration |
 |---|---|
@@ -41,16 +42,16 @@ mutable combined collector.
 
 Modernizing the unused contracts would duplicate current component APIs;
 a generic compatibility adapter has no demonstrated consumer.
-Immediate removal would skip Specification §32.3.
+Until the proposed E-102 is published, Specification §32.3 remains
+authoritative.
 
 ## Engineering status
 
-All approved type deprecation markers are present in the candidate.
-The 369 functional and conformance tests pass. Psalm still reports
-2 DeprecatedInterface diagnostics on unchanged declarations inside this
-deprecated family. These findings remain visible and block admission:
-the original signatures and native interface relationships cannot be
-changed in a minor release. No analyzer configuration was changed.
+The simultaneous type deprecation experiment produced Psalm
+DeprecatedInterface findings on unchanged native relationships. The
+2.18 bridge restores the original declarations; no diagnostic is
+suppressed. E-102 must be published before the approved major retirement.
+The ordinary collection migration remains subject to §32.3.
 
 ## Consequences
 

@@ -36,7 +36,6 @@ use KaririCode\Contract\ImmutableValue;
  *
  * References: Contract ADR-002 and ADR-009.
  * @category  Logging
- * @deprecated 2.18.0 Use constructor-injected logging-owned Formatter; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */
