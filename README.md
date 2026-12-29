@@ -728,21 +728,21 @@ assert($outcome === 'stock service down');
 
 ## Inherited contracts
 
-The 54 types of 2.8.6 and those added in 2.9.0, 2.10.0 and 2.11.0 keep
-their names, namespaces and signatures. `tests/Conformance/Compatibility` compares them
+The inherited types of 2.8.6 and subsequent releases retain their API
+except for the explicit changes in the 3.0 migration. `tests/Conformance/Compatibility` compares them
 with Reflection snapshots of the 2.8.6 dist, of the 2.9.0 and 2.10.0
-releases and of the 2.11.0 commit; any difference in an earlier type fails. A type may gain a supertype only when
+releases and of the 2.11.0 commit; any difference other than the exact authorized major-version changes fails. A type may gain a supertype only when
 the supertype brings no member (`CallNotPermittedException` gained
-`Exception\Runtime` that way). Since 2.11.0, `DI\Provider`,
-`DI\Container`, `DI\Definition` and `DI\Compiler` are deprecated, for
-removal in 3.0.0; use `DI\ServiceProvider` with `DI\BindableContainer`.
+`Exception\Runtime` that way). The 3.0 candidate removes the four DI contracts deprecated in 2.11.0:
+`DI\Provider`, `DI\Container`, `DI\Definition` and `DI\Compiler`. Use
+`DI\ServiceProvider` with `DI\BindableContainer`.
 Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too: 3.0.0
 renames it `Logging\ExtendedLogger` (ADR-014).
 
 | Namespace | Purpose |
 |---|---|
 | `ImmutableValue` (root) | marker for immutable value objects |
-| `DI` | container, definitions, providers, compiler |
+| `DI` | bindable container and two-phase service providers |
 | `DataStructure`, `\Behavioral`, `\Structural` | collections, maps, sets, queues, stacks, heaps, trees and their behaviours |
 | `Logging`, `\Behavioral`, `\Structural` | loggers, handlers, formatters, processors, levels, rotation |
 | `Processor`, `\Attribute` | processors, pipelines, registry, builder, results, processor attributes |
@@ -761,7 +761,7 @@ methods.
 
 ## All contracts
 
-93 types in 24 namespaces; the full signatures are in SPEC-001 §3.
+89 types in 24 namespaces; the full signatures are in SPEC-001 §3.
 
 | Namespace | Types | Since |
 |---|---|---|
@@ -769,7 +769,7 @@ methods.
 | `Async` | `Promise`, `PromiseFactory` | 2.16.0 |
 | `Configuration` | `ConfigProvider`, `ValueProcessor` | 2.9.0 |
 | `Context` | `ContextStorage` | 2.11.0 |
-| `DI` | `BindableContainer` (2.11.0), `Compiler` (≤ 2.8.6), `Container` (≤ 2.8.6), `Definition` (≤ 2.8.6), `Provider` (≤ 2.8.6), `ServiceProvider` (2.11.0) | 2.11.0, ≤ 2.8.6 |
+| `DI` | `BindableContainer` (2.11.0), `ServiceProvider` (2.11.0) | 2.11.0 |
 | `DataStructure` | `Deque`, `Heap`, `Map`, `Queue`, `Set`, `Stack`, `Tree` | ≤ 2.8.6 |
 | `DataStructure\Behavioral` | `Comparable`, `Countable`, `Indexable`, `IterableCollection`, `Iterator`, `Modifiable`, `Searchable`, `Sortable` | ≤ 2.8.6 |
 | `DataStructure\Structural` | `BPlusTreeCollection`, `Collection`, `Serializable` | ≤ 2.8.6 |
@@ -871,8 +871,9 @@ docs/adr/  docs/spec/  docs/quality/
 Cache and events between packages go through PSR-16 and PSR-14, not
 through this package (ADR-001).
 
-A component requires `^2.x` with the minor release that added the newest
-contract it uses, so one installed version of this package serves all of them.
+Released 2.x consumers retain their existing constraint until the 3.0
+contract and each consumer migration are admitted. The 3.0 candidate is
+not a released dependency.
 
 ## Conformance
 
@@ -912,15 +913,15 @@ rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 
-The measured results of each check are in the newest record of [docs/quality](docs/quality), [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+Previous 2.x release evidence is recorded in [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). The [3.0 migration ledger](docs/quality/CONTRACT-3-MIGRATION.md) tracks pending admission.
 
 ## Compatibility
 
-Every one of the 93 types is `@api`: within 2.x, a release does not remove
+Every one of the 89 remaining types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
 a method to an interface (Spec 4.11.0 §32.3). `BackwardCompatibilityTest`
-checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
+checks that the 3.0 candidate changes only explicitly enumerated signatures against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. A deprecation names its replacement and the major release that
 removes it: the four DI contracts (2.11.0) and `LoggerExtendedInterface`
 (2.17.0) go in 3.0.0. Not covered: docblock prose and the inherited deviations listed

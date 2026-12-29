@@ -161,9 +161,6 @@ final class ArfaConformanceTest extends TestCase
             'KaririCode\\Contract\\Logging\\LoggingManager',
         ],
         'zero-argument-getter' => [
-            'KaririCode\\Contract\\DI\\Definition::getConcrete',
-            'KaririCode\\Contract\\DI\\Definition::getParameters',
-            'KaririCode\\Contract\\DI\\Definition::getTags',
             'KaririCode\\Contract\\DataStructure\\Behavioral\\IterableCollection::getIterator',
             'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection::getMaximum',
             'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection::getMinimum',
@@ -502,19 +499,14 @@ final class ArfaConformanceTest extends TestCase
     }
 
     #[Test]
-    public function theInheritedDiContractsAreDeprecatedForRemovalIn300(): void
+    public function theInheritedDiContractsAreRemovedIn300(): void
     {
-        $deprecated = [];
-
-        foreach (self::types() as $type) {
-            if (str_starts_with($type->getName(), 'KaririCode\\Contract\\DI\\') && in_array($type->getShortName(), ['Compiler', 'Container', 'Definition', 'Provider'], true)) {
-                self::assertStringContainsString('@deprecated 2.11.0 Removed in 3.0.0', (string) $type->getDocComment(), $type->getName());
-                $deprecated[] = $type->getShortName();
-            }
+        foreach (['Compiler', 'Container', 'Definition', 'Provider'] as $name) {
+            self::assertFalse(interface_exists('KaririCode\\Contract\\DI\\' . $name));
         }
 
-        sort($deprecated);
-        self::assertSame(['Compiler', 'Container', 'Definition', 'Provider'], $deprecated);
+        self::assertTrue(interface_exists(\KaririCode\Contract\DI\BindableContainer::class));
+        self::assertTrue(interface_exists(\KaririCode\Contract\DI\ServiceProvider::class));
     }
 
     /**

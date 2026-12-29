@@ -9,11 +9,11 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Proves that every release is additive: every type of the 2.8.6, 2.9.0,
- * 2.10.0, 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1 snapshots still
- * exists with exactly the same public API.
+ * Checks the exact authorized major-version delta against the 2.8.6, 2.9.0,
+ * 2.10.0, 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1
+ * snapshots, retaining their original public API records.
  *
- * Inherited types are frozen as a whole. A new method, parameter or parent
+ * Except for the enumerated major-version changes, inherited types are frozen. A new method, parameter or parent
  * interface on an inherited interface would break its implementers, so it
  * is reported like any other difference; additions are new types only.
  *
@@ -40,6 +40,13 @@ final class BackwardCompatibilityTest extends TestCase
         '2.16.1' => ['reference' => '021b13589816d1875a963b749d2b0559704b9015', 'types' => 93],
     ];
 
+    private const array REMOVED_DI_CONTRACTS = [
+        'KaririCode\\Contract\\DI\\Compiler: removed',
+        'KaririCode\\Contract\\DI\\Container: removed',
+        'KaririCode\\Contract\\DI\\Definition: removed',
+        'KaririCode\\Contract\\DI\\Provider: removed',
+    ];
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -52,11 +59,11 @@ final class BackwardCompatibilityTest extends TestCase
 
     #[Test]
     #[DataProvider('releases')]
-    public function everyTypeOfThePreviousReleaseKeepsItsPublicApi(string $version): void
+    public function onlyTheAuthorizedMajorVersionChangesArePresent(string $version): void
     {
         $differences = self::differences(self::baseline($version), self::currentTypes());
 
-        self::assertSame([], $differences, implode("\n", $differences));
+        self::assertSame(self::REMOVED_DI_CONTRACTS, $differences, implode("\n", $differences));
     }
 
     #[Test]
@@ -92,15 +99,16 @@ final class BackwardCompatibilityTest extends TestCase
     {
         $baseline = self::baseline('2.8.6');
         self::assertIsArray($baseline['KaririCode\\Contract\\Processor\\Processor']);
-        self::assertIsArray($baseline['KaririCode\\Contract\\DI\\Container']);
+        self::assertIsArray($baseline['KaririCode\\Contract\\DataStructure\\Structural\\Collection']);
 
         $baseline['KaririCode\\Contract\\Processor\\Processor']['methods']['process']['return'] = 'string';
-        unset($baseline['KaririCode\\Contract\\DI\\Container']['methods']['alias']);
+        unset($baseline['KaririCode\\Contract\\DataStructure\\Structural\\Collection']['methods']['getItems']);
         $baseline['KaririCode\\Contract\\Removed\\Type'] = ['kind' => 'interface'];
 
         self::assertSame(
             [
-                'KaririCode\\Contract\\DI\\Container.methods.alias: added to an inherited type',
+                ...self::REMOVED_DI_CONTRACTS,
+                'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.getItems: added to an inherited type',
                 'KaririCode\\Contract\\Processor\\Processor.methods.process.return: "string" -> "mixed"',
                 'KaririCode\\Contract\\Removed\\Type: removed',
             ],

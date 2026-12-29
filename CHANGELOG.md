@@ -5,6 +5,16 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Removed
+
+- Begin the 3.0 transition by removing the four DI contracts deprecated in
+  2.11.0 (ADR-005): `Compiler`, `Container`, `Definition` and `Provider`.
+  Use `DI\BindableContainer` and `DI\ServiceProvider`; compiler and
+  definition implementation details belong to the DI component.
+- Keep historical API snapshots unchanged and verify the precise breaking
+  change rather than allowing arbitrary public API differences.
+
+
 ## [2.17.4] — 2026-12-28
 
 ### Changed

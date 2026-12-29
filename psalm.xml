@@ -11,13 +11,6 @@
         <directory name="src"/>
     </projectFiles>
     <issueHandlers>
-        <DeprecatedInterface>
-            <errorLevel type="suppress">
-                <!-- The four inherited DI contracts are deprecated together (ADR-005) and reference each other. -->
-                <file name="src/DI/Compiler.php"/>
-                <file name="src/DI/Provider.php"/>
-            </errorLevel>
-        </DeprecatedInterface>
         <MissingOverrideAttribute>
             <errorLevel type="suppress">
                 <!-- Inherited from 2.8.6 and frozen until 3.0.0 (ADR-002); the code added since 2.9.0 carries #[\Override]. -->
