@@ -13,6 +13,7 @@ Specification 4.11.0; DevKit 1.15.0.
 | ADR-002 other inherited deviations | Pending; no blanket exceptions authorized |
 | Exception 3.x | Pending Contract 3.0 candidate validation |
 | Parser | Pending Contract ^3.0 and Exception ^3.0 integration, including competitive performance gates |
+| §32.3 collection deprecation | Earlier ADR-002 names the inherited deviations but does not replace the explicit minor-release deprecation required by §32.3; verify and publish a compatible deprecation increment before 3.0 |
 | Remaining consumers | Inventory, migrate in dependency order, test and admit each package |
 | G1–G6 | Not yet established for 3.0 |
 

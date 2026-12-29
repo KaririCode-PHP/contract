@@ -5,6 +5,20 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Breaking changes (3.0 candidate)
+
+- Remove the four DI contracts deprecated in 2.11.0: `Compiler`,
+  `Container`, `Definition` and `Provider` (ADR-005).
+- Rename collection snapshot and extremum queries to `items()`,
+  `minimum()` and `maximum()`; expose B+ tree order through a read-only
+  `$order` property contract.
+- Retain the original 2.x signature snapshots and assert the exact
+  major-version differences.
+
+These are candidate changes, not an admitted release. The required
+prior minor-release deprecation and coordinated consumer migration
+remain release prerequisites for the collection changes (§32.3).
+
 ### Removed
 
 - Begin the 3.0 transition by removing the four DI contracts deprecated in
