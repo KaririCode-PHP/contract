@@ -30,7 +30,7 @@ use KaririCode\Contract\Logging\Structural\ProcessorAware;
  *
  * References: Contract ADR-014 and ADR-009 (rename at 3.0.0).
  * @category  Logging
- * @deprecated 2.17.0 Renamed ExtendedLogger in 3.0.0, the one capability contract that still carried the Interface suffix (Specification 4.8.0, E-088; ADR-014).
+ * @deprecated 2.17.0 Use ChannelConfig and LoggerFactory; removed in Contract 3.0 (ADR-015, superseding ADR-014 decisions 1–2).
  * @api
  * @see       https://kariricode.org/
  */

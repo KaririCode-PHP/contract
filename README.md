@@ -736,8 +736,8 @@ the supertype brings no member (`CallNotPermittedException` gained
 `Exception\Runtime` that way). Since 2.11.0, `DI\Provider`,
 `DI\Container`, `DI\Definition` and `DI\Compiler` are deprecated, for
 removal in 3.0.0; use `DI\ServiceProvider` with `DI\BindableContainer`.
-Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too: 3.0.0
-renames it `Logging\ExtendedLogger` (ADR-014).
+Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too;
+ADR-015 supersedes the planned rename with retirement in 3.0.0.
 
 ### Upgrade to Contract 3.0
 
@@ -748,13 +748,14 @@ fully usable. On migration to 3.0, replace `Collection::getItems()` with
 property. Implementing classes must update the corresponding signatures.
 Do not change a consumer constraint until compatible packages are available.
 
-The proposed [ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)
-records the alternative to the original logging rename plan: migrate to
-PSR-3 and the implemented logging-owned ports. It is not an approved
-change to ADR-014 until the maintainer accepts it. The proposed
+The accepted [ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)
+supersedes the original logging rename plan: migrate to PSR-3 and the
+implemented logging-owned ports. The accepted
 [ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)
-records migration from five inherited processor types to the existing
-component attributes and immutable Result contracts.
+migrates five inherited processor types to the existing component
+attributes and immutable Result contracts. All legacy signatures remain
+available in the 2.18 candidate; the approved removals belong to 3.0.
+The ADRs identify the replacement for each type.
 
 | Namespace | Purpose |
 |---|---|
@@ -773,8 +774,7 @@ each of them, and QD-V40-COMPLIANCE §5 lists them.
 Until 2.16.1, `Logging\LoggerExtendedInterface` lived in
 `LoggerExtended.php`, so Composer's PSR-4 autoloader could not load it.
 2.17.0 names the file after the type, and the type loads until 3.0.0
-renames it; type against `Logging\Logger` unless you need its three
-methods.
+retires it under ADR-015; migrate to PSR-3 and the logging-owned ports.
 
 ## All contracts
 
@@ -824,7 +824,7 @@ methods.
   `getMessage()` `$processorName` where `CustomizableMessageAttribute`
   names it `$validatorName`.
 - `LoggerExtendedInterface`, the last capability contract with the
-  `Interface` suffix, is deprecated in 2.17.0 and renamed `ExtendedLogger`
+  `Interface` suffix, is deprecated in 2.17.0 and retired under ADR-015
   in 3.0.0 (Specification 4.8.0, E-088;
   [ADR-014](docs/adr/ADR-014-the-rename-of-the-suffixed-logger.md)). Its
   file is named after it since 2.17.0, so PSR-4 loads it until then.
@@ -925,7 +925,7 @@ members under one root; deprecations that name their removal; exactly one
 tier on every type (Spec 4.11.0 §32.3); no static analysis baseline. Since
 Specification 4.8.0 they also check that no name contradicts its
 declaration (§18, E-089), that the suffixed logger is deprecated for its
-rename (E-088), and, in `tests/Conformance/TestNamesTest`, that every test
+retirement (E-088, ADR-015), and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 

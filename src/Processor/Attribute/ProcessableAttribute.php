@@ -22,6 +22,7 @@ namespace KaririCode\Contract\Processor\Attribute;
  *
  * References: Contract ADR-002 and ADR-009.
  * @category  Processor
+ * @deprecated 2.18.0 Use component-owned readonly Validate, Sanitize or Transform attributes; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */

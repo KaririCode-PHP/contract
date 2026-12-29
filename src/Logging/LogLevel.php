@@ -25,6 +25,7 @@ namespace KaririCode\Contract\Logging;
  *
  * References: Contract ADR-002; PSR-3 severity vocabulary.
  * @category  Logging
+ * @deprecated 2.18.0 Use Logging-owned LogLevel enum; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */

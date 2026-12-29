@@ -519,17 +519,51 @@ final class ArfaConformanceTest extends TestCase
 
     /**
      * Specification 4.8.0 (E-088) holds this package to the rule without
-     * suffix too: the name is deprecated in a minor release and renamed in
-     * the next major (§32.3, ADR-014). The file is named after the type, so
+     * suffix too: the name is deprecated in a minor release and retired in
+     * the next major (§32.3, ADR-015). The file is named after the type, so
      * the deprecated name keeps loading until then.
      */
     #[Test]
-    public function theSuffixedLoggerIsDeprecatedForItsRenameIn300(): void
+    public function theSuffixedLoggerIsDeprecatedForRetirementIn300(): void
     {
         $type = new ReflectionClass(\KaririCode\Contract\Logging\LoggerExtendedInterface::class);
 
-        self::assertStringContainsString('@deprecated 2.17.0 Renamed ExtendedLogger in 3.0.0', (string) $type->getDocComment());
+        self::assertStringContainsString('@deprecated 2.17.0 Use ChannelConfig and LoggerFactory; removed in Contract 3.0', (string) $type->getDocComment());
         self::assertSame(realpath(self::SOURCE . '/Logging/LoggerExtendedInterface.php'), $type->getFileName());
+    }
+
+    #[Test]
+    public function legacyTypeDeprecationsDeclareTheirReplacement(): void
+    {
+        $deprecations = [
+            \KaririCode\Contract\Logging\Behavioral\Configurable::class => 'ChannelConfig, ConfiguratorBridge and ConfigProvider',
+            \KaririCode\Contract\Logging\Behavioral\Loggable::class => 'PSR-3 LoggerInterface',
+            \KaririCode\Contract\Logging\Behavioral\LoggerConfigurable::class => 'ChannelConfig, ConfiguratorBridge and ConfigProvider',
+            \KaririCode\Contract\Logging\LogFormatter::class => 'Logging-owned Formatter and LogEntry',
+            \KaririCode\Contract\Logging\LogHandler::class => 'Logging-owned Handler and LogEntry',
+            \KaririCode\Contract\Logging\LogLevel::class => 'Logging-owned LogLevel enum',
+            \KaririCode\Contract\Logging\LogProcessor::class => 'Logging-owned Processor and LogEntry',
+            \KaririCode\Contract\Logging\LogRotator::class => 'RotatingFileHandler and RotationPolicy',
+            \KaririCode\Contract\Logging\Logger::class => 'PSR-3 LoggerInterface',
+            \KaririCode\Contract\Logging\LoggingManager::class => 'ChannelRegistry and LoggerFactory',
+            \KaririCode\Contract\Logging\Structural\ContextAware::class => 'PSR-3 context argument or immutable LogEntry',
+            \KaririCode\Contract\Logging\Structural\FormatterAware::class => 'constructor-injected logging-owned Formatter',
+            \KaririCode\Contract\Logging\Structural\HandlerAware::class => 'immutable ChannelConfig and logging-owned Handler',
+            \KaririCode\Contract\Logging\Structural\LoggerAware::class => 'constructor-injected PSR-3 LoggerInterface',
+            \KaririCode\Contract\Logging\Structural\ProcessorAware::class => 'immutable ChannelConfig and logging-owned Processor',
+            \KaririCode\Contract\Processor\Attribute\BaseProcessorAttribute::class => 'component-owned readonly Validate, Sanitize or Transform attributes',
+            \KaririCode\Contract\Processor\Attribute\CustomizableMessageAttribute::class => 'component-owned MessageResolver and validation error codes',
+            \KaririCode\Contract\Processor\Attribute\ProcessableAttribute::class => 'component-owned readonly Validate, Sanitize or Transform attributes',
+            \KaririCode\Contract\Processor\ProcessingResult::class => 'immutable Contract Result interfaces',
+            \KaririCode\Contract\Processor\ValidatableProcessor::class => 'Processor and Validator Integration ValidationProcessor',
+        ];
+
+        foreach ($deprecations as $type => $replacement) {
+            self::assertStringContainsString(
+                '@deprecated 2.18.0 Use ' . $replacement . '; removed in Contract 3.0.',
+                (string) (new ReflectionClass($type))->getDocComment(),
+            );
+        }
     }
 
     #[Test]

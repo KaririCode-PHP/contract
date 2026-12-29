@@ -1,6 +1,7 @@
 # ADR-016: Retire inherited processor abstractions
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Date:** 2026-12-29
 - **Related:** ADR-002, ADR-009, ADR-010.
 
 ## Context
@@ -19,7 +20,7 @@ collection. External consumers may exist.
 
 Deprecate the exact five types in the 2.18 minor candidate, retaining
 their original signatures and behavior. Remove them only in Contract 3.0
-after the minor release and approval of this decision. Keep original
+after the minor release. Keep original
 compatibility snapshots and assert the exact major delta.
 
 | Legacy type | Migration |
@@ -44,9 +45,12 @@ Immediate removal would skip Specification §32.3.
 
 ## Engineering status
 
-The local simultaneous-deprecation experiment produced two Psalm
-DeprecatedInterface findings in BaseProcessorAttribute. They are not
-waived; the type deprecations remain pending a conforming disposition.
+All approved type deprecation markers are present in the candidate.
+The 369 functional and conformance tests pass. Psalm still reports
+2 DeprecatedInterface diagnostics on unchanged declarations inside this
+deprecated family. These findings remain visible and block admission:
+the original signatures and native interface relationships cannot be
+changed in a minor release. No analyzer configuration was changed.
 
 ## Consequences
 

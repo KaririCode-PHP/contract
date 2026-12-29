@@ -25,6 +25,7 @@ namespace KaririCode\Contract\Logging\Behavioral;
  *
  * References: Contract ADR-002 and ADR-009.
  * @category  Logging
+ * @deprecated 2.18.0 Use ChannelConfig, ConfiguratorBridge and ConfigProvider; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */

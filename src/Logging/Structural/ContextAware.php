@@ -26,6 +26,7 @@ namespace KaririCode\Contract\Logging\Structural;
  *
  * References: Contract ADR-002; Specification §23.6.
  * @category  Logging
+ * @deprecated 2.18.0 Use PSR-3 context argument or immutable LogEntry; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */

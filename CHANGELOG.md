@@ -12,6 +12,13 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
   in favor of `minimum()`, `maximum()` and the read-only `$order`
   property in Contract 3.0.
 
+- Deprecate fifteen additional legacy logging types (ADR-015);
+  retire the already deprecated logger interface under the same decision.
+  Migrate to PSR-3 and the logging component-owned ports.
+- Deprecate five inherited processor types (ADR-016); migrate to the
+  component attributes and immutable Result contracts. See both ADRs
+  for the exact replacement of each type.
+
 The 2.18 candidate retains every existing signature and behavior;
 the replacements belong to the next major release.
 

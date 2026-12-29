@@ -29,6 +29,7 @@ namespace KaririCode\Contract\Processor;
  *
  * References: Contract ADR-002 and ADR-010.
  * @category  ProcessorPipeline
+ * @deprecated 2.18.0 Use Processor and Validator Integration ValidationProcessor; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */

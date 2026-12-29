@@ -28,6 +28,7 @@ use Psr\Log\LoggerInterface;
  *
  * References: Contract ADR-002; PSR-3 logging vocabulary; Specification §23.6.
  * @category  Logging
+ * @deprecated 2.18.0 Use PSR-3 LoggerInterface; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */

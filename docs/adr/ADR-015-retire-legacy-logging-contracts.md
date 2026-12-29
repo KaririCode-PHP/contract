@@ -1,7 +1,8 @@
 # ADR-015: Retire the legacy logging contracts in favor of PSR-3
 
-- **Status:** Proposed
-- **Supersedes:** ADR-014 decisions 1–2, upon maintainer approval.
+- **Status:** Accepted
+- **Date:** 2026-12-29
+- **Supersedes:** ADR-014 decisions 1–2, by maintainer decision of 2026-12-29.
 
 ## Context
 
@@ -26,8 +27,7 @@ exception contracts.
 Deprecate the fifteen additional legacy logging types in a 2.x minor
 release, with the table below as the upgrade guide. Preserve signatures,
 behavior, original snapshots and the original 2.17.0 deprecation of
-`LoggerExtendedInterface`. Raise no runtime notices. After approval and
-publication of the minor release, remove exactly sixteen logging types
+`LoggerExtendedInterface`. Raise no runtime notices. After publication of the minor release, remove exactly sixteen logging types
 in Contract 3.0, update the inventory and verify consumer resolution.
 No aliases or new mutable ports are introduced.
 
@@ -50,10 +50,12 @@ These are migration alternatives, not signature-equivalent aliases.
 
 ## Engineering status
 
-A local simultaneous-deprecation experiment preserved all 367 tests
-and produced 13 Psalm DeprecatedInterface findings from the mutually
-referencing legacy types. These findings are not waived. The type
-deprecations remain pending an approved conforming disposition.
+All approved type deprecation markers are present in the candidate.
+The 369 functional and conformance tests pass. Psalm still reports
+13 DeprecatedInterface diagnostics on unchanged declarations inside this
+deprecated family. These findings remain visible and block admission:
+the original signatures and native interface relationships cannot be
+changed in a minor release. No analyzer configuration was changed.
 
 ## Consequences
 

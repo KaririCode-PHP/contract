@@ -25,6 +25,7 @@ namespace KaririCode\Contract\Processor;
  *
  * References: Contract ADR-002 and ADR-010.
  * @category  Processor
+ * @deprecated 2.18.0 Use immutable Contract Result interfaces; removed in Contract 3.0.
  * @api
  * @see       https://kariricode.org/
  */
