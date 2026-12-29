@@ -739,6 +739,23 @@ removal in 3.0.0; use `DI\ServiceProvider` with `DI\BindableContainer`.
 Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too: 3.0.0
 renames it `Logging\ExtendedLogger` (ADR-014).
 
+### Upgrade to Contract 3.0
+
+In the 2.18 candidate, the collection getter names are deprecated but remain
+fully usable. On migration to 3.0, replace `Collection::getItems()` with
+`items()`; replace B+ tree `getMinimum()` and `getMaximum()` calls with
+`minimum()` and `maximum()`, and `getOrder()` with the read-only `$order`
+property. Implementing classes must update the corresponding signatures.
+Do not change a consumer constraint until compatible packages are available.
+
+The proposed [ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)
+records the alternative to the original logging rename plan: migrate to
+PSR-3 and the implemented logging-owned ports. It is not an approved
+change to ADR-014 until the maintainer accepts it. The proposed
+[ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)
+records migration from five inherited processor types to the existing
+component attributes and immutable Result contracts.
+
 | Namespace | Purpose |
 |---|---|
 | `ImmutableValue` (root) | marker for immutable value objects |

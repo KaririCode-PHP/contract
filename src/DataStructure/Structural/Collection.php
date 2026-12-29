@@ -47,6 +47,8 @@ interface Collection extends Countable, Indexable, Modifiable, Searchable
      * Returns an array containing all elements in the collection.
      *
      * @return array<array-key, mixed> The elements in the collection
+     *
+     * @deprecated 2.18.0 Use items() in Contract 3.0.
      */
     public function getItems(): array;
 }

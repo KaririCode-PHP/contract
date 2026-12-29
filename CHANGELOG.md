@@ -5,6 +5,16 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Deprecated
+
+- `Collection::getItems()` in favor of `items()` in Contract 3.0.
+- `BPlusTreeCollection::getMinimum()`, `getMaximum()` and `getOrder()`
+  in favor of `minimum()`, `maximum()` and the read-only `$order`
+  property in Contract 3.0.
+
+The 2.18 candidate retains every existing signature and behavior;
+the replacements belong to the next major release.
+
 ## [2.17.4] — 2026-12-28
 
 ### Changed
