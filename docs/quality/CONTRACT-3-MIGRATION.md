@@ -94,8 +94,8 @@ change of this list is missing and when there is any other, and
 ## What this means for a release
 
 - **A package that asks for `^2.x` stays on 2.x.** That is every repository that
-  requires this package, or `~2.17.2` in devkit, except two: exception 3.1.0 and
-  data-structure 2.2.0 accept 3.0 next to 2.x.
+  requires this package (devkit asks for `~2.17.2`), except two: exception 3.1.0
+  and data-structure 2.2.0 accept 3.0 next to 2.x.
 - **A project may receive 3.0 without asking for it**, when nothing in it asks
   for `^2.x`. If its own code uses these interfaces, it should require the major
   version that it needs.

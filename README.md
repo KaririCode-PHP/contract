@@ -771,6 +771,11 @@ ADR-015 and ADR-016 name what to use instead of each type.
 3. Require `^3.0` when every KaririCode package you install accepts it.
    Composer refuses the combination before that.
 
+Composer may also install 3.0 in a project that does not ask for it, through a
+package that accepts both versions, such as kariricode/exception 3.1. If your
+own code uses these contracts, require the major version it needs in your
+`composer.json`.
+
 ## All contracts
 
 68 interfaces in 20 namespaces; the full signatures are in SPEC-001 §3.
