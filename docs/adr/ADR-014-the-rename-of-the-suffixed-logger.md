@@ -1,6 +1,6 @@
 # ADR-014: The rename of the suffixed logger contract
 
-- **Status:** Accepted
+- **Status:** Accepted; decisions 1 and 2 superseded by ADR-015
 - **Date:** 2026-12-17
 - **Component:** kariricode/contract 2.17.0
 - **Authors:** Walmir Silva <walmir.silva@kariricode.org>
@@ -83,3 +83,11 @@ Two facts shape the release that deprecates it:
 - ADR-002 (the 2.x line and its inherited code), ADR-003 (names without
   suffix), ADR-009 (the compatibility promise).
 - PHP-FIG, PSR-4: Autoloader.
+
+## Amendment — 2026-12-29 (2.18.0)
+
+ADR-015 removes `LoggerExtendedInterface` in 3.0.0 with the rest of the
+`Logging` namespace, so no `ExtendedLogger` takes its place. Decision 3 stands:
+the type loads until then. Since 2.18.0 the deprecation tag names the removal,
+and the test of decision 4 is `theSuffixedLoggerIsDeprecatedForRetirementIn300`;
+3.0.0 drops that test with the type.

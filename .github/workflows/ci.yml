@@ -1,4 +1,4 @@
-# Quality gates of the KaririCode Specification 4.8 (§13.3, §17.3, §29, §32),
+# Quality gates of the KaririCode Specification 4.12 (§13.3, §17.3, §29, §32),
 # run through KaririCode Devkit with the root configs (ADR-008). Actions are
 # pinned by commit SHA, with the release they resolve to in a comment; kcode
 # is pinned by version and SHA-256, and devkit.lock pins the tools it
