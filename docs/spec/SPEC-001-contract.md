@@ -1,10 +1,10 @@
-# SPEC-001: kariricode/contract 2.17.4
+# SPEC-001: kariricode/contract 3.0 candidate
 
 | Field | Value |
 |---|---|
-| Status | Accepted; the measured results of each release are in `docs/quality/` |
+| Status | Candidate; admission pending. Historical measured results of released versions are in `docs/quality/` |
 | Date | 2026-09-30 |
-| Component | kariricode/contract 2.17.4 |
+| Component | kariricode/contract 3.0 candidate; previous published release 2.17.4 |
 | Authors | Walmir Silva <walmir.silva@kariricode.org> |
 | Standards | ARFA 1.3 (level 1); KaririCode Specification 4.11.0 (the rules of §10 began as the Code Quality Directive V4.0) |
 | Error codes | none: the package declares interfaces and throws nothing |

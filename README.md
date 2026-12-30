@@ -150,9 +150,13 @@ it.
 
 ## Installation
 
+The currently published 2.x release remains installable with:
+
 ```bash
 composer require kariricode/contract:^2.17
 ```
+
+For the 3.0 candidate documented here, use `composer require kariricode/contract:^3.0` only after the signed 3.0 release is published. This candidate is not a published Composer dependency.
 
 PHP 8.4 is the minimum since 2.9.0, because interfaces declare properties.
 Projects on PHP 8.3 keep resolving 2.8.x within the same `^2.x`
@@ -860,7 +864,7 @@ not a released dependency.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md) record belongs to the published 2.17.4 release. The 3.0 candidate is being evaluated under the applicable Specification 4.11.1 erratum E-102; neither the historical record nor the declaration-only evidence establishes its admission.
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -930,8 +934,8 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Documentation
 
-- [SPEC-001: kariricode/contract 2.17.4](docs/spec/SPEC-001-contract.md)
-- [Architecture decision records](docs/adr) (14)
+- [SPEC-001: kariricode/contract 3.0 candidate](docs/spec/SPEC-001-contract.md)
+- [Architecture decision records](docs/adr) (16)
 - [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md): quality record of 2.17.3
 - [QD-V480 Compliance — kariricode/contract 2.17.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460 Compliance — kariricode/contract 2.16.1, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)
