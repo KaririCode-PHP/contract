@@ -819,7 +819,7 @@ ADR-015 and ADR-016 name what to use instead of each type.
 ```text
 src/<Namespace>/<Type>.php          one interface per file, PSR-4
 tests/Unit/                         minimal implementations of each new interface
-tests/Unit/Inherited/<namespace>/   the tests inherited from 2.8.6, frozen
+tests/Unit/Inherited/<namespace>/   the tests inherited from 2.8.6, with their assertions unchanged
 tests/Conformance/                  ARFA 1.3 and the rules of §29.2, §30 and §31
 tests/Conformance/Compatibility/    the API snapshots and the comparison test
 docs/adr/  docs/spec/  docs/quality/

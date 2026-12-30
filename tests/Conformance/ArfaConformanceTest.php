@@ -16,9 +16,8 @@ use ReflectionMethod;
  * the rules of §29.2 as of Specification 4.8.0.
  *
  * Every rule runs over the whole src/ tree and must find exactly the
- * deviations named in INHERITED_DEVIATIONS: code frozen since 2.8.6 by the
- * 2.x compatibility promise (ADR-002), each one a 3.0.0 item of
- * docs/quality/QD-V40-COMPLIANCE.md. A new violation anywhere fails, and so
+ * deviation named in INHERITED_DEVIATIONS: getIterator(), the name of PHP's
+ * own IteratorAggregate. A new violation anywhere fails, and so
  * does a listed deviation that no longer exists. The namespaces added since
  * 2.9.0 have no exceptions, and the 2.10.0 resilience ports must document
  * the E-005 criteria. All public types document C1–C5. TestNamesTest checks how the tests are named (§19.8).
