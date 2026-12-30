@@ -1,4 +1,4 @@
-# Quality gates of the KaririCode Specification 4.12 (§13.3, §17.3, §29, §32),
+# Quality gates of the KaririCode Specification 4.12 (§13.3, §17.3, §19.4, §29, §32),
 # run through KaririCode Devkit with the root configs (ADR-008). Actions are
 # pinned by commit SHA, with the release they resolve to in a comment; kcode
 # is pinned by version and SHA-256, and devkit.lock pins the tools it
@@ -34,6 +34,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The commit under review and not its merge with main: the E-102 evidence names it.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
@@ -49,15 +51,18 @@ jobs:
 
       - name: Install kcode ${{ env.KCODE_VERSION }}, checksum verified
         run: |
-          curl --retry 3 --retry-all-errors --retry-max-time 60 --connect-timeout 10 --max-time 30 -fsSLo kcode.phar "https://github.com/KaririCode-PHP/devkit/releases/download/v${KCODE_VERSION}/kcode.phar"
-          echo "${KCODE_SHA256}  kcode.phar" | sha256sum -c -
-          sudo install -m 0755 kcode.phar /usr/local/bin/kcode
+          phar="${RUNNER_TEMP}/kcode.phar"
+          curl --retry 3 --retry-all-errors --retry-max-time 60 --connect-timeout 10 --max-time 30 -fsSLo "$phar" "https://github.com/KaririCode-PHP/devkit/releases/download/v${KCODE_VERSION}/kcode.phar"
+          printf '%s  %s\n' "$KCODE_SHA256" "$phar" | sha256sum -c -
+          sudo install -m 0755 "$phar" /usr/local/bin/kcode
 
       - name: Install the toolchain pinned in devkit.php
         run: kcode init
 
-      - name: Style, PHPStan max, Psalm 1, complexity, all test suites, mutation
-        run: composer check
+      - name: Style and complexity
+        run: |
+          composer cs-check
+          composer complexity
 
       - name: The configuration the KaririCode Specification asks for
         run: kcode --no-docker spec:check
@@ -78,6 +83,21 @@ jobs:
         with:
           name: sbom
           path: sbom.cdx.json
+
+      # E-102 (Spec §19.4) is confined to Contract 3.0.0. This step runs the
+      # tests, PHPStan, Psalm and Infection, and fails when one of the first
+      # three fails or when a file of src/ holds anything but an interface.
+      # It keeps Infection's own result and reports no mutation score.
+      - name: Collect and verify declaration-only applicability evidence
+        run: |
+          bash tools/contract3-e102/collect-ci.sh /usr/local/bin/kcode
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: contract3-e102-evidence
+          path: build/contract3-e102/
+          if-no-files-found: warn
 
   dependency-review:
     name: Dependency review

@@ -9,11 +9,11 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Proves that every release is additive: every type of the 2.8.6, 2.9.0,
- * 2.10.0, 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1 snapshots still
- * exists with exactly the same public API.
+ * Checks the exact authorized major-version delta against the 2.8.6, 2.9.0,
+ * 2.10.0, 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1
+ * snapshots, retaining their original public API records.
  *
- * Inherited types are frozen as a whole. A new method, parameter or parent
+ * Except for the enumerated major-version changes, inherited types are frozen. A new method, parameter or parent
  * interface on an inherited interface would break its implementers, so it
  * is reported like any other difference; additions are new types only.
  *
@@ -40,6 +40,48 @@ final class BackwardCompatibilityTest extends TestCase
         '2.16.1' => ['reference' => '021b13589816d1875a963b749d2b0559704b9015', 'types' => 93],
     ];
 
+    private const array REMOVED_DI_CONTRACTS = [
+        'KaririCode\\Contract\\DI\\Compiler: removed',
+        'KaririCode\\Contract\\DI\\Container: removed',
+        'KaririCode\\Contract\\DI\\Definition: removed',
+        'KaririCode\\Contract\\DI\\Provider: removed',
+    ];
+
+    private const array COLLECTION_CHANGES = [
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.properties.order: added to an inherited type',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.getMaximum: removed',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.getMinimum: removed',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.getOrder: removed',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.maximum: added to an inherited type',
+        'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection.methods.minimum: added to an inherited type',
+        'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.getItems: removed',
+        'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.items: added to an inherited type',
+    ];
+
+    private const array RETIRED_CONTRACTS = [
+        'KaririCode\\Contract\\Logging\\Behavioral\\Configurable: removed',
+        'KaririCode\\Contract\\Logging\\Behavioral\\Loggable: removed',
+        'KaririCode\\Contract\\Logging\\Behavioral\\LoggerConfigurable: removed',
+        'KaririCode\\Contract\\Logging\\LogFormatter: removed',
+        'KaririCode\\Contract\\Logging\\LogHandler: removed',
+        'KaririCode\\Contract\\Logging\\LogLevel: removed',
+        'KaririCode\\Contract\\Logging\\LogProcessor: removed',
+        'KaririCode\\Contract\\Logging\\LogRotator: removed',
+        'KaririCode\\Contract\\Logging\\Logger: removed',
+        'KaririCode\\Contract\\Logging\\LoggerExtendedInterface: removed',
+        'KaririCode\\Contract\\Logging\\LoggingManager: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\ContextAware: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\FormatterAware: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\HandlerAware: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\LoggerAware: removed',
+        'KaririCode\\Contract\\Logging\\Structural\\ProcessorAware: removed',
+        'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute: removed',
+        'KaririCode\\Contract\\Processor\\Attribute\\CustomizableMessageAttribute: removed',
+        'KaririCode\\Contract\\Processor\\Attribute\\ProcessableAttribute: removed',
+        'KaririCode\\Contract\\Processor\\ProcessingResult: removed',
+        'KaririCode\\Contract\\Processor\\ValidatableProcessor: removed',
+    ];
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -52,11 +94,32 @@ final class BackwardCompatibilityTest extends TestCase
 
     #[Test]
     #[DataProvider('releases')]
-    public function everyTypeOfThePreviousReleaseKeepsItsPublicApi(string $version): void
+    public function onlyTheAuthorizedMajorVersionChangesArePresent(string $version): void
     {
         $differences = self::differences(self::baseline($version), self::currentTypes());
 
-        self::assertSame([], $differences, implode("\n", $differences));
+        self::assertSame([...self::REMOVED_DI_CONTRACTS, ...self::COLLECTION_CHANGES, ...self::RETIRED_CONTRACTS], $differences, implode("\n", $differences));
+    }
+
+    #[Test]
+    public function aRenamedQueryKeepsTheSignatureOfItsPredecessor(): void
+    {
+        $namespace = 'KaririCode\\Contract\\DataStructure\\Structural\\';
+        $renamed = [
+            ['Collection', 'getItems', 'items'],
+            ['BPlusTreeCollection', 'getMinimum', 'minimum'],
+            ['BPlusTreeCollection', 'getMaximum', 'maximum'],
+        ];
+        $before = self::baseline('2.16.1');
+        $after = self::currentTypes();
+
+        foreach ($renamed as [$type, $old, $new]) {
+            self::assertSame($before[$namespace . $type]['methods'][$old], $after[$namespace . $type]['methods'][$new], $type . '::' . $new);
+        }
+
+        $order = $after[$namespace . 'BPlusTreeCollection']['properties']['order'];
+        self::assertSame($before[$namespace . 'BPlusTreeCollection']['methods']['getOrder']['return'], $order['type']);
+        self::assertSame(['get'], $order['hooks'], 'read-only: the property has no set hook');
     }
 
     #[Test]
@@ -92,16 +155,21 @@ final class BackwardCompatibilityTest extends TestCase
     {
         $baseline = self::baseline('2.8.6');
         self::assertIsArray($baseline['KaririCode\\Contract\\Processor\\Processor']);
-        self::assertIsArray($baseline['KaririCode\\Contract\\DI\\Container']);
+        self::assertIsArray($baseline['KaririCode\\Contract\\DataStructure\\Structural\\Collection']);
 
         $baseline['KaririCode\\Contract\\Processor\\Processor']['methods']['process']['return'] = 'string';
-        unset($baseline['KaririCode\\Contract\\DI\\Container']['methods']['alias']);
+        unset($baseline['KaririCode\\Contract\\DataStructure\\Structural\\Collection']['methods']['addAll']);
         $baseline['KaririCode\\Contract\\Removed\\Type'] = ['kind' => 'interface'];
 
         self::assertSame(
             [
-                'KaririCode\\Contract\\DI\\Container.methods.alias: added to an inherited type',
+                ...self::REMOVED_DI_CONTRACTS,
+                ...array_slice(self::COLLECTION_CHANGES, 0, 7),
+                'KaririCode\\Contract\\DataStructure\\Structural\\Collection.methods.addAll: added to an inherited type',
+                self::COLLECTION_CHANGES[7],
+                ...array_slice(self::RETIRED_CONTRACTS, 0, -1),
                 'KaririCode\\Contract\\Processor\\Processor.methods.process.return: "string" -> "mixed"',
+                self::RETIRED_CONTRACTS[20],
                 'KaririCode\\Contract\\Removed\\Type: removed',
             ],
             self::differences($baseline, self::currentTypes()),

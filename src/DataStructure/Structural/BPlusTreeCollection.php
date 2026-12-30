@@ -38,11 +38,9 @@ interface BPlusTreeCollection extends Collection, Tree, Sortable
     /**
      * Retrieves the order (maximum number of children) of the B+ Tree.
      *
-     * @return int The order of the B+ Tree
-     *
-     * @deprecated 2.18.0 Use the read-only $order property in Contract 3.0.
+     * @var int The order of the B+ Tree
      */
-    public function getOrder(): int;
+    public int $order { get; }
 
     /**
      * Performs a range search in the B+ Tree.
@@ -58,19 +56,15 @@ interface BPlusTreeCollection extends Collection, Tree, Sortable
      * Retrieves the minimum value in the B+ Tree.
      *
      * @return mixed The minimum value
-     *
-     * @deprecated 2.18.0 Use minimum() in Contract 3.0.
      */
-    public function getMinimum(): mixed;
+    public function minimum(): mixed;
 
     /**
      * Retrieves the maximum value in the B+ Tree.
      *
      * @return mixed The maximum value
-     *
-     * @deprecated 2.18.0 Use maximum() in Contract 3.0.
      */
-    public function getMaximum(): mixed;
+    public function maximum(): mixed;
 
     /**
      * Balances the B+ Tree to maintain its properties.

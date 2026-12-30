@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\Contract\Tests\Documentation\Fixture;
 
 use KaririCode\Contract\Processor\ConfigurableProcessor;
-use KaririCode\Contract\Processor\ValidatableProcessor;
 
 /** Minimal in-memory documentation fixture; not a production adapter. */
-final class TrimFixture implements ConfigurableProcessor, ValidatableProcessor
+final class TrimFixture implements ConfigurableProcessor
 {
     private bool $valid = true;
     private int $minimum = 1;
@@ -29,19 +28,8 @@ final class TrimFixture implements ConfigurableProcessor, ValidatableProcessor
         $this->valid = strlen($output) >= $this->minimum;
         return $output;
     }
-    #[\Override]
-    public function reset(): void
-    {
-        $this->valid = true;
-    }
-    #[\Override]
-    public function isValid(): bool
+    public function valid(): bool
     {
         return $this->valid;
-    }
-    #[\Override]
-    public function getErrorKey(): ?string
-    {
-        return $this->valid ? null : 'required';
     }
 }

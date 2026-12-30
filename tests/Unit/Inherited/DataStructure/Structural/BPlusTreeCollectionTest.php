@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Tests\Contract\DataStructure\Structural;
 
 use KaririCode\Contract\DataStructure\Structural\BPlusTreeCollection;
+use KaririCode\Contract\Tests\Documentation\Fixture\TreeFixture;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -76,23 +77,21 @@ final class BPlusTreeCollectionTest extends TestCase
     }
 
     #[Test]
-    public function getItemsReturnsEveryItem(): void
+    public function itemsReturnsEveryItem(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
-        $mock->method('getItems')
+        $mock->method('items')
             ->willReturn(['item1', 'item2']);
 
-        $this->assertSame(['item1', 'item2'], $mock->getItems());
+        $this->assertSame(['item1', 'item2'], $mock->items());
     }
 
     #[Test]
-    public function getOrderReturnsTheOrderOfTheTree(): void
+    public function orderExposesTheOrderOfTheTree(): void
     {
-        $mock = $this->createMock(BPlusTreeCollection::class);
-        $mock->method('getOrder')
-            ->willReturn(4);
+        $tree = new TreeFixture();
 
-        $this->assertSame(4, $mock->getOrder());
+        $this->assertSame(4, $tree->order);
     }
 
     #[Test]
@@ -107,23 +106,23 @@ final class BPlusTreeCollectionTest extends TestCase
     }
 
     #[Test]
-    public function getMinimumReturnsTheSmallestElement(): void
+    public function minimumReturnsTheSmallestElement(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
-        $mock->method('getMinimum')
+        $mock->method('minimum')
             ->willReturn(1);
 
-        $this->assertSame(1, $mock->getMinimum());
+        $this->assertSame(1, $mock->minimum());
     }
 
     #[Test]
-    public function getMaximumReturnsTheLargestElement(): void
+    public function maximumReturnsTheLargestElement(): void
     {
         $mock = $this->createMock(BPlusTreeCollection::class);
-        $mock->method('getMaximum')
+        $mock->method('maximum')
             ->willReturn(100);
 
-        $this->assertSame(100, $mock->getMaximum());
+        $this->assertSame(100, $mock->maximum());
     }
 
     #[Test]

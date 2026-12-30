@@ -67,12 +67,12 @@ final class ListFixture implements Collection, Sortable, IterableCollection, \It
     #[\Override]
     public function addAll(Collection $collection): void
     {
-        foreach ($collection->getItems() as $value) {
+        foreach ($collection->items() as $value) {
             $this->add($value);
         }
     }
     #[\Override]
-    public function getItems(): array
+    public function items(): array
     {
         return $this->items;
     }

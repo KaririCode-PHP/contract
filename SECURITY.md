@@ -17,6 +17,7 @@ applicable law. This policy is not permission to test any system.
 
 | Version | Supported |
 |---|---|
+| 3.x (PHP 8.4) | yes |
 | 2.x (PHP 8.4) | yes |
 | 2.8.x (PHP 8.3) | no: superseded by 2.9.0 and later |
 
@@ -30,8 +31,8 @@ behaviour, and a minimal synthetic reproduction.
 
 ## Scope
 
-The package holds interfaces and one abstract attribute class: it runs no
-I/O, keeps no state and has no runtime dependency. Its security properties
+The package holds interfaces only: it runs no I/O, keeps no state and has no
+runtime dependency. Its security properties
 are the ones its contracts state for their implementations, so a contract
 whose wording leads implementations into an unsafe design is in scope.
 Flaws of an implementation belong to the component that implements it.
@@ -42,7 +43,7 @@ The assets are stable, unambiguous public signatures, the meaning of
 security-relevant interfaces, and the integrity of the distributed package.
 The actors are the author, downstream implementers and callers, CI providers,
 and untrusted inputs received by downstream implementations. The package
-boundary ends at its types and attribute metadata; authenticating requests,
+boundary ends at its types; authenticating requests,
 executing authorization, reading external input and storing secrets are
 outside this boundary. The following are design threats, not confirmed
 exploits.
@@ -54,7 +55,7 @@ exploits.
 | Information disclosure between fibers or successive requests | The context contract requires isolation and clearing; fixtures exercise both | A shared instance in a nonconforming implementation could retain data | Downstream access control; not claimed here |
 | Information disclosure through an internal exception | Failure families and `Exception\ClientSafe` keep the client-facing text separate from the internal error; reference edge fixtures reject unsafe text even for a server fault implementing `ClientSafe` | Each real protocol edge must implement safe rendering, logging and redaction | 16.5.1 (level 2), partial contract evidence only |
 | Supply-chain tampering | No runtime dependency beyond PHP; committed toolchain lock, scanned source, authenticated release tags | Compromised author credentials, PHP or distribution infrastructure require separate controls | Supply-chain controls, Specification §32 |
-| Denial of service or misuse of processor attributes | The abstract attribute records metadata without running processors, accepts no network inputs and excludes null and false entries | A downstream processor can perform unbounded work or misuse metadata; the implementation owns validation and execution limits | Downstream resource controls; not claimed here |
+| Denial of service through a processor or the metadata of its attributes | The package runs no processor and declares no attribute; since 3.0.0 each component owns its attributes (ADR-016) | A downstream processor can perform unbounded work or misuse metadata; the implementation owns validation and execution limits | Downstream resource controls; not claimed here |
 
 ## ASVS 5.0 and verification
 

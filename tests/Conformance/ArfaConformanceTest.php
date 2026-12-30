@@ -16,9 +16,8 @@ use ReflectionMethod;
  * the rules of §29.2 as of Specification 4.8.0.
  *
  * Every rule runs over the whole src/ tree and must find exactly the
- * deviations named in INHERITED_DEVIATIONS: code frozen since 2.8.6 by the
- * 2.x compatibility promise (ADR-002), each one a 3.0.0 item of
- * docs/quality/QD-V40-COMPLIANCE.md. A new violation anywhere fails, and so
+ * deviation named in INHERITED_DEVIATIONS: getIterator(), the name of PHP's
+ * own IteratorAggregate. A new violation anywhere fails, and so
  * does a listed deviation that no longer exists. The namespaces added since
  * 2.9.0 have no exceptions, and the 2.10.0 resilience ports must document
  * the E-005 criteria. All public types document C1–C5. TestNamesTest checks how the tests are named (§19.8).
@@ -151,49 +150,14 @@ final class ArfaConformanceTest extends TestCase
     ];
 
     private const array INHERITED_DEVIATIONS = [
-        'not-an-interface' => [
-            'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute',
-        ],
-        // LoggerExtendedInterface is deprecated in 2.17.0 and removed in
-        // 3.0.0 (Specification 4.11.1 §32.4, E-102; ADR-015).
-        'forbidden-name' => [
-            'KaririCode\\Contract\\Logging\\LoggerExtendedInterface',
-            'KaririCode\\Contract\\Logging\\LoggingManager',
-        ],
+        'not-an-interface' => [],
+        'forbidden-name' => [],
         'zero-argument-getter' => [
-            'KaririCode\\Contract\\DI\\Definition::getConcrete',
-            'KaririCode\\Contract\\DI\\Definition::getParameters',
-            'KaririCode\\Contract\\DI\\Definition::getTags',
             'KaririCode\\Contract\\DataStructure\\Behavioral\\IterableCollection::getIterator',
-            'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection::getMaximum',
-            'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection::getMinimum',
-            'KaririCode\\Contract\\DataStructure\\Structural\\BPlusTreeCollection::getOrder',
-            'KaririCode\\Contract\\DataStructure\\Structural\\Collection::getItems',
-            'KaririCode\\Contract\\Logging\\Behavioral\\Configurable::getConfig',
-            'KaririCode\\Contract\\Logging\\LogLevel::getColor',
-            'KaririCode\\Contract\\Logging\\LogLevel::getLevel',
-            'KaririCode\\Contract\\Logging\\LogLevel::getValue',
-            'KaririCode\\Contract\\Logging\\Logger::getName',
-            'KaririCode\\Contract\\Logging\\LoggerExtendedInterface::getName',
-            'KaririCode\\Contract\\Logging\\LoggingManager::getName',
-            'KaririCode\\Contract\\Logging\\Structural\\ContextAware::getContext',
-            'KaririCode\\Contract\\Logging\\Structural\\FormatterAware::getFormatter',
-            'KaririCode\\Contract\\Logging\\Structural\\HandlerAware::getHandlers',
-            'KaririCode\\Contract\\Logging\\Structural\\ProcessorAware::getProcessors',
-            'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute::getProcessors',
-            'KaririCode\\Contract\\Processor\\Attribute\\ProcessableAttribute::getProcessors',
-            'KaririCode\\Contract\\Processor\\ProcessingResult::getErrors',
-            'KaririCode\\Contract\\Processor\\ProcessingResult::getProcessedData',
-            'KaririCode\\Contract\\Processor\\ValidatableProcessor::getErrorKey',
         ],
-        'serializes-itself' => [
-            'KaririCode\\Contract\\Processor\\ProcessingResult::toArray',
-        ],
-        // 2.17.0 named the file of LoggerExtendedInterface after it, so
-        // PSR-4 loads the deprecated name until 3.0.0 removes it.
+        'serializes-itself' => [],
         'file-not-named-after-type' => [],
         'untyped-constant' => [],
-        // Specification 4.8.0 §18 (E-089): none, inherited code included.
         'contradicting-name' => [],
     ];
 
@@ -502,57 +466,45 @@ final class ArfaConformanceTest extends TestCase
     }
 
     #[Test]
-    public function theInheritedDiContractsAreDeprecatedForRemovalIn300(): void
+    public function theInheritedDiContractsAreRemovedIn300(): void
     {
-        $deprecated = [];
-
-        foreach (self::types() as $type) {
-            if (str_starts_with($type->getName(), 'KaririCode\\Contract\\DI\\') && in_array($type->getShortName(), ['Compiler', 'Container', 'Definition', 'Provider'], true)) {
-                self::assertStringContainsString('@deprecated 2.11.0 Removed in 3.0.0', (string) $type->getDocComment(), $type->getName());
-                $deprecated[] = $type->getShortName();
-            }
+        foreach (['Compiler', 'Container', 'Definition', 'Provider'] as $name) {
+            self::assertFalse(interface_exists('KaririCode\\Contract\\DI\\' . $name));
         }
 
-        sort($deprecated);
-        self::assertSame(['Compiler', 'Container', 'Definition', 'Provider'], $deprecated);
-    }
-
-    /**
-     * Specification 4.8.0 (E-088) holds this package to the rule without
-     * suffix too. The suffixed name is deprecated in 2.17.0, and 3.0.0
-     * removes it with the other logging contracts (Specification 4.11.1
-     * §32.4, E-102; ADR-015). The file is named after the type, so the
-     * deprecated name keeps loading until then.
-     */
-    #[Test]
-    public function theSuffixedLoggerIsDeprecatedForRetirementIn300(): void
-    {
-        $type = new ReflectionClass(\KaririCode\Contract\Logging\LoggerExtendedInterface::class);
-
-        self::assertStringContainsString('@deprecated 2.17.0 Use Psr\Log\LoggerInterface', (string) $type->getDocComment());
-        self::assertStringContainsString('Removed in Contract 3.0.0 (Specification E-102; ADR-015).', (string) $type->getDocComment());
-        self::assertSame(realpath(self::SOURCE . '/Logging/LoggerExtendedInterface.php'), $type->getFileName());
+        self::assertTrue(interface_exists(\KaririCode\Contract\DI\BindableContainer::class));
+        self::assertTrue(interface_exists(\KaririCode\Contract\DI\ServiceProvider::class));
     }
 
     #[Test]
-    public function collectionGettersDeclareTheNextMajorMigration(): void
+    public function approvedLegacyContractsAreRetired(): void
     {
-        $collection = \KaririCode\Contract\DataStructure\Structural\Collection::class;
-        $tree = \KaririCode\Contract\DataStructure\Structural\BPlusTreeCollection::class;
-        $deprecations = [
-            [$collection, 'getItems', 'Use items()'],
-            [$tree, 'getMinimum', 'Use minimum()'],
-            [$tree, 'getMaximum', 'Use maximum()'],
-            [$tree, 'getOrder', 'Use the read-only $order property'],
+        $types = [
+            'KaririCode\\Contract\\Logging\\Behavioral\\Configurable',
+            'KaririCode\\Contract\\Logging\\Behavioral\\Loggable',
+            'KaririCode\\Contract\\Logging\\Behavioral\\LoggerConfigurable',
+            'KaririCode\\Contract\\Logging\\LogFormatter',
+            'KaririCode\\Contract\\Logging\\LogHandler',
+            'KaririCode\\Contract\\Logging\\LogLevel',
+            'KaririCode\\Contract\\Logging\\LogProcessor',
+            'KaririCode\\Contract\\Logging\\LogRotator',
+            'KaririCode\\Contract\\Logging\\Logger',
+            'KaririCode\\Contract\\Logging\\LoggerExtendedInterface',
+            'KaririCode\\Contract\\Logging\\LoggingManager',
+            'KaririCode\\Contract\\Logging\\Structural\\ContextAware',
+            'KaririCode\\Contract\\Logging\\Structural\\FormatterAware',
+            'KaririCode\\Contract\\Logging\\Structural\\HandlerAware',
+            'KaririCode\\Contract\\Logging\\Structural\\LoggerAware',
+            'KaririCode\\Contract\\Logging\\Structural\\ProcessorAware',
+            'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute',
+            'KaririCode\\Contract\\Processor\\Attribute\\CustomizableMessageAttribute',
+            'KaririCode\\Contract\\Processor\\Attribute\\ProcessableAttribute',
+            'KaririCode\\Contract\\Processor\\ProcessingResult',
+            'KaririCode\\Contract\\Processor\\ValidatableProcessor',
         ];
 
-        foreach ($deprecations as [$type, $method, $replacement]) {
-            $reflection = new ReflectionMethod($type, $method);
-
-            self::assertStringContainsString(
-                '@deprecated 2.18.0 ' . $replacement . ' in Contract 3.0.',
-                (string) $reflection->getDocComment(),
-            );
+        foreach ($types as $type) {
+            self::assertFalse(interface_exists($type) || class_exists($type), $type);
         }
     }
 
@@ -610,9 +562,8 @@ final class ArfaConformanceTest extends TestCase
     #[Test]
     public function staticAnalysisRunsWithoutBaselines(): void
     {
-        // Spec 4.5.0 §29.1: PHPStan at level max and Psalm at error level 1, with no
-        // baseline. The inherited deviations Psalm still reports are suppressed by
-        // issue and file in psalm.xml, each with its reason (ADR-002).
+        // Spec §29.1: PHPStan at level max and Psalm at error level 1, with no
+        // baseline. Since 3.0.0 psalm.xml suppresses no issue either.
         foreach (['phpstan-baseline.neon', 'psalm-baseline.xml', 'psalm-strict.xml'] as $removed) {
             self::assertFileDoesNotExist(self::ROOT . '/' . $removed);
         }
@@ -624,6 +575,7 @@ final class ArfaConformanceTest extends TestCase
         self::assertStringNotContainsString('baseline', $phpstan);
         self::assertStringContainsString('errorLevel="1"', $psalm);
         self::assertStringNotContainsString('errorBaseline', $psalm);
+        self::assertStringNotContainsString('issueHandlers', $psalm);
     }
 
     #[Test]

@@ -14,7 +14,7 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  * Defines the contract for a collection of elements.
  * Preconditions: Use elements and collections accepted by the implementation.
  * Thread-safety: Do not assume returned items remain a snapshot under concurrent mutation.
- * Side effects: addAll() changes membership; getItems() reads elements.
+ * Side effects: addAll() changes membership; items() reads elements.
  * Example: `$collection->addAll($other);`
 
  * Runnable example (with a reference fixture where applicable):
@@ -26,7 +26,7 @@ use KaririCode\Contract\DataStructure\Behavioral\Searchable;
  * $other = new ListFixture();
  * $other->add('first');
  * $list->addAll($other);
- * assert($list->getItems() === ['first']);
+ * assert($list->items() === ['first']);
  * ```
  *
  * References: Contract ADR-002 and SPEC-001.
@@ -47,8 +47,6 @@ interface Collection extends Countable, Indexable, Modifiable, Searchable
      * Returns an array containing all elements in the collection.
      *
      * @return array<array-key, mixed> The elements in the collection
-     *
-     * @deprecated 2.18.0 Use items() in Contract 3.0.
      */
-    public function getItems(): array;
+    public function items(): array;
 }

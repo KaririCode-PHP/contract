@@ -9,3 +9,5 @@
 /.github                export-ignore
 /composer.lock          export-ignore
 /devkit.php             export-ignore
+
+/tools/contract3-e102     export-ignore

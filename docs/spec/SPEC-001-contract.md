@@ -1,10 +1,10 @@
-# SPEC-001: kariricode/contract 2.18.0
+# SPEC-001: kariricode/contract 3.0.0
 
 | Field | Value |
 |---|---|
 | Status | Accepted; the measured results of each release are in `docs/quality/` |
 | Date | 2026-09-30 |
-| Component | kariricode/contract 2.18.0 |
+| Component | kariricode/contract 3.0.0 |
 | Authors | Walmir Silva <walmir.silva@kariricode.org> |
 | Standards | ARFA 1.3 (level 1); KaririCode Specification 4.12.0 (the rules of §10 began as the Code Quality Directive V4.0) |
 | Error codes | none: the package declares interfaces and throws nothing |
@@ -28,9 +28,13 @@ net of that ADR's decision 6; 2.16.0 adds the promise port of ADR-013;
 (ADR-014) and adds no type; 2.17.1 declares Specification 4.8.1, which
 changes no rule; 2.17.2 to 2.17.4 change documentation, tests and tooling
 only; 2.18.0 declares Specification 4.12.0, deprecates four collection
-getters and records what 3.0.0 removes (ADR-015, ADR-016). No type of an
-earlier release lost or changed a member; `CallNotPermittedException`
-gained the member-free supertype `Exception\Runtime` (§4).
+getters and records what 3.0.0 removes (ADR-015, ADR-016). Within 2.x no type
+lost or changed a member; `CallNotPermittedException` gained the member-free
+supertype `Exception\Runtime` (§4).
+
+3.0.0 removes 25 types: the four DI contracts deprecated in 2.11.0 (ADR-005),
+the sixteen logging types (ADR-015) and five processor types (ADR-016). It
+renames four collection queries (§5) and changes nothing else.
 
 ## 2. API Added Since 2.8.6
 
@@ -358,11 +362,11 @@ of the port composes, and the owner of the event loop runs it (ADR-013).
 
 ## 3. Inventory
 
-93 types in 24 namespaces: 92 interfaces and one inherited abstract class.
-181 public methods (138 from 2.8.6, 9 from 2.9.0, 10 from 2.10.0, 15 from
-2.11.0, 3 from 2.12.0, 1 from 2.14.0, 2 from 2.15.0, 3 from 2.16.0) and nineteen interface
-properties (one from 2.9.0, five from 2.10.0, four from 2.11.0, seven from
-2.13.0, one from 2.14.0, one from 2.15.0).
+68 interfaces in 20 namespaces, with 104 public methods (61 from 2.8.6, 9 from
+2.9.0, 10 from 2.10.0, 15 from 2.11.0, 3 from 2.12.0, 1 from 2.14.0, 2 from
+2.15.0, 3 from 2.16.0) and twenty interface properties (one from 2.9.0, five
+from 2.10.0, four from 2.11.0, seven from 2.13.0, one from 2.14.0, one from
+2.15.0, and `$order` from 3.0.0). The last 2.x release had 93 types.
 
 ### 3.1 Namespaces
 
@@ -372,7 +376,7 @@ properties (one from 2.9.0, five from 2.10.0, four from 2.11.0, seven from
 | `Async` | `Promise`, `PromiseFactory` | 2.16.0 |
 | `Configuration` | `ConfigProvider`, `ValueProcessor` | 2.9.0 |
 | `Context` | `ContextStorage` | 2.11.0 |
-| `DI` | `BindableContainer` (2.11.0), `Compiler` (≤ 2.8.6), `Container` (≤ 2.8.6), `Definition` (≤ 2.8.6), `Provider` (≤ 2.8.6), `ServiceProvider` (2.11.0) | 2.11.0, ≤ 2.8.6 |
+| `DI` | `BindableContainer` (2.11.0), `ServiceProvider` (2.11.0) | 2.11.0 |
 | `DataStructure` | `Deque`, `Heap`, `Map`, `Queue`, `Set`, `Stack`, `Tree` | ≤ 2.8.6 |
 | `DataStructure\Behavioral` | `Comparable`, `Countable`, `Indexable`, `IterableCollection`, `Iterator`, `Modifiable`, `Searchable`, `Sortable` | ≤ 2.8.6 |
 | `DataStructure\Structural` | `BPlusTreeCollection`, `Collection`, `Serializable` | ≤ 2.8.6 |
@@ -380,11 +384,7 @@ properties (one from 2.9.0, five from 2.10.0, four from 2.11.0, seven from
 | `ErrorHandling` | `ErrorHandler`, `Incident` | 2.15.0 |
 | `Exception` | `ClientSafe` (2.14.0), `Configuration`, `Conflict` (2.14.0), `ContainerFailure`, `DeadlineExceeded` (2.14.0), `ExceptionInterface`, `NotFound`, `PermissionDenied` (2.14.0), `Protocol`, `ResourceExhausted` (2.14.0), `Runtime`, `Unauthenticated` (2.14.0), `Validation` | 2.11.0, 2.14.0 |
 | `Inspection` | `PropertyAttributeHandler`, `PropertyChangeApplier`, `PropertyInspector` | 2.12.0 |
-| `Logging` | `LogFormatter`, `LogHandler`, `LogLevel`, `LogProcessor`, `LogRotator`, `Logger`, `LoggerExtendedInterface`, `LoggingManager` | ≤ 2.8.6 |
-| `Logging\Behavioral` | `Configurable`, `Loggable`, `LoggerConfigurable` | ≤ 2.8.6 |
-| `Logging\Structural` | `ContextAware`, `FormatterAware`, `HandlerAware`, `LoggerAware`, `ProcessorAware` | ≤ 2.8.6 |
-| `Processor` | `ConfigurableProcessor`, `Pipeline`, `ProcessingResult`, `Processor`, `ProcessorBuilder`, `ProcessorRegistry`, `ProcessorValidator`, `ValidatableProcessor` | ≤ 2.8.6 |
-| `Processor\Attribute` | `BaseProcessorAttribute`, `CustomizableMessageAttribute`, `ProcessableAttribute` | ≤ 2.8.6 |
+| `Processor` | `ConfigurableProcessor`, `Pipeline`, `Processor`, `ProcessorBuilder`, `ProcessorRegistry`, `ProcessorValidator` | ≤ 2.8.6 |
 | `Resilience` | `CallNotPermittedException` (2.9.0), `CallPermit` (2.10.0), `CircuitBreaker` (2.9.0), `ManualCircuitBreaker` (2.10.0), `RateLimitDecision` (2.10.0), `RateLimiter` (2.10.0), `RetryPolicy` (2.10.0) | 2.9.0, 2.10.0 |
 | `Result` | `SanitizationResult`, `TransformationResult`, `ValidationError`, `ValidationResult` | 2.13.0 |
 | `Sanitizer` | `Sanitizer` | ≤ 2.8.6 |
@@ -422,10 +422,6 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 | Type | Since | Kind | Extends | Members |
 |---|---|---|---|---|
 | `BindableContainer` | 2.11.0 | interface | — | `get(string $id): mixed`<br>`has(string $id): bool`<br>`bind(string $abstract, callable|string|null $concrete, bool $singleton = false): void`<br>`instance(string $abstract, mixed $value): void` |
-| `Compiler` | ≤ 2.8.6 | interface | — | `compile(DI\Container $container): DI\Container`<br>`writeToFile(string $path): void`<br>`loadFromFile(string $path): DI\Container` |
-| `Container` | ≤ 2.8.6 | interface | — | `set(string $id, callable $service): void`<br>`get(string $id): mixed`<br>`has(string $id): bool`<br>`resolve(string $abstract): object`<br>`bind(string $abstract, mixed $concrete, array $parameters = []): void`<br>`singleton(string $abstract, mixed $concrete, array $parameters = []): void`<br>`factory(string $abstract, mixed $concrete, array $parameters = []): void`<br>`tag(string $tag, array $abstracts): void`<br>`tagged(string $tag): array`<br>`call(callable|string $callback, array $parameters = []): mixed`<br>`extend(string $abstract, Closure $extender): void`<br>`alias(string $abstract, string $alias): void` |
-| `Definition` | ≤ 2.8.6 | interface | — | `getConcrete(): mixed`<br>`getParameters(): array`<br>`getTags(): array`<br>`isSingleton(): bool`<br>`isFactory(): bool` |
-| `Provider` | ≤ 2.8.6 | interface | — | `register(DI\Container $container): void`<br>`boot(DI\Container $container): void` |
 | `ServiceProvider` | 2.11.0 | interface | — | `register(DI\BindableContainer $container): void`<br>`boot(): void` |
 
 **`DataStructure`**
@@ -457,8 +453,8 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 
 | Type | Since | Kind | Extends | Members |
 |---|---|---|---|---|
-| `BPlusTreeCollection` | ≤ 2.8.6 | interface | `DataStructure\Behavioral\Sortable`, `DataStructure\Structural\Collection`, `DataStructure\Tree` | `getOrder(): int`<br>`rangeSearch(mixed $start, mixed $end): array`<br>`getMinimum(): mixed`<br>`getMaximum(): mixed`<br>`balance(): void` |
-| `Collection` | ≤ 2.8.6 | interface | `DataStructure\Behavioral\Countable`, `DataStructure\Behavioral\Indexable`, `DataStructure\Behavioral\Modifiable`, `DataStructure\Behavioral\Searchable` | `addAll(DataStructure\Structural\Collection $collection): void`<br>`getItems(): array` |
+| `BPlusTreeCollection` | ≤ 2.8.6 | interface | `DataStructure\Behavioral\Sortable`, `DataStructure\Structural\Collection`, `DataStructure\Tree` | `public int $order { get; }`<br>`rangeSearch(mixed $start, mixed $end): array`<br>`minimum(): mixed`<br>`maximum(): mixed`<br>`balance(): void` |
+| `Collection` | ≤ 2.8.6 | interface | `DataStructure\Behavioral\Countable`, `DataStructure\Behavioral\Indexable`, `DataStructure\Behavioral\Modifiable`, `DataStructure\Behavioral\Searchable` | `addAll(DataStructure\Structural\Collection $collection): void`<br>`items(): array` |
 | `Serializable` | ≤ 2.8.6 | interface | — | `serialize(): mixed`<br>`deserialize(mixed $data): void` |
 
 **`Environment`**
@@ -507,57 +503,16 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 | `PropertyChangeApplier` | 2.12.0 | interface | — | `applyChanges(object $object, array $changes): object` |
 | `PropertyInspector` | 2.12.0 | interface | — | `inspect(object $object, string $attributeClass, Inspection\PropertyAttributeHandler $handler): void` |
 
-**`Logging`**
-
-| Type | Since | Kind | Extends | Members |
-|---|---|---|---|---|
-| `LogFormatter` | ≤ 2.8.6 | interface | — | `format(ImmutableValue $record): string`<br>`formatBatch(array $records): string` |
-| `LogHandler` | ≤ 2.8.6 | interface | — | `handle(ImmutableValue $record): void`<br>`isHandling(ImmutableValue $record): bool` |
-| `LogLevel` | ≤ 2.8.6 | interface | — | `getLevel(): string`<br>`getColor(): string`<br>`getValue(): int` |
-| `LogProcessor` | ≤ 2.8.6 | interface | — | `process(ImmutableValue $record): ImmutableValue` |
-| `LogRotator` | ≤ 2.8.6 | interface | — | `shouldRotate(string $filePath): bool`<br>`rotate(string $filename): void` |
-| `Logger` | ≤ 2.8.6 | interface | `Logging\Behavioral\Loggable` | `getName(): string` |
-| `LoggerExtendedInterface` | ≤ 2.8.6 | interface | `Logging\Logger` | `addHandler(Logging\Structural\HandlerAware $handler): self`<br>`addProcessor(Logging\Structural\ProcessorAware $processor): self`<br>`setFormatter(Logging\Structural\FormatterAware $formatter): self`<br>`getName(): string` |
-| `LoggingManager` | ≤ 2.8.6 | interface | `Logging\Behavioral\Configurable`, `Logging\Behavioral\Loggable`, `Logging\Structural\ContextAware`, `Logging\Structural\FormatterAware`, `Logging\Structural\HandlerAware`, `Logging\Structural\ProcessorAware` | `getName(): string` |
-
-**`Logging\Behavioral`**
-
-| Type | Since | Kind | Extends | Members |
-|---|---|---|---|---|
-| `Configurable` | ≤ 2.8.6 | interface | — | `getConfig(): ImmutableValue`<br>`setConfig(ImmutableValue $config): Logging\Behavioral\Configurable` |
-| `Loggable` | ≤ 2.8.6 | interface | — | `log(Logging\LogLevel $level, Stringable|string $message, array $context = []): void`<br>`debug(Stringable|string $message, array $context = []): void`<br>`info(Stringable|string $message, array $context = []): void`<br>`notice(Stringable|string $message, array $context = []): void`<br>`warning(Stringable|string $message, array $context = []): void`<br>`error(Stringable|string $message, array $context = []): void`<br>`critical(Stringable|string $message, array $context = []): void`<br>`alert(Stringable|string $message, array $context = []): void`<br>`emergency(Stringable|string $message, array $context = []): void` |
-| `LoggerConfigurable` | ≤ 2.8.6 | interface | — | `configure(array $config): void` |
-
-**`Logging\Structural`**
-
-| Type | Since | Kind | Extends | Members |
-|---|---|---|---|---|
-| `ContextAware` | ≤ 2.8.6 | interface | — | `withContext(array $context): self`<br>`getContext(): array` |
-| `FormatterAware` | ≤ 2.8.6 | interface | — | `setFormatter(ImmutableValue $formatter): Logging\Structural\FormatterAware`<br>`getFormatter(): ImmutableValue` |
-| `HandlerAware` | ≤ 2.8.6 | interface | — | `addHandler(Logging\LogHandler $handler, ?Logging\LogLevel $level = null): Logging\Structural\HandlerAware`<br>`pushHandler(Logging\LogHandler $handler): Logging\Structural\HandlerAware`<br>`popHandler(): ?Logging\LogHandler`<br>`getHandlers(): array` |
-| `LoggerAware` | ≤ 2.8.6 | interface | — | `setLogger(Logging\Logger $logger): void` |
-| `ProcessorAware` | ≤ 2.8.6 | interface | — | `addProcessor(Logging\LogProcessor $processor): Logging\Structural\ProcessorAware`<br>`getProcessors(): array` |
-
 **`Processor`**
 
 | Type | Since | Kind | Extends | Members |
 |---|---|---|---|---|
 | `ConfigurableProcessor` | ≤ 2.8.6 | interface | `Processor\Processor` | `configure(array $options): void` |
 | `Pipeline` | ≤ 2.8.6 | interface | — | `addProcessor(Processor\Processor $processor): self`<br>`process(mixed $input): mixed` |
-| `ProcessingResult` | ≤ 2.8.6 | interface | — | `addError(string $property, string $errorKey, string $message): void`<br>`setProcessedData(string $property, mixed $value): void`<br>`hasErrors(): bool`<br>`getErrors(): array`<br>`getProcessedData(): array`<br>`toArray(): array`<br>`clear(): void` |
 | `Processor` | ≤ 2.8.6 | interface | — | `process(mixed $input): mixed` |
 | `ProcessorBuilder` | ≤ 2.8.6 | interface | — | `build(string $context, string $name, array $processorConfig = []): Processor\Processor`<br>`buildPipeline(string $context, array $processorSpecs): Processor\Pipeline` |
 | `ProcessorRegistry` | ≤ 2.8.6 | interface | — | `register(string $context, string $name, Processor\Processor $processor): self`<br>`get(string $context, string $name): Processor\Processor`<br>`getContextProcessors(string $context): DataStructure\Map` |
 | `ProcessorValidator` | ≤ 2.8.6 | interface | — | `validate(Processor\Processor $processor, string $processorName, array $messages): ?array` |
-| `ValidatableProcessor` | ≤ 2.8.6 | interface | `Processor\Processor` | `reset(): void`<br>`isValid(): bool`<br>`getErrorKey(): ?string` |
-
-**`Processor\Attribute`**
-
-| Type | Since | Kind | Extends | Members |
-|---|---|---|---|---|
-| `BaseProcessorAttribute` | ≤ 2.8.6 | abstract class | `Processor\Attribute\CustomizableMessageAttribute`, `Processor\Attribute\ProcessableAttribute` | `__construct(array $processors, ?array $messages = null)`<br>`getProcessors(): array`<br>`getMessage(string $processorName): ?string` |
-| `CustomizableMessageAttribute` | ≤ 2.8.6 | interface | — | `getMessage(string $validatorName): ?string` |
-| `ProcessableAttribute` | ≤ 2.8.6 | interface | — | `getProcessors(): array` |
 
 **`Resilience`**
 
@@ -662,10 +617,13 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
   brings no method or property the type did not already have
   (`aSupertypeMayBeAddedOnlyWhenItBringsNoMember`). `CallNotPermittedException`
   gained `Exception\Runtime` that way in 2.11.0.
-- **Rule.** Every snapshot type must exist with an identical record. A
-  removal, a change or an addition inside an inherited type fails, because a
-  new method, parameter or parent interface breaks implementers. New types
-  are the only additions allowed. `anyDifferenceInAnInheritedTypeIsReported`
+- **Rule.** Every snapshot type must exist with an identical record, except
+  for the changes of 3.0.0: 25 removed types, four removed methods, three new
+  methods and one new property. `BackwardCompatibilityTest` lists them one by
+  one, and each snapshot must show exactly that list. Any other removal,
+  change or addition inside an inherited type fails, because a new method,
+  parameter or parent interface breaks implementers. New types are the only
+  additions allowed. `anyDifferenceInAnInheritedTypeIsReported`
   mutates a copy of the snapshot to prove that the comparison reports each
   kind of difference.
 - **Docblock-only edit.** The inherited files lost only their `@author` (52)
@@ -696,16 +654,15 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 - `Exception\ExceptionInterface` keeps the suffix under E-035 (sanctioned
   root contract); the conformance test lists it as the only exception.
 - A deprecation names the release that deprecates, its replacement and the
-  release that removes. Since 2.18.0, `Collection::getItems()` is deprecated
-  for `items()`, `BPlusTreeCollection::getMinimum()` and `getMaximum()` for
-  `minimum()` and `maximum()`, and `getOrder()` for the read-only property
-  `$order`; the new names arrive in 3.0.0. The four signatures stay in 2.x.
+  release that removes.
+- 3.0.0 names the collection queries without `get`: `Collection::items()`,
+  `BPlusTreeCollection::minimum()` and `maximum()`, and the read-only property
+  `$order`. 2.18.0 deprecated the four getters they replace.
 - Specification 4.8.0 holds this package to the rule without suffix too
-  (E-088): `LoggerExtendedInterface` is deprecated in 2.17.0.
-- 3.0.0 removes sixteen logging types (ADR-015) and five processor types
-  (ADR-016), the 21 types that Specification §32.4 (E-102) names. In 2.x they
-  keep their declarations, and `LoggerExtendedInterface` is the only one with
-  a deprecation tag. Both ADRs name what to use instead of each type.
+  (E-088). 3.0.0 removes `LoggerExtendedInterface`, the last suffixed name,
+  with the other fifteen logging types (ADR-015), five processor types
+  (ADR-016) and the four DI contracts deprecated in 2.11.0 (ADR-005). The
+  first 21 are the types that Specification §32.4 (E-102) names.
 - No name contradicts its declaration (Specification 4.8.0 §18, E-089): the
   questions return `bool`, no `get`, `to` or `as` method returns `void`,
   and every `set` method returns `void` or the instance.
@@ -725,22 +682,14 @@ Generated by Reflection from `src/`; `Extends` lists direct parents only.
 
 ## 7. Test Suites
 
-| Suite | Directory | Result (local) | What it proves |
+| Suite | Directory | Result | What it proves |
 |---|---|---|---|
-| `inherited` | `tests/Unit/Inherited/DI`, `DataStructure`, `Logging`, `Processor`, `Sanitizer`, `Serializer`, `Transformer`, `Validator` | 160 tests, 393 assertions | the 2.8.6 tests run on PHPUnit 11.5 with what they assert unchanged; 2.17.0 named them by behaviour, with `#[Test]` (Specification 4.8.0 §19.8) |
-| `unit` | `tests/Unit` | 101 tests, 3,452 assertions | a minimal implementation of each contract added since 2.9.0 behaves as §2 states; most assertions come from sampling retry delays |
-| `compatibility` | `tests/Conformance/Compatibility` | 10 tests, 56 assertions | every 2.8.6, 2.9.0, 2.10.0 and 2.11.0 type keeps its API; a supertype may be added only when it brings no member; the comparison detects differences |
-| `conformance` | `tests/Conformance` | 16 tests, 100 assertions | the rules of §10 over the whole `src/` tree; for the types added since 2.10.0, documentation criteria C1–C5 and synchronous signatures outside `Async`; exception markers; DI deprecations; ARFA and ASVS levels (G4) |
+| `inherited` | `tests/Unit/Inherited` | 80 tests, 178 assertions | the 2.8.6 tests of the types that 3.0.0 keeps run on PHPUnit 11.5 with what they assert unchanged, under the new names of the four renamed queries; 2.17.0 named the tests by behaviour, with `#[Test]` (Specification §19.8) |
+| `unit` | the rest of `tests/Unit` | 158 tests, 3,571 assertions | a minimal implementation of each contract added since 2.9.0 behaves as §2 states; most assertions come from sampling retry delays |
+| `compatibility` | `tests/Conformance/Compatibility` | 21 tests, 119 assertions | every type of nine 2.x releases keeps its API, except for the changes of 3.0.0; a renamed query keeps the signature of its predecessor; a supertype may be added only when it brings no member; the comparison detects differences |
+| `conformance` | the rest of `tests/Conformance` | 26 tests, 190 assertions | the rules of §10 over the whole `src/` tree |
 
-The per-suite figures are those of 2.12.0, measured locally. 2.13.0 adds 15
-unit tests (`tests/Unit/Result`) and the two compatibility cases of the
-2.12.3 snapshot; 2.14.0 adds the cases of the new families to
-`ExceptionFamiliesTest`, two conformance tests and the two compatibility
-cases of the 2.13.0 snapshot; 2.15.0 adds `tests/Unit/ErrorHandling` and the
-two compatibility cases of the 2.14.1 snapshot; 2.16.0 adds `tests/Unit/Async`
-and the two compatibility cases of the 2.15.0 snapshot; 2.17.0 adds the
-two cases of the 2.16.1 snapshot, two conformance tests (E-088, E-089) and
-`TestNamesTest` (§19.8). The CI run of each pull request reports the
+The figures are those of 3.0.0. The CI run of each pull request reports the
 totals.
 
 ## 8. Consumer Migration
@@ -885,6 +834,14 @@ Each change is additive for the package that makes it.
 | kariricode/async 4.2.x | `Contract\Promise` with `then()`, `catch()`, `finally()`, `wait()` and `$state`; `Core\Promise::resolved()` and `rejected()` on a loop | its `Contract\Promise` extends `Async\Promise`; a factory on its loop implements `Async\PromiseFactory` | `extends` on the interface, a new class, a binding in its provider; require `^2.16` (its next minor) |
 | kariricode/framework 4.4.x | the ARFA core runs synchronously (level 1) | the pipeline of Algorithm 2 against `Async\Promise` (its ADR-017) | a new pipeline next to `StatePipeline`; require `^2.16` |
 
+### 8.11 What 3.0.0 removes
+
+The README's *Upgrade to Contract 3.0* has the table and the steps. Two
+components use something that 3.0.0 removes or renames: dataflow unwraps a
+`ProcessingResult`, and data-structure implements `Structural\Collection`.
+`docs/quality/CONTRACT-3-MIGRATION.md` has the search and the state of each
+consumer.
+
 ## 9. Errata E-013 (proposed)
 
 **Problem.** Spec V4.0 allows `get` property hooks in `final readonly`
@@ -934,29 +891,28 @@ renumbering.
 | P3 Adaptive Context Awareness | not required at level 1; `CallNotPermittedException` lets callers choose a fallback | `CircuitBreakerTest` |
 | P4 Protocol Agnosticism | no transport data: a rejection carries seconds, not an HTTP status | `theContractAddsOnlyTheDelayToThrowable` |
 | P5 Continuous Observability | belongs to implementations; interfaces emit nothing | not applicable |
-| Interfaces only (or marker) | 92 interfaces; 1 inherited class listed | `onlyInterfacesAreDeclared` |
-| No `Interface` suffix, no `Manager` / `Helper` / `Util` | new names comply; 2 inherited listed | `namesCarryNoInterfaceSuffixNorVagueNoun` |
-| No getter without parameters | property `{ get; }` instead; 24 inherited listed | `noGetterWithoutParameters` |
-| E-001 no `toArray()` / `jsonSerialize()` | none new; 1 inherited listed | `noTypeSerializesItself` |
-| One type per file, named after it | every file, the inherited `LoggerExtendedInterface.php` included since 2.17.0 | `eachFileDeclaresOneTypeNamedAfterIt` |
+| Interfaces only (or marker) | 68 interfaces, and nothing else | `onlyInterfacesAreDeclared` |
+| No `Interface` suffix, no `Manager` / `Helper` / `Util` | every name complies, except the root `Exception\ExceptionInterface` (E-035) | `namesCarryNoInterfaceSuffixNorVagueNoun` |
+| No getter without parameters | property `{ get; }` instead; `IterableCollection::getIterator()` listed | `noGetterWithoutParameters` |
+| E-001 no `toArray()` / `jsonSerialize()` | none | `noTypeSerializesItself` |
+| One type per file, named after it | every file | `eachFileDeclaresOneTypeNamedAfterIt` |
 | Typed class constants | no constant is declared | `classConstantsAreTyped` |
 | E-013 (proposed) no hooks in readonly types | no readonly type declares hooks | `readonlyTypesDeclareNoPropertyHooksPerErrataE013` |
 | No `@package`, `@author`, `@license` in docblocks | removed from inherited files; absent from new ones | `docblocksCarryNoAuthorshipTags` |
 | No runtime dependency | `require` is `php: ^8.4` only | `theRuntimeRequiresNothingButPhp` |
-| Additive minor release | 2.8.6 API unchanged | `BackwardCompatibilityTest` |
+| Compatible releases | the 2.8.6 API unchanged but for the changes of 3.0.0 | `BackwardCompatibilityTest` |
 | E-003 backed enums | no enum is declared | not applicable |
 | E-006 measured claims only | the README links the quality record, which states what was measured | `docs/quality/QD-V4120-COMPLIANCE.md` |
-| Static analysis | PHPStan max and Psalm 1 over the whole `src/`: 0 errors, no baseline; three inherited issues suppressed by file in `psalm.xml` (ADR-009) | `staticAnalysisRunsWithoutBaselines`, `composer phpstan`, `composer psalm` |
+| Static analysis | PHPStan max and Psalm 1 over the whole `src/`: 0 errors, no baseline and no suppressed issue (ADR-009) | `staticAnalysisRunsWithoutBaselines`, `composer phpstan`, `composer psalm` |
 | Documentation criteria C1–C5 (Specification §17.1) on every public type | preconditions and thread-safety (C2), side effects (C3), example (C4), references (C5) | `everyPublicTypeDocumentsTheFiveCriteria` |
 | Level 1: nothing asynchronous | no promise, fiber or generator in the signatures of the types added since 2.10.0 | `theTypesAddedSince210AreSynchronousInterfaces` |
-| Additive over 2.9.0, 2.10.0, 2.11.0, 2.12.3, 2.13.0 and 2.14.1 | their APIs unchanged | `BackwardCompatibilityTest` (2.9.0, 2.10.0, 2.11.0, 2.12.3, 2.13.0 and 2.14.1 snapshots) |
+| Compatible with 2.9.0, 2.10.0, 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1 | their APIs unchanged but for the changes of 3.0.0 | `BackwardCompatibilityTest` (one snapshot each) |
 | Result contracts (ADR-010) | read-only results (P1); no transport type (P4); the phases of Algorithm 3 compose through them | `ValidationResultTest`, `ValidationErrorTest`, `ResultPhasesTest` |
 | Property inspection (ADR-007) | inspection never writes; the applier copies, readonly DPOs included (P1); a handler's or hook's exception keeps its family (§8.4) | `PropertyInspectorTest`, `PropertyChangeApplierTest` |
 | Supertypes added without members | `CallNotPermittedException` gains `Exception\Runtime` | `aSupertypeMayBeAddedOnlyWhenItBringsNoMember` |
 | Exception families (§8.4) | markers without members under one root; the root keeps its suffix (E-035) | `theExceptionFamiliesAreMemberFreeMarkersUnderOneRoot`, `namesCarryNoInterfaceSuffixNorVagueNoun` |
 | Failure families (ADR-011) | eight families and three subfamilies of `Runtime`; no transport value in any signature (P4); one answer per protocol, set outside the contract by Specification ADR-001 | `ExceptionFamiliesTest`, `theSubfamiliesOfRuntimeExtendItDirectlyAndAddAtMostTheirDelay`, `clientSafeAddsTheCallersTextAndNamesNoFamily` |
-| Deprecations | the four inherited DI contracts name 2.11.0 and their removal in 3.0.0; the four collection getters name 2.18.0 and their replacements in Contract 3.0 | `theInheritedDiContractsAreDeprecatedForRemovalIn300`, `collectionGettersDeclareTheNextMajorMigration` |
-| No suffix in `kariricode/contract` (4.8.0, E-088) | `LoggerExtendedInterface` deprecated in 2.17.0, removed in 3.0.0 (E-102, ADR-015) | `theSuffixedLoggerIsDeprecatedForRetirementIn300` |
+| Removals of 3.0.0 (ADR-005, ADR-015, ADR-016; Specification §32.4) | the 25 types are absent, and the snapshots show no other removal | `theInheritedDiContractsAreRemovedIn300`, `approvedLegacyContractsAreRetired`, `onlyTheAuthorizedMajorVersionChangesArePresent` |
 | Names that contradict their declarations (4.8.0 §18, E-089) | none, inherited code included | `namesDoNotContradictTheirDeclarations` |
 | Test names (4.8.0 §19.8, E-091) | every test carries `#[Test]` and no `test` prefix | `TestNamesTest` |
 | Spec version declared | `extra.kariricode.spec` is 4.12.0 | `composerDeclaresTheSpecificationArfaAndAsvsLevels` |
@@ -965,33 +921,20 @@ renumbering.
 
 ## 11. Inherited Deviations (3.0.0)
 
-Frozen in 2.x because fixing them breaks implementers; named in
-`ArfaConformanceTest::INHERITED_DEVIATIONS`, which fails when one disappears
-without the list being updated.
+3.0.0 ends the deviations that 2.x kept for its implementers: the abstract
+class, the two names, `toArray()` and 23 of the 24 getters without parameters.
+Two findings remain:
 
-| Rule | Deviations |
-|---|---|
-| Interfaces only | `Processor\Attribute\BaseProcessorAttribute` (abstract class) |
-| Names | `Logging\LoggerExtendedInterface` (deprecated in 2.17.0, ADR-014 and ADR-015), `Logging\LoggingManager` |
-| Getters without parameters (24) | `DI\Definition::getConcrete`, `getParameters`, `getTags`; `DataStructure\Behavioral\IterableCollection::getIterator`; `DataStructure\Structural\BPlusTreeCollection::getMaximum`, `getMinimum`, `getOrder`; `DataStructure\Structural\Collection::getItems`; `Logging\Behavioral\Configurable::getConfig`; `Logging\LogLevel::getColor`, `getLevel`, `getValue`; `Logging\Logger::getName`; `Logging\LoggerExtendedInterface::getName`; `Logging\LoggingManager::getName`; `Logging\Structural\ContextAware::getContext`; `FormatterAware::getFormatter`; `HandlerAware::getHandlers`; `ProcessorAware::getProcessors`; `Processor\Attribute\BaseProcessorAttribute::getProcessors`; `Processor\Attribute\ProcessableAttribute::getProcessors`; `Processor\ProcessingResult::getErrors`, `getProcessedData`; `Processor\ValidatableProcessor::getErrorKey` |
-| E-001 | `Processor\ProcessingResult::toArray` |
-
-Other findings, outside the automated rules:
-
-- **Not autoloadable until 2.16.1.** PSR-4 maps
-  `Logging\LoggerExtendedInterface` to `Logging/LoggerExtendedInterface.php`,
-  which did not exist; 2.17.0 moved the file there (ADR-014).
-- **Named-argument break.** `BaseProcessorAttribute::getMessage(string $processorName)`
-  renames the parameter of `CustomizableMessageAttribute::getMessage(string $validatorName)`,
-  so a call with the interface's named argument fails at runtime (Psalm
-  `ParamNameMismatch`).
-- **Unused import.** `Logging\Behavioral\Loggable` imports
-  `Psr\Log\LoggerInterface` without using it; `psr/log` is not required.
+- **`IterableCollection::getIterator()`.** The name that PHP's own
+  `IteratorAggregate` uses. `ArfaConformanceTest::INHERITED_DEVIATIONS` lists
+  it, and fails when it disappears without the list being updated.
 - **Self-serialization.** `DataStructure\Structural\Serializable` declares
   `serialize()` and `deserialize()`, the pattern E-001 forbids on domain
-  objects; the name-based rule does not catch it.
-- **Coding standard.** Four inherited files (two in `src/`, two in
-  `tests/`) do not meet the rules of the fixer, which skips inherited code.
+  objects; the name-based rule does not catch it. It stays in 3.0.0, because
+  Specification §32.4 (E-102) names the only types that this release may remove
+  without a deprecation, and this is not one of them. No KaririCode package
+  uses it. Its removal follows §32.3: a deprecation in a 3.x minor release,
+  then 4.0.0.
 
 ## 12. Limitations
 
@@ -1001,13 +944,15 @@ Other findings, outside the automated rules:
   compatible for a class needs a new snapshot and an ADR.
 - The conformance rules are structural: a parameterless query without the
   `get` prefix is not detected as an accessor.
-- The 160 inherited tests exercise PHPUnit mocks of the interfaces: they
-  prove the interfaces can be implemented and called, not any behaviour.
+- The 80 inherited tests, all but one, exercise PHPUnit mocks of the
+  interfaces: they prove the interfaces can be implemented and called, not any
+  behaviour.
 - Type strings in the snapshot come from `ReflectionType::__toString()`; a
   PHP release that changed their format would require regenerating the
   fixture from the 2.8.6 dist.
-- Coverage and mutation testing measure very little here: the only executable
-  code in `src/` is the inherited `BaseProcessorAttribute`.
+- No file of `src/` has code to execute, so there is no coverage percentage
+  and no mutation score to report. CI collects the proof of that on each
+  commit (`tools/contract3-e102`, Specification §19.4).
 - The tests of this package check the semantics of `RetryPolicy` with the
   fixture `FullJitterBackoff`. kariricode/async-primitives implements it
   (`BackoffRetryPolicy`), and kariricode/circuit-breaker implements

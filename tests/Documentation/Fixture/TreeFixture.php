@@ -71,20 +71,16 @@ final class TreeFixture implements BPlusTreeCollection, Collection
     #[\Override]
     public function addAll(Collection $collection): void
     {
-        foreach ($collection->getItems() as $value) {
+        foreach ($collection->items() as $value) {
             $this->add($value);
         }
     }
     #[\Override]
-    public function getItems(): array
+    public function items(): array
     {
         return $this->items;
     }
-    #[\Override]
-    public function getOrder(): int
-    {
-        return 4;
-    }
+    public int $order { get => 4; }
     #[\Override]
     public function rangeSearch(mixed $start, mixed $end): array
     {
@@ -93,12 +89,12 @@ final class TreeFixture implements BPlusTreeCollection, Collection
         return array_filter($items, static fn(int $key): bool => $key >= $start && $key <= $end, ARRAY_FILTER_USE_KEY);
     }
     #[\Override]
-    public function getMinimum(): mixed
+    public function minimum(): mixed
     {
         return $this->items === [] ? null : $this->items[min(array_keys($this->items))];
     }
     #[\Override]
-    public function getMaximum(): mixed
+    public function maximum(): mixed
     {
         return $this->items === [] ? null : $this->items[max(array_keys($this->items))];
     }

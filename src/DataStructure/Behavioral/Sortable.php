@@ -23,7 +23,7 @@ namespace KaririCode\Contract\DataStructure\Behavioral;
  * $list->add(2);
  * $list->add(1);
  * $list->sort();
- * assert($list->getItems() === [1, 2]);
+ * assert($list->items() === [1, 2]);
  * ```
  *
  * References: Contract ADR-002 and SPEC-001.
