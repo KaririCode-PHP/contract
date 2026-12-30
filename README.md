@@ -753,16 +753,19 @@ name and its signatures.
 | `Collection::getItems()` | `items()` |
 | `BPlusTreeCollection::getMinimum()` and `getMaximum()` | `minimum()` and `maximum()` |
 | `BPlusTreeCollection::getOrder()` | the read-only property `$order` |
-| `DI\Container`, `DI\Definition`, `DI\Compiler` and `DI\Provider` | `DI\BindableContainer` and `DI\ServiceProvider` ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)) |
+| `DI\Provider` | `DI\ServiceProvider` ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)) |
+| `DI\Container` | `DI\BindableContainer` in a provider, PSR-11 to resolve a service (ADR-005) |
+| `DI\Definition` and `DI\Compiler` | nothing: they are internal to the container (ADR-005) |
 | the 16 types of `Logging` | PSR-3, and the types of kariricode/logging for its extension points ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)) |
 | the three types of `Processor\Attribute`, `Processor\ProcessingResult` and `Processor\ValidatableProcessor` | the attributes of each component and the [result contracts](#results) ([ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)) |
 
 ADR-015 and ADR-016 name what to use instead of each type.
 
 1. Move to 2.18 first. There, Psalm, and PHPStan with
-   `phpstan/phpstan-deprecation-rules`, report the collection getters, the DI
-   contracts and `LoggerExtendedInterface`. The other types carry no
-   `@deprecated` tag, so search your code for their names.
+   `phpstan/phpstan-deprecation-rules`, report calls to the collection
+   getters, and uses of the DI contracts and of `LoggerExtendedInterface`.
+   They do not report a class that implements `Collection`, nor the other
+   types, which carry no `@deprecated` tag: search your code for those names.
 2. A class that implements `Collection` or `BPlusTreeCollection` gets the new
    names in the same change that moves it to 3.0.
 3. Require `^3.0` when every KaririCode package you install accepts it.
@@ -884,7 +887,7 @@ This revision declares KaririCode Specification 4.12.0, ARFA 1.3 level 1 and ASV
 |---|---|
 | KaririCode Specification | 4.12.0 |
 | ARFA | 1.3, level 1 |
-| OWASP ASVS | 5.0, level 1 |
+| OWASP ASVS | [5.0, level 1](SECURITY.md#asvs-50-and-verification) |
 
 ### ARFA 1.3 compliance
 
@@ -964,7 +967,7 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Security
 
-Report a vulnerability privately through
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes, through
 [GitHub security advisories](https://github.com/KaririCode-PHP/contract/security/advisories/new);
 please do not open a public issue.
 
@@ -980,4 +983,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework
+[MIT](LICENSE) © Walmir Silva / KaririCode Framework

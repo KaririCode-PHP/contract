@@ -563,9 +563,8 @@ final class ArfaConformanceTest extends TestCase
     #[Test]
     public function staticAnalysisRunsWithoutBaselines(): void
     {
-        // Spec 4.5.0 §29.1: PHPStan at level max and Psalm at error level 1, with no
-        // baseline. The inherited deviations Psalm still reports are suppressed by
-        // issue and file in psalm.xml, each with its reason (ADR-002).
+        // Spec §29.1: PHPStan at level max and Psalm at error level 1, with no
+        // baseline. Since 3.0.0 psalm.xml suppresses no issue either.
         foreach (['phpstan-baseline.neon', 'psalm-baseline.xml', 'psalm-strict.xml'] as $removed) {
             self::assertFileDoesNotExist(self::ROOT . '/' . $removed);
         }
@@ -577,6 +576,7 @@ final class ArfaConformanceTest extends TestCase
         self::assertStringNotContainsString('baseline', $phpstan);
         self::assertStringContainsString('errorLevel="1"', $psalm);
         self::assertStringNotContainsString('errorBaseline', $psalm);
+        self::assertStringNotContainsString('issueHandlers', $psalm);
     }
 
     #[Test]

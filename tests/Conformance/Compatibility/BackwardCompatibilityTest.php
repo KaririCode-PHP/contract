@@ -102,6 +102,27 @@ final class BackwardCompatibilityTest extends TestCase
     }
 
     #[Test]
+    public function aRenamedQueryKeepsTheSignatureOfItsPredecessor(): void
+    {
+        $namespace = 'KaririCode\\Contract\\DataStructure\\Structural\\';
+        $renamed = [
+            ['Collection', 'getItems', 'items'],
+            ['BPlusTreeCollection', 'getMinimum', 'minimum'],
+            ['BPlusTreeCollection', 'getMaximum', 'maximum'],
+        ];
+        $before = self::baseline('2.16.1');
+        $after = self::currentTypes();
+
+        foreach ($renamed as [$type, $old, $new]) {
+            self::assertSame($before[$namespace . $type]['methods'][$old], $after[$namespace . $type]['methods'][$new], $type . '::' . $new);
+        }
+
+        $order = $after[$namespace . 'BPlusTreeCollection']['properties']['order'];
+        self::assertSame($before[$namespace . 'BPlusTreeCollection']['methods']['getOrder']['return'], $order['type']);
+        self::assertSame(['get'], $order['hooks'], 'read-only: the property has no set hook');
+    }
+
+    #[Test]
     public function aSupertypeMayBeAddedOnlyWhenItBringsNoMember(): void
     {
         $type = 'KaririCode\\Contract\\Resilience\\CallNotPermittedException';

@@ -51,7 +51,7 @@ why, and the quality record states what has been verified.
  Configuration   ◀── components (providers), configurator (processors, builder)
  Inspection      ◀── property-inspector (implements) · mapper, normalizer, sanitizer, transformer, serializer, validator (consume; their handlers implement PropertyAttributeHandler)
  Result          ◀── validator, sanitizer, transformer (implement) · dataflow bridges, framework (consume)
- 2.8.6 contracts ◀── unchanged; processor-pipeline and five more on Packagist
+ 2.8.6 contracts ◀── 29 of the 54 types remain; `Collection` and `BPlusTreeCollection` have new query names
 ```
 
 ## Conventions

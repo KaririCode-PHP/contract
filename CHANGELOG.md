@@ -11,8 +11,11 @@ changes, and 2.18.0 announces every one of these changes.
 
 ### Removed
 
-- `DI\Compiler`, `DI\Container`, `DI\Definition` and `DI\Provider`, deprecated
-  in 2.11.0. Use `DI\BindableContainer` and `DI\ServiceProvider`
+- `DI\Provider`, `DI\Container`, `DI\Definition` and `DI\Compiler`, deprecated
+  in 2.11.0. `DI\ServiceProvider` takes the place of `DI\Provider`, and
+  `DI\BindableContainer` in a provider, with PSR-11 to resolve a service, the
+  place of `DI\Container`. `DI\Definition` and `DI\Compiler` have no
+  replacement: they are internal to the container
   ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)).
 - The 16 types of `Logging`. Use PSR-3, and the types of kariricode/logging for
   its extension points
@@ -84,7 +87,11 @@ instead. No type is added or removed, and no signature changes.
   them with what to use instead. They get no `@deprecated` tag, so no analyser
   reports their use: Specification §32.4 (E-102) allows this once, for these
   types only.
-- The README has a table with everything that 3.0.0 removes or renames.
+- The README has a table with everything that 3.0.0 removes or renames, and with
+  what takes its place. It links `SECURITY.md` from *Conformance* and
+  *Security*.
+- SPEC-001 no longer lists two defects that earlier releases had corrected: a
+  wrong docblock type and the baselines of the static analysis.
 
 ## [2.17.4] — 2026-12-28
 
