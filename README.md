@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
+[![Spec](https://img.shields.io/badge/Spec-4.12.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.12.0)
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
@@ -736,29 +736,8 @@ the supertype brings no member (`CallNotPermittedException` gained
 `Exception\Runtime` that way). Since 2.11.0, `DI\Provider`,
 `DI\Container`, `DI\Definition` and `DI\Compiler` are deprecated, for
 removal in 3.0.0; use `DI\ServiceProvider` with `DI\BindableContainer`.
-Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too;
-ADR-015 proposes retirement in 3.0.0 under Specification E-102, pending
-publication of that erratum.
-
-### Upgrade to Contract 3.0
-
-In the 2.18 candidate, the collection getter names are deprecated but remain
-fully usable. On migration to 3.0, replace `Collection::getItems()` with
-`items()`; replace B+ tree `getMinimum()` and `getMaximum()` calls with
-`minimum()` and `maximum()`, and `getOrder()` with the read-only `$order`
-property. Implementing classes must update the corresponding signatures.
-Do not change a consumer constraint until compatible packages are available.
-
-The accepted [ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)
-supersedes the original logging rename plan: migrate to PSR-3 and the
-implemented logging-owned ports. The accepted
-[ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)
-migrates five inherited processor types to the existing component
-attributes and immutable Result contracts. All legacy signatures remain
-available in the 2.18 candidate, without new type deprecation markers. The
-closed 3.0 retirement requires publication of Specification E-102 and
-current consumer evidence. The collection deprecations remain in 2.18.
-The ADRs identify the replacement for each type.
+Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too, and
+since 2.18.0 four collection getters are.
 
 | Namespace | Purpose |
 |---|---|
@@ -777,7 +756,32 @@ each of them, and QD-V40-COMPLIANCE §5 lists them.
 Until 2.16.1, `Logging\LoggerExtendedInterface` lived in
 `LoggerExtended.php`, so Composer's PSR-4 autoloader could not load it.
 2.17.0 names the file after the type, and the type loads until 3.0.0
-retires it under ADR-015; migrate to PSR-3 and the logging-owned ports.
+removes it.
+
+### Upgrade to Contract 3.0
+
+3.0.0 removes or renames the contracts below. In 2.18.0 each of them still
+works as before.
+
+| In 2.x | In 3.0.0 |
+|---|---|
+| `Collection::getItems()` | `items()` |
+| `BPlusTreeCollection::getMinimum()` and `getMaximum()` | `minimum()` and `maximum()` |
+| `BPlusTreeCollection::getOrder()` | the read-only property `$order` |
+| `DI\Container`, `DI\Definition`, `DI\Compiler` and `DI\Provider` | `DI\BindableContainer` and `DI\ServiceProvider` ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)) |
+| the 16 types of `Logging` | PSR-3, and the types of kariricode/logging for its extension points ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)) |
+| the three types of `Processor\Attribute`, `Processor\ProcessingResult` and `Processor\ValidatableProcessor` | the attributes of each component and the [result contracts](#results) ([ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)) |
+
+ADR-015 and ADR-016 name what to use instead of each type.
+
+1. Search your code for the names of the table. Psalm, and PHPStan with
+   `phpstan/phpstan-deprecation-rules`, report the collection getters, the DI
+   contracts and `LoggerExtendedInterface`. The other types carry no
+   `@deprecated` tag, so no analyser reports them.
+2. A class that implements `Collection` or `BPlusTreeCollection` gets the new
+   names in the same change that moves it to 3.0.
+3. Keep `^2.17` in your `composer.json` until every KaririCode package you
+   install accepts 3.0. Composer refuses the combination before that.
 
 ## All contracts
 
@@ -827,9 +831,8 @@ retires it under ADR-015; migrate to PSR-3 and the logging-owned ports.
   `getMessage()` `$processorName` where `CustomizableMessageAttribute`
   names it `$validatorName`.
 - `LoggerExtendedInterface`, the last capability contract with the
-  `Interface` suffix, is deprecated in 2.17.0 and retired under ADR-015
-  in 3.0.0 (Specification 4.8.0, E-088;
-  [ADR-014](docs/adr/ADR-014-the-rename-of-the-suffixed-logger.md)). Its
+  `Interface` suffix, is deprecated in 2.17.0 and removed in 3.0.0
+  ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)). Its
   file is named after it since 2.17.0, so PSR-4 loads it until then.
 - The four DI contracts deprecated in 2.11.0 (`Container`, `Definition`,
   `Compiler`, `Provider`) are removed in 3.0.0
@@ -896,11 +899,11 @@ contract it uses, so one installed version of this package serves all of them.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The 2.17.4 release record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md); the 2.18 candidate is [pending admission](docs/quality/QD-V4110-CONTRACT-218.md).
+This revision declares KaririCode Specification 4.12.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.11.0 |
+| KaririCode Specification | 4.12.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
@@ -925,25 +928,28 @@ documentation criteria C1–C5 and executable fenced examples with assertions
 for every public type (Specification §17);
 synchronous signatures for the ports added since 2.10.0; exception families as markers without
 members under one root; deprecations that name their removal; exactly one
-tier on every type (Spec 4.11.0 §32.3); no static analysis baseline. Since
+tier on every type (Spec 4.12.0 §32.3); no static analysis baseline. Since
 Specification 4.8.0 they also check that no name contradicts its
-declaration (§18, E-089), that the suffixed logger is deprecated for its
-retirement (E-088, ADR-015), and, in `tests/Conformance/TestNamesTest`, that every test
+declaration (§18, E-089), that the suffixed logger is deprecated and names
+its removal (E-088, E-102), and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 
-The admitted 2.17.4 quality record remains [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). The 2.18 deprecation candidate has a separate [pending quality record](docs/quality/QD-V4110-CONTRACT-218.md).
+The measured results of each check are in the newest record of [docs/quality](docs/quality), [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 
 ## Compatibility
 
 Every one of the 93 types is `@api`: within 2.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
-a method to an interface (Spec 4.11.0 §32.3). `BackwardCompatibilityTest`
+a method to an interface (Spec 4.12.0 §32.3). `BackwardCompatibilityTest`
 checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
 2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. A deprecation names its replacement and the major release that
-removes it: the four DI contracts (2.11.0) and `LoggerExtendedInterface`
-(2.17.0) go in 3.0.0. Not covered: docblock prose and the inherited deviations listed
+removes it: the four DI contracts (2.11.0), `LoggerExtendedInterface`
+(2.17.0) and four collection getters (2.18.0) go in 3.0.0. There is one
+exception. 3.0.0 also removes 20 inherited types that carry no deprecation
+tag, listed in ADR-015 and ADR-016. Specification §32.4 (E-102) allows this
+once, for these types only. Not covered: docblock prose and the inherited deviations listed
 under [Limits](#limits). [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.
 
@@ -959,7 +965,7 @@ From the repository root:
 composer install            # no runtime dependencies
 kcode init                  # install the pinned toolchain into .kcode/
 composer check              # style, PHPStan max, Psalm 1, all suites
-kcode spec:check            # the configuration KaririCode Specification 4.11.0 asks for
+kcode spec:check            # the configuration KaririCode Specification 4.12.0 asks for
 kcode docs:examples:run     # every PHP example of the README and docs/
 composer security           # known vulnerabilities in the toolchain
 composer sbom               # CycloneDX 1.5 SBOM
@@ -967,8 +973,10 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Documentation
 
-- [SPEC-001: kariricode/contract 2.17.4](docs/spec/SPEC-001-contract.md)
-- [Architecture decision records](docs/adr) (14)
+- [SPEC-001: kariricode/contract 2.18.0](docs/spec/SPEC-001-contract.md)
+- [Architecture decision records](docs/adr) (16)
+- [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md): quality record of 2.18.0
+- [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md): quality record of 2.17.4
 - [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md): quality record of 2.17.3
 - [QD-V480 Compliance — kariricode/contract 2.17.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460 Compliance — kariricode/contract 2.16.1, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)

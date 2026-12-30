@@ -28,9 +28,9 @@ use KaririCode\Contract\Logging\Structural\ProcessorAware;
  * assert($logger->extensions === [$handlers]);
  * ```
  *
- * References: Contract ADR-014 and ADR-009 (rename at 3.0.0).
+ * References: Contract ADR-015 (removal in 3.0.0), ADR-014 and ADR-009.
  * @category  Logging
- * @deprecated 2.17.0 Renamed ExtendedLogger in 3.0.0, the one capability contract that still carried the Interface suffix (Specification 4.8.0, E-088; ADR-014).
+ * @deprecated 2.17.0 Use Psr\Log\LoggerInterface, which the LoggerFactory of kariricode/logging builds from a ChannelConfig. Removed in Contract 3.0.0 (Specification E-102; ADR-015).
  * @api
  * @see       https://kariricode.org/
  */

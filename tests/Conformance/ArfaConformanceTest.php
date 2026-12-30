@@ -154,8 +154,8 @@ final class ArfaConformanceTest extends TestCase
         'not-an-interface' => [
             'KaririCode\\Contract\\Processor\\Attribute\\BaseProcessorAttribute',
         ],
-        // LoggerExtendedInterface is deprecated in 2.17.0 and renamed
-        // ExtendedLogger in 3.0.0 (Specification 4.8.0, E-088; ADR-014).
+        // LoggerExtendedInterface is deprecated in 2.17.0 and removed in
+        // 3.0.0 (Specification 4.11.1 §32.4, E-102; ADR-015).
         'forbidden-name' => [
             'KaririCode\\Contract\\Logging\\LoggerExtendedInterface',
             'KaririCode\\Contract\\Logging\\LoggingManager',
@@ -190,7 +190,7 @@ final class ArfaConformanceTest extends TestCase
             'KaririCode\\Contract\\Processor\\ProcessingResult::toArray',
         ],
         // 2.17.0 named the file of LoggerExtendedInterface after it, so
-        // PSR-4 loads the deprecated name until 3.0.0 renames it.
+        // PSR-4 loads the deprecated name until 3.0.0 removes it.
         'file-not-named-after-type' => [],
         'untyped-constant' => [],
         // Specification 4.8.0 §18 (E-089): none, inherited code included.
@@ -519,16 +519,18 @@ final class ArfaConformanceTest extends TestCase
 
     /**
      * Specification 4.8.0 (E-088) holds this package to the rule without
-     * suffix too: the name is deprecated in a minor release and renamed in
-     * the next major (§32.3, ADR-014). The file is named after the type, so
-     * the deprecated name keeps loading until then.
+     * suffix too. The suffixed name is deprecated in 2.17.0, and 3.0.0
+     * removes it with the other logging contracts (Specification 4.11.1
+     * §32.4, E-102; ADR-015). The file is named after the type, so the
+     * deprecated name keeps loading until then.
      */
     #[Test]
-    public function theSuffixedLoggerIsDeprecatedForItsRenameIn300(): void
+    public function theSuffixedLoggerIsDeprecatedForRetirementIn300(): void
     {
         $type = new ReflectionClass(\KaririCode\Contract\Logging\LoggerExtendedInterface::class);
 
-        self::assertStringContainsString('@deprecated 2.17.0 Renamed ExtendedLogger in 3.0.0', (string) $type->getDocComment());
+        self::assertStringContainsString('@deprecated 2.17.0 Use Psr\Log\LoggerInterface', (string) $type->getDocComment());
+        self::assertStringContainsString('Removed in Contract 3.0.0 (Specification E-102; ADR-015).', (string) $type->getDocComment());
         self::assertSame(realpath(self::SOURCE . '/Logging/LoggerExtendedInterface.php'), $type->getFileName());
     }
 
@@ -562,7 +564,7 @@ final class ArfaConformanceTest extends TestCase
 
         // Errata E-044: the declarations live in extra.kariricode, as in the
         // other KaririCode packages; none may remain directly under extra.
-        self::assertSame('4.11.0', $composer['extra']['kariricode']['spec'] ?? null, 'the Specification this revision is held to');
+        self::assertSame('4.12.0', $composer['extra']['kariricode']['spec'] ?? null, 'the Specification this revision is held to');
         self::assertSame('1.3', $composer['extra']['kariricode']['arfa']['version'] ?? null, 'Spec V4.3.3 §29.3 G4, E-044: kariricode.arfa.version');
         self::assertSame(1, $composer['extra']['kariricode']['arfa']['level'] ?? null, 'G4: kariricode.arfa.level');
         self::assertSame('5.0', $composer['extra']['kariricode']['asvs']['version'] ?? null, 'G4: kariricode.asvs.version');

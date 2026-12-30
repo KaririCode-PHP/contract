@@ -3,23 +3,41 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased]
+## [2.18.0] — 2026-12-30
+
+This minor release prepares 3.0.0: it says what 3.0.0 removes and what to use
+instead. No type is added or removed, and no signature changes.
 
 ### Deprecated
 
-- `Collection::getItems()` in favor of `items()` in Contract 3.0.
-- `BPlusTreeCollection::getMinimum()`, `getMaximum()` and `getOrder()`
-  in favor of `minimum()`, `maximum()` and the read-only `$order`
-  property in Contract 3.0.
+- `DataStructure\Structural\Collection::getItems()`: 3.0.0 names it `items()`.
+- `DataStructure\Structural\BPlusTreeCollection::getMinimum()` and
+  `getMaximum()`: 3.0.0 names them `minimum()` and `maximum()`.
+- `DataStructure\Structural\BPlusTreeCollection::getOrder()`: 3.0.0 has the
+  read-only property `$order`.
+
+  **Upgrade note:** nothing to do on 2.x. The README's
+  [Upgrade to Contract 3.0](README.md#upgrade-to-contract-30) has the steps.
+
+### Changed
+
+- The deprecation of `Logging\LoggerExtendedInterface` says that 3.0.0 removes
+  the type and that PSR-3 takes its place. It no longer announces the rename to
+  `ExtendedLogger`
+  ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)).
+- The package declares KaririCode Specification 4.12.0 (`extra.kariricode.spec`),
+  and its quality record is
+  [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 
 ### Documentation
 
-- Record the accepted retirement decisions ADR-015 and ADR-016 for the
-  next major release under the proposed Specification E-102. This minor
-  candidate retains the existing type declarations and deprecation markers.
-
-The 2.18 candidate retains every existing signature and behavior;
-the replacements belong to the next major release.
+- 3.0.0 also removes the other 15 types of `Logging` and five types of
+  `Processor`. ADR-015 and
+  [ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md) list
+  them with what to use instead. They get no `@deprecated` tag, so no analyser
+  reports their use: Specification §32.4 (E-102) allows this once, for these
+  types only.
+- The README has a table with everything that 3.0.0 removes or renames.
 
 ## [2.17.4] — 2026-12-28
 
