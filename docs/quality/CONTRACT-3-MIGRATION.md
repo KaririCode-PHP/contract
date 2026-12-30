@@ -29,8 +29,8 @@ Packagist listed 45 packages that depend on this one, all of them KaririCode's.
 
 | Repository, revision | What it uses | Decision |
 |---|---|---|
-| dataflow `1fe60165` | `ProcessorPipelineBridge` unwraps a `ProcessingResult`, and one test implements it | [dataflow #19](https://github.com/KaririCode-PHP/dataflow/pull/19) reads the result by its methods and names the type no more. Its constraint stays `^2.13` until 3.0.0 is published |
-| data-structure `913b69ba` | `ArrayList` and `LinkedList` implement `Structural\Collection` with `getItems()`; its other structures offer the same method | stays on 2.x until a release has `items()`; it implements neither `BPlusTreeCollection` nor `Structural\Serializable` |
+| dataflow `1fe60165` | `ProcessorPipelineBridge` unwraps a `ProcessingResult`, and one test implements it | [dataflow #19](https://github.com/KaririCode-PHP/dataflow/pull/19) reads the result by its methods and names the type no more. The change is ready; its constraint stays `^2.13` until 3.0.0 is published |
+| data-structure `913b69ba` | `ArrayList` and `LinkedList` implement `Structural\Collection` with `getItems()`; its other structures offer the same method | done in [2.2.0](https://github.com/KaririCode-PHP/data-structure/releases/tag/v2.2.0): it has `items()`, keeps `getItems()` as deprecated and accepts `^2.0 \|\| ^3.0`. It implements neither `BPlusTreeCollection` nor `Structural\Serializable` |
 | processor-pipeline `465acd41` | the docblocks of two classes and its ADR-005 name `ValidatableProcessor` or `ProcessingResult` | no code uses them; the text changes in its next release |
 | redis `4f002fd4`, mcp `1888fc3d`, observability `432758c2`, logging `b3027eea` | documents name `Logging\Logger` or the `Logging` interfaces | no code uses them; the text changes when the document is next edited |
 | devkit `cb92e257` | its PHAR carries four exception interfaces of this package, required as `~2.17.2`; its copy of the Specification manifest lists the 21 types as data | stays on 2.17 until it chooses 3.0; its code uses none of the removed types |
@@ -42,6 +42,16 @@ follows its release. The `getItems()` of cache is the one of PSR-6.
 
 No code uses the sixteen logging types, the four DI contracts,
 `Structural\BPlusTreeCollection` or the three attribute types.
+
+## Who receives it through kariricode/exception
+
+Eleven libraries require kariricode/exception `^3.0` and not this package, although
+nine of them use its types. exception 3.1.0 accepts `^2.14.1 || ^3.0`, so these
+libraries can receive 3.0.0 on the next update of a project. The latest release
+of each was tested with exception 3.1.0 and 3.0.0, and nothing changed: the
+[quality record of exception 3.1.0](https://github.com/KaririCode-PHP/exception/blob/v3.1.0/docs/quality/QD-V4120-COMPLIANCE.md#both-major-versions-of-contract)
+has the list and the results. query-filter 3.1.0 requires exception `^2.1.7`,
+which stays on 2.x.
 
 ## Names put together at run time
 
@@ -83,15 +93,18 @@ change of this list is missing and when there is any other, and
 
 ## What this means for a release
 
-- **Merging 3.0.0 changes nothing for a consumer.** Every repository that
-  requires this package asks for `^2.x`, or `~2.17.2` in devkit, so Composer
-  keeps each of them on 2.x.
+- **A package that asks for `^2.x` stays on 2.x.** That is every repository that
+  requires this package (devkit asks for `~2.17.2`), except two: exception 3.1.0
+  and data-structure 2.2.0 accept 3.0 next to 2.x.
+- **A project may receive 3.0 without asking for it**, when nothing in it asks
+  for `^2.x`. If its own code uses these interfaces, it should require the major
+  version that it needs.
 - **2.18.0 comes first.** Specification §32.3 asks for one minor release
   between the deprecation of the getters and their removal.
 - **3.0.0 is published with the migration of its dependents** (ADR-002). The
-  changes of dataflow and data-structure must be ready before its tag. A
-  release that requires `^3.0` comes after the tag, because Composer resolves it
-  only when 3.0.0 exists.
+  changes of dataflow and data-structure had to be ready before its tag, and
+  they are. A release that requires only `^3.0` comes after the tag, because
+  Composer resolves it only when 3.0.0 exists.
 - **The others change their constraint**, after their tests pass with 3.0.0. In
   31 repositories a conformance test repeats the constraint and changes with it.
 

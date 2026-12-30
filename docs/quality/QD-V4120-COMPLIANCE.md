@@ -4,7 +4,8 @@ Quality record of version 3.0.0 against KaririCode Specification 4.12.0 (§29.4)
 The gates ran on 2026-12-30 on revision [`cae46b02c`](https://github.com/KaririCode-PHP/contract/commit/cae46b02cbe6a2dc44a51fbb4fe1481a2d3355db),
 with PHP 8.4.29, the official KaririCode DevKit 1.15.0 (`kcode.phar`, SHA-256
 `27d68088e0d467b7c1f2a3349dab10608198415d88ef086192c7b56169a1bc9a`) and the tools locked in `devkit.lock`.
-The commit after it adds this record and changes nothing else. The record of 2.18.0 is
+The commits after it change only this record, the state of the consumers in
+[CONTRACT-3-MIGRATION](CONTRACT-3-MIGRATION.md) and one paragraph of the README. The record of 2.18.0 is
 [this file at `f7dd4f31d`](https://github.com/KaririCode-PHP/contract/blob/f7dd4f31d03c10627ec6607c74c3ef5604c846de/docs/quality/QD-V4120-COMPLIANCE.md).
 
 - **Status: PASS** (G1, G4 and G5)
@@ -85,5 +86,10 @@ repeat them. The package holds interfaces, so the review covers their documented
 behaviour of any implementation. ASVS 16.5.1, a level 2 requirement, is met only in part and is not claimed,
 as SECURITY.md states.
 
-**Open before the release:** ADR-002 publishes 3.0.0 together with the migration of its dependents, and
-data-structure has no change with `items()` yet.
+**The migration of the dependents (ADR-002).** ADR-002 publishes 3.0.0 together with the migration of its
+dependents, and that point was open when the reviewer decided. It is closed: data-structure 2.2.0 has `items()`,
+and the change of dataflow is ready in [dataflow #19](https://github.com/KaririCode-PHP/dataflow/pull/19).
+
+A second independent reviewer, also an AI agent (Claude), reviewed what changed after `880f388` on 2026-12-30, on
+revision `ca76c7874f229769e1a733d75769dbe3fbc74f35`, and confirmed the five decisions. It wrote none of the changes,
+except one paragraph of the README and one sentence of the migration document, which it had asked for.
