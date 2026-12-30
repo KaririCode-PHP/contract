@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
+[![Spec](https://img.shields.io/badge/Spec-4.12.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.12.0)
 
 The interfaces shared by KaririCode components, so they depend on contracts instead of on each other.
 
@@ -72,8 +72,8 @@ neither depends on the other.
 The boundaries:
 
 - **Contracts only.** Behaviour comes from an implementation that you install
-  or write; [Ecosystem](#ecosystem) names the KaririCode ones. Every
-  production declaration is an interface.
+  or write; [Ecosystem](#ecosystem) names the KaririCode ones. Every type is
+  an interface.
 - **PHP-FIG first.** Where a PSR covers the need (cache, events, logging,
   container, clock), KaririCode packages use the PSR, not a contract of their
   own ([ADR-001](docs/adr/ADR-001-scope-and-promotion.md)).
@@ -135,11 +135,9 @@ The boundaries:
 
 - **[Collections](#inherited-contracts).** Maps, sets, queues, deques, stacks,
   heaps and trees, with their ordering, search and iteration behaviours.
-- **[Processing](#inherited-contracts).** Processors, pipelines, registries,
-  builders and validators; dedicated inspection and immutable result ports
-  replace inherited attribute and mutable result abstractions.
-- **Logging.** Use PSR-3 and the logger component, not duplicate contracts.
-
+- **[Processing](#inherited-contracts).** Processors, pipelines, a registry
+  and a builder, and one general contract each for a sanitizer, a validator, a
+  transformer and a serializer.
 
 [All contracts](#all-contracts) lists every type with the version that added
 it.
@@ -150,17 +148,15 @@ it.
 
 ## Installation
 
-The currently published 2.x release remains installable with:
-
 ```bash
-composer require kariricode/contract:^2.17
+composer require kariricode/contract:^3.0
 ```
 
-For the 3.0 candidate documented here, use `composer require kariricode/contract:^3.0` only after the signed 3.0 release is published. This candidate is not a published Composer dependency.
+While a KaririCode package you install still requires `^2.x`, stay on
+`^2.17`; [Upgrade to Contract 3.0](#upgrade-to-contract-30) has the steps.
 
 PHP 8.4 is the minimum since 2.9.0, because interfaces declare properties.
-Projects on PHP 8.3 keep resolving 2.8.x within the same `^2.x`
-constraint.
+Projects on PHP 8.3 keep resolving 2.8.x with the constraint `^2.8`.
 
 ## Usage
 
@@ -728,35 +724,49 @@ assert($outcome === 'stock service down');
 
 ## Inherited contracts
 
-The inherited types of 2.8.6 and subsequent releases retain their API
-except for the explicit changes in the 3.0 migration. `tests/Conformance/Compatibility` compares them
-with Reflection snapshots of the 2.8.6 dist, of the 2.9.0 and 2.10.0
-releases and of the 2.11.0 commit; any difference other than the exact authorized major-version changes fails. A type may gain a supertype only when
+The types below come from 2.8.6. They and every type added in 2.x keep their
+names, namespaces and signatures, except for the changes of 3.0.0 listed
+[below](#upgrade-to-contract-30). `tests/Conformance/Compatibility` compares
+the package with the Reflection snapshots of nine 2.x releases, and any
+difference outside that list fails. A type may gain a supertype only when
 the supertype brings no member (`CallNotPermittedException` gained
-`Exception\Runtime` that way). The 3.0 candidate removes the four DI contracts deprecated in 2.11.0:
-`DI\Provider`, `DI\Container`, `DI\Definition` and `DI\Compiler`. Use
-`DI\ServiceProvider` with `DI\BindableContainer`.
-The 3.0 collection contracts replace `getItems()`, `getMinimum()` and
-`getMaximum()` with `items()`, `minimum()` and `maximum()`. B+ tree
-order is exposed as a read-only `$order` property contract.
-
-The entire inherited logging family (16 types) and five superseded
-processor types are removed under [ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)
-and [ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md).
-Use PSR-3 for logging, the Inspection and Result contracts for processing,
-and component-owned implementation details. ADR-015 supersedes ADR-014.
+`Exception\Runtime` that way).
 
 | Namespace | Purpose |
 |---|---|
 | `ImmutableValue` (root) | marker for immutable value objects |
-| `DI` | bindable container and two-phase service providers |
 | `DataStructure`, `\Behavioral`, `\Structural` | collections, maps, sets, queues, stacks, heaps, trees and their behaviours |
-| `Processor`, `\Attribute` | processors, pipelines, registry, builder, results, processor attributes |
+| `Processor` | processors, pipelines, registry, builder, processor validation |
 | `Sanitizer`, `Serializer`, `Transformer`, `Validator` | single-purpose component contracts |
 
-The only remaining parameterless getter follows the PHP iterator protocol:
-`IterableCollection::getIterator()`. Historical 2.x deviations and signatures
-remain in the immutable snapshots and previous quality records.
+One getter without parameters remains: `IterableCollection::getIterator()`,
+the name that PHP's own `IteratorAggregate` uses. The conformance test lists
+it.
+
+### Upgrade to Contract 3.0
+
+3.0.0 removes or renames the contracts below. Every other contract keeps its
+name and its signatures.
+
+| In 2.x | In 3.0.0 |
+|---|---|
+| `Collection::getItems()` | `items()` |
+| `BPlusTreeCollection::getMinimum()` and `getMaximum()` | `minimum()` and `maximum()` |
+| `BPlusTreeCollection::getOrder()` | the read-only property `$order` |
+| `DI\Container`, `DI\Definition`, `DI\Compiler` and `DI\Provider` | `DI\BindableContainer` and `DI\ServiceProvider` ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)) |
+| the 16 types of `Logging` | PSR-3, and the types of kariricode/logging for its extension points ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)) |
+| the three types of `Processor\Attribute`, `Processor\ProcessingResult` and `Processor\ValidatableProcessor` | the attributes of each component and the [result contracts](#results) ([ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)) |
+
+ADR-015 and ADR-016 name what to use instead of each type.
+
+1. Move to 2.18 first. There, Psalm, and PHPStan with
+   `phpstan/phpstan-deprecation-rules`, report the collection getters, the DI
+   contracts and `LoggerExtendedInterface`. The other types carry no
+   `@deprecated` tag, so search your code for their names.
+2. A class that implements `Collection` or `BPlusTreeCollection` gets the new
+   names in the same change that moves it to 3.0.
+3. Require `^3.0` when every KaririCode package you install accepts it.
+   Composer refuses the combination before that.
 
 ## All contracts
 
@@ -796,11 +806,10 @@ remain in the immutable snapshots and previous quality records.
 - No transport types: a rejection carries seconds, never an HTTP status
   (ARFA 1.3 P4); each edge maps the families to its own answers, as
   KaririCode Specification ADR-001 sets.
-- The 3.0 candidate removes the obsolete logging and processor families
-  rather than maintaining duplicate abstractions (ADR-015 and ADR-016).
-- The four DI contracts deprecated in 2.11.0 (`Container`, `Definition`,
-  `Compiler`, `Provider`) are removed in 3.0.0
-  ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)).
+- No logging contract: type against PSR-3
+  ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)).
+- 3.0 and 2.x cannot be installed together, so an application moves to 3.0
+  when every package it installs accepts 3.0.
 
 ## Architecture
 
@@ -818,11 +827,14 @@ docs/adr/  docs/spec/  docs/quality/
 - The API snapshots (`tests/Conformance/Compatibility/fixtures/2.8.6.json`
   to `2.16.1.json`) were captured by Reflection before the next release
   changed anything; `dump-api.php` regenerates them.
-- Inherited source and tests are frozen: PHP CS Fixer skips them, and the
-  three Psalm issues they still raise are suppressed by file in `psalm.xml`,
-  each with its reason; there is no static analysis baseline (ADR-009).
-  2.17.0 renamed the inherited tests in the style of §19.8 (`#[Test]`, a
-  behaviour, no `test` prefix) and left what they assert unchanged.
+- PHP CS Fixer, PHPStan and Psalm cover the inherited code like the rest.
+  `psalm.xml` suppresses no issue, and there is no static analysis baseline
+  (ADR-009). 2.17.0 renamed the inherited tests in the style of §19.8
+  (`#[Test]`, a behaviour, no `test` prefix) and left what they assert
+  unchanged.
+- Mutation testing does not apply to 3.0.0: no file of `src/` has code to
+  execute. `tools/contract3-e102` proves it on each commit in CI and fails
+  when a file holds anything but an interface (Specification §19.4, E-102).
 
 - Supply chain (ADR-006, ADR-008): KaririCode Devkit installs the toolchain
   pinned in `devkit.php` and runs the root configs; `kcode sbom` writes
@@ -858,17 +870,19 @@ docs/adr/  docs/spec/  docs/quality/
 Cache and events between packages go through PSR-16 and PSR-14, not
 through this package (ADR-001).
 
-Released 2.x consumers retain their existing constraint until the 3.0
-contract and each consumer migration are admitted. The 3.0 candidate is
-not a released dependency.
+A component requires the minor release that added the newest contract it
+uses, so one installed version of this package serves all of them. The
+components move from `^2.x` to 3.0 one release at a time;
+[the consumers of what 3.0 removes](docs/quality/CONTRACT-3-MIGRATION.md)
+shows which of them need a change.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md) record belongs to the published 2.17.4 release. The 3.0 candidate is being evaluated under the applicable Specification 4.11.1 erratum E-102; neither the historical record nor the declaration-only evidence establishes its admission.
+This revision declares KaririCode Specification 4.12.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.11.0 |
+| KaririCode Specification | 4.12.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
@@ -892,26 +906,28 @@ tags in docblocks, no runtime dependency, ARFA and ASVS levels declared;
 documentation criteria C1–C5 and executable fenced examples with assertions
 for every public type (Specification §17);
 synchronous signatures for the ports added since 2.10.0; exception families as markers without
-members under one root; absence of the approved retired types; exactly one
-tier on every type (Spec 4.11.0 §32.3); no static analysis baseline. Since
+members under one root; the types that 3.0.0 removed stay absent; exactly one
+tier on every type (Spec 4.12.0 §32.3); no static analysis baseline. Since
 Specification 4.8.0 they also check that no name contradicts its
-declaration (§18, E-089), that the retired types are absent, and, in `tests/Conformance/TestNamesTest`, that every test
+declaration (§18, E-089), and, in `tests/Conformance/TestNamesTest`, that every test
 carries `#[Test]` and no `test` prefix (§19.8). The package declares no
 exception class, so the shape of §8.4 has nothing to check here.
 
-Previous 2.x release evidence is recorded in [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). The [3.0 migration ledger](docs/quality/CONTRACT-3-MIGRATION.md) tracks pending admission.
+The measured results of each check are in the newest record of [docs/quality](docs/quality), [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
 
 ## Compatibility
 
-Every one of the 68 remaining interfaces is `@api`: within a major line, a release does not remove
+Every one of the 68 interfaces is `@api`: within 3.x, a release does not remove
 or rename a type, a method, a property or a constant, does not change a
 signature in a way that breaks a caller or an implementer, and does not add
-a method to an interface (Spec 4.11.0 §32.3). `BackwardCompatibilityTest`
-checks that the 3.0 candidate changes only explicitly enumerated signatures against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
-2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. Historical 2.x APIs are retained in the existing release tags. The 3.0
-candidate removes 25 explicitly authorized types and migrates collection
-signatures; the migration ledger records pending admission and consumer
-verification. [ADR-009](docs/adr/ADR-009-compatibility-promise.md)
+a method to an interface (Spec 4.12.0 §32.3). `BackwardCompatibilityTest`
+checks the API against the Reflection snapshots of 2.8.6, 2.9.0, 2.10.0,
+2.11.0, 2.12.3, 2.13.0, 2.14.1, 2.15.0 and 2.16.1. It lists each change of
+3.0.0 and fails on any other. A deprecation names its replacement and the
+major release that removes it. 3.0.0 made one exception: 20 of the types it
+removes carried no deprecation tag (ADR-015, ADR-016). Specification §32.4
+(E-102) allowed this once, for those types only. Not covered: docblock prose.
+[ADR-009](docs/adr/ADR-009-compatibility-promise.md)
 records the promise.
 
 ## Development
@@ -925,8 +941,8 @@ From the repository root:
 ```bash
 composer install            # no runtime dependencies
 kcode init                  # install the pinned toolchain into .kcode/
-composer check              # style, PHPStan max, Psalm 1, all suites
-kcode spec:check            # the configuration KaririCode Specification 4.11.0 asks for
+composer check              # style, PHPStan max, Psalm 1, complexity, all suites
+kcode spec:check            # the configuration KaririCode Specification 4.12.0 asks for
 kcode docs:examples:run     # every PHP example of the README and docs/
 composer security           # known vulnerabilities in the toolchain
 composer sbom               # CycloneDX 1.5 SBOM
@@ -934,8 +950,11 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Documentation
 
-- [SPEC-001: kariricode/contract 3.0 candidate](docs/spec/SPEC-001-contract.md)
+- [SPEC-001: kariricode/contract 3.0.0](docs/spec/SPEC-001-contract.md)
 - [Architecture decision records](docs/adr) (16)
+- [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md): quality record of 3.0.0
+- [Contract 3.0: the consumers of what it removes](docs/quality/CONTRACT-3-MIGRATION.md)
+- [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md): quality record of 2.17.4
 - [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md): quality record of 2.17.3
 - [QD-V480 Compliance — kariricode/contract 2.17.1, Specification 4.8.1](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460 Compliance — kariricode/contract 2.16.1, Specification 4.6.0](docs/quality/QD-V460-COMPLIANCE.md)

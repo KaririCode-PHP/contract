@@ -3,27 +3,88 @@
 All notable changes to `kariricode/contract` are documented here.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
-## [Unreleased]
+## [3.0.0] — 2026-12-30
 
-### Breaking changes (3.0 candidate)
+The package holds interfaces only, 68 of them. It removes 25 inherited types
+and renames four collection queries. No other type, member or signature
+changes, and 2.18.0 announces every one of these changes.
 
-- Remove the four DI contracts deprecated in 2.11.0: `Compiler`,
-  `Container`, `Definition` and `Provider` (ADR-005).
-- Rename collection snapshot and extremum queries to `items()`,
-  `minimum()` and `maximum()`; expose B+ tree order through a read-only
-  `$order` property contract.
-- Retain the original 2.x signature snapshots and assert the exact
-  major-version differences.
+### Removed
 
-- Retire all 16 inherited logging contracts (ADR-015), using PSR-3 and
-  the logger component instead of duplicate abstractions.
-- Retire five superseded processor types (ADR-016), using Inspection and
-  Result contracts and component-owned implementations.
-- Remove obsolete inherited Psalm suppressions.
+- `DI\Compiler`, `DI\Container`, `DI\Definition` and `DI\Provider`, deprecated
+  in 2.11.0. Use `DI\BindableContainer` and `DI\ServiceProvider`
+  ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)).
+- The 16 types of `Logging`. Use PSR-3, and the types of kariricode/logging for
+  its extension points
+  ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)).
+- `Processor\Attribute\BaseProcessorAttribute`,
+  `Processor\Attribute\CustomizableMessageAttribute`,
+  `Processor\Attribute\ProcessableAttribute`, `Processor\ProcessingResult` and
+  `Processor\ValidatableProcessor`. Use the attributes of each component and the
+  `Result` contracts
+  ([ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)).
 
-These are candidate changes, not an admitted release. The approved
-deprecation transition, coordinated consumer migration and admission gates
-remain explicit release prerequisites.
+### Changed
+
+- **Breaking.** `DataStructure\Structural\Collection::getItems()` is now
+  `items()`. In `DataStructure\Structural\BPlusTreeCollection`, `getMinimum()`
+  and `getMaximum()` are now `minimum()` and `maximum()`, and `getOrder()` is
+  now the read-only property `$order`.
+
+  **Upgrade note:** the README's
+  [Upgrade to Contract 3.0](README.md#upgrade-to-contract-30) has the table and
+  the steps for all of the above.
+- `dev-main` is the development version of 3.x.
+- `psalm.xml` suppresses no issue, and the style fixer covers the inherited code
+  too. No file needed a change for it.
+- Mutation testing does not apply to 3.0.0, because no file of `src/` has code
+  to execute (Specification §19.4, E-102). CI proves it on each commit with
+  `tools/contract3-e102` and fails when a file holds anything but an interface.
+  `composer check` no longer runs Infection.
+- `BackwardCompatibilityTest` lists each change against the snapshots of nine
+  2.x releases and fails on any other.
+
+### Documentation
+
+- [Contract 3.0: the consumers of what it removes](docs/quality/CONTRACT-3-MIGRATION.md)
+  has the search over the KaririCode repositories and the state of each
+  consumer.
+
+## [2.18.0] — 2026-12-30
+
+This minor release prepares 3.0.0: it says what 3.0.0 removes and what to use
+instead. No type is added or removed, and no signature changes.
+
+### Deprecated
+
+- `DataStructure\Structural\Collection::getItems()`: 3.0.0 names it `items()`.
+- `DataStructure\Structural\BPlusTreeCollection::getMinimum()` and
+  `getMaximum()`: 3.0.0 names them `minimum()` and `maximum()`.
+- `DataStructure\Structural\BPlusTreeCollection::getOrder()`: 3.0.0 has the
+  read-only property `$order`.
+
+  **Upgrade note:** nothing to do on 2.x. The README's
+  [Upgrade to Contract 3.0](README.md#upgrade-to-contract-30) has the steps.
+
+### Changed
+
+- The deprecation of `Logging\LoggerExtendedInterface` says that 3.0.0 removes
+  the type and that PSR-3 takes its place. It no longer announces the rename to
+  `ExtendedLogger`
+  ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)).
+- The package declares KaririCode Specification 4.12.0 (`extra.kariricode.spec`),
+  and its quality record is
+  [QD-V4120-COMPLIANCE](docs/quality/QD-V4120-COMPLIANCE.md).
+
+### Documentation
+
+- 3.0.0 also removes the other 15 types of `Logging` and five types of
+  `Processor`. ADR-015 and
+  [ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md) list
+  them with what to use instead. They get no `@deprecated` tag, so no analyser
+  reports their use: Specification §32.4 (E-102) allows this once, for these
+  types only.
+- The README has a table with everything that 3.0.0 removes or renames.
 
 ## [2.17.4] — 2026-12-28
 

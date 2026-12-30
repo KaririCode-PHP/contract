@@ -1,4 +1,4 @@
-# Quality gates of the KaririCode Specification 4.11.1 (§13.3, §17.3, §19.4, §29, §32),
+# Quality gates of the KaririCode Specification 4.12 (§13.3, §17.3, §19.4, §29, §32),
 # run through KaririCode Devkit with the root configs (ADR-008). Actions are
 # pinned by commit SHA, with the release they resolve to in a comment; kcode
 # is pinned by version and SHA-256, and devkit.lock pins the tools it
@@ -83,9 +83,10 @@ jobs:
           name: sbom
           path: sbom.cdx.json
 
-      # E-102 (Spec 4.11.1 §19.4) is confined to Contract 3.0.0.
-      # Raw Infection status is retained; this job collects evidence, not
-      # a mutation PASS, MSI, independent review or release admission.
+      # E-102 (Spec §19.4) is confined to Contract 3.0.0. This step runs the
+      # tests, PHPStan, Psalm and Infection, and fails when one of the first
+      # three fails or when a file of src/ holds anything but an interface.
+      # It keeps Infection's own result and reports no mutation score.
       - name: Collect and verify declaration-only applicability evidence
         run: |
           bash tools/contract3-e102/collect-ci.sh /usr/local/bin/kcode

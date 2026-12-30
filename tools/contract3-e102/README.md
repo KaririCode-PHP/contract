@@ -1,6 +1,6 @@
 # Contract 3.0.0: E-102 evidence collector
 
-The signed Specification 4.11.1 §19.4 E-102 defines a narrowly scoped declaration-only applicability decision for exactly Contract 3.0.0. It does not turn an empty Infection campaign into a pass.
+Specification §19.4 (E-102, since 4.11.1) defines a narrowly scoped declaration-only applicability decision for exactly Contract 3.0.0. It does not turn an empty Infection campaign into a pass.
 
 Run this collector from a clean committed candidate using the admitted DevKit 1.15.0 PHAR, with its published checksum and provenance already verified, PHP 8.4, a real coverage extension, Python 3 and the pinned installed DevKit toolchain.
 

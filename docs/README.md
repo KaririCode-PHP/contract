@@ -15,14 +15,16 @@ why, and the quality record states what has been verified.
 | [ADR-006](adr/ADR-006-supply-chain.md) | Decision | supply chain: committed lock file, SBOM, audit, CI with pinned actions |
 | [ADR-007](adr/ADR-007-property-inspection-contracts.md) | Decision | property inspection contracts promoted from property-inspector: attribute class as a parameter, handler without getters, copy-on-write applier |
 | [ADR-008](adr/ADR-008-toolchain-through-kcode.md) | Decision | toolchain through KaririCode Devkit with the root configs; tools pinned in devkit.php; amends ADR-006 |
-| [ADR-009](adr/ADR-009-compatibility-promise.md) | Decision | every type is `@api`; analysis without baselines; the inherited deviations that stay until 3.0.0 |
+| [ADR-009](adr/ADR-009-compatibility-promise.md) | Decision | every type is `@api`; analysis without baselines; the inherited deviations that stayed until 3.0.0 |
 | [ADR-010](adr/ADR-010-result-contracts.md) | Decision | result contracts for validation, sanitization and transformation, read side only; the router's request types wait for a consumer |
 | [ADR-011](adr/ADR-011-failure-families.md) | Decision | failure families of the protocol-agnostic error model (Specification ADR-001): `Unauthenticated`, `PermissionDenied`, and `Conflict`, `ResourceExhausted`, `DeadlineExceeded` under `Runtime`; `ClientSafe` for the caller's text |
 | [ADR-012](adr/ADR-012-the-error-handling-port.md) | Decision | the error-handling port of the process-level net (Specification ADR-001, decision 6): `ErrorHandling\ErrorHandler` installs it and takes reports, `ErrorHandling\Incident` carries the correlation ID |
 | [ADR-013](adr/ADR-013-the-promise-port.md) | Decision | the promise port of ARFA 1.3's Reactive level: `Async\Promise` composes with the semantics of Promises/A+, `Async\PromiseFactory` makes the first link of a chain |
-| [ADR-014](adr/ADR-014-the-rename-of-the-suffixed-logger.md) | Decision | `LoggerExtendedInterface` deprecated in 2.17.0; superseded by ADR-015 |
-| [ADR-015](adr/ADR-015-retire-legacy-logging-contracts.md) | Accepted | retire the 16 legacy logging types in favour of PSR-3 and the logger component |
-| [ADR-016](adr/ADR-016-retire-inherited-processor-abstractions.md) | Accepted | retire five superseded processor types |
+| [ADR-014](adr/ADR-014-the-rename-of-the-suffixed-logger.md) | Decision | `LoggerExtendedInterface` deprecated in 2.17.0 (Specification 4.8.0, E-088) and its file named after it, so PSR-4 loads it; ADR-015 replaces the rename |
+| [ADR-015](adr/ADR-015-retire-legacy-logging-contracts.md) | Decision | 3.0.0 removes the 16 logging types: PSR-3 is the logging boundary, and the logging component owns its extension points |
+| [ADR-016](adr/ADR-016-retire-inherited-processor-abstractions.md) | Decision | 3.0.0 removes five processor types: the attributes belong to each component, and the results are the `Result` contracts |
+| [QD-V4120-COMPLIANCE](quality/QD-V4120-COMPLIANCE.md) | Quality record | Gate results of 3.0.0 against Specification 4.12.0 |
+| [CONTRACT-3-MIGRATION](quality/CONTRACT-3-MIGRATION.md) | Evidence | who uses what 3.0.0 removes, and the state of each consumer (Specification §32.4, E-102) |
 | [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Quality record | Gate results of 2.17.4 against Specification 4.11.0 |
 | [QD-V4103-COMPLIANCE](quality/QD-V4103-COMPLIANCE.md) | Quality record | 2.17.3, reviewed against Spec 4.10.3 |
 | [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Quality record | gates against Spec 4.8.1, measured in CI |

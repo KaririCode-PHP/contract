@@ -1,64 +1,86 @@
-# ADR-016: Retire inherited processor abstractions
+# ADR-016: Retire the inherited processor abstractions
 
 - **Status:** Accepted
 - **Date:** 2026-12-29
-- **Related:** ADR-002, ADR-009, ADR-010.
+- **Component:** kariricode/contract 3.0.0
+- **Authors:** Walmir Silva <walmir.silva@kariricode.org>
 
 ## Context
 
-The current implementations at Processor Pipeline `465acd4`, Validator
-`456a5c9`, Sanitizer `e3db9cd`, Transformer `f875c6d` and
-Configurator `87819a0` do not implement or import the five inherited
-processor abstractions listed below. The only observed mention in these
-runtime repositories is a Pipeline documentation example. Current
-component attributes are final and readonly; component processors
-implement current execution ports and return immutable results.
-The legacy mutable combined result is not the current pipeline result
-collection. External consumers may exist.
+Five processor types inherited from 2.8.6 describe a design that the
+components left: an attribute base class that keeps processors and messages,
+a mutable result that collects data and errors, and a processor that
+remembers whether its last input was valid.
+
+The current processor-pipeline, validator, sanitizer, transformer and
+configurator implement none of them. Their attributes are final and readonly,
+and their processors return immutable results. The pipeline has a result
+collection of its own, keyed by processor.
+
+On 2026-12-30 one use was left in the KaririCode-PHP organization outside this
+package: the `ProcessorPipelineBridge` of kariricode/dataflow unwraps a
+`ProcessingResult`. Its next release reads such a result by its methods and
+names the type no more
+([dataflow #19](https://github.com/KaririCode-PHP/dataflow/pull/19)). Every
+package that Packagist lists as a dependent belongs to KaririCode. Private
+users may still exist.
 
 ## Decision
 
-Deprecate the exact five types in the 2.18 minor candidate, retaining
-their original signatures and behavior. Remove them only in Contract 3.0
-after the minor release. Keep original
-compatibility snapshots and assert the exact major delta.
+1. **3.0.0 removes the five types of the table below.** KaririCode
+   Specification 4.11.1 §32.4 (E-102) names exactly these types and asks for
+   no further minor release to mark them. No alias replaces them.
+2. **2.18.0 changes none of them.** Every signature, behavior and API
+   snapshot stays.
 
-| Legacy type | Migration |
+| Type of `KaririCode\Contract\Processor` | Use instead |
 |---|---|
-| Attribute BaseProcessorAttribute, ProcessableAttribute | Component-owned Validate, Sanitize or Transform attributes with readonly rules |
-| Attribute CustomizableMessageAttribute | Component MessageResolver, using validation error codes; application-specific metadata where needed |
-| ProcessingResult | Contract Result ValidationResult, ValidationError, SanitizationResult and TransformationResult; typed application-owned aggregates if needed |
-| ValidatableProcessor | Processor for execution; KaririCode\Validator\Integration\ValidationProcessor::validate() for a validation result |
+| `Attribute\BaseProcessorAttribute`, `Attribute\ProcessableAttribute` | the attribute of the component: `Validate`, `Sanitize` or `Transform`, each with readonly rules |
+| `Attribute\CustomizableMessageAttribute` | the validator's `Contract\MessageResolver`, which finds a message by error code |
+| `ProcessingResult` | this package's `Result\ValidationResult`, `Result\ValidationError`, `Result\SanitizationResult` and `Result\TransformationResult`, or a typed aggregate of the application |
+| `ValidatableProcessor` | `Processor` to run it; `KaririCode\Validator\Integration\ValidationProcessor::validate()` for a validation result |
 
-The legacy attribute retained zero and empty values while filtering only
-false and null. The current component rules intentionally accept their
-own validated shapes. Remove disabled definitions explicitly and review
-legacy empty values when migrating. Map named messages to real validation
-error codes. The immutable result interfaces are not aliases for the old
-mutable combined collector.
+These are ways to migrate, not aliases. Three behaviors change:
 
-## Alternatives
+- `BaseProcessorAttribute` dropped `null` and `false` and kept zero and empty
+  values. The component attributes check the rules they accept, so remove
+  disabled entries before passing them.
+- A message is found by the error code of the validation, not by the name of
+  the processor.
+- The `Result` contracts are read-only. Nothing adds an error to them after
+  they are built.
 
-Modernizing the unused contracts would duplicate current component APIs;
-a generic compatibility adapter has no demonstrated consumer.
-Immediate removal would skip Specification §32.3.
+## Alternatives Considered
 
-## Engineering status
-
-All approved type deprecation markers are present in the candidate.
-The 369 functional and conformance tests pass. Psalm still reports
-2 DeprecatedInterface diagnostics on unchanged declarations inside this
-deprecated family. These findings remain visible and block admission:
-the original signatures and native interface relationships cannot be
-changed in a minor release. No analyzer configuration was changed.
+- **Modernize the five types.** Rejected: the result would repeat the current
+  API of the components.
+- **Ship an adapter for the old result.** Rejected: no user of it is known.
+- **Mark the five types `@deprecated` in 2.18.0.** Tried and withdrawn:
+  `BaseProcessorAttribute` implements the other two attribute types, so Psalm
+  reports 2 `DeprecatedInterface` findings that a minor release cannot fix.
+  Silencing them would relax the analysis. E-102 settles the transition
+  instead.
 
 ## Consequences
 
-No concrete processor implementation remains inside Contract. Legacy
-public consumers receive an explicit migration path; existing current
-execution and component contracts are preserved. The pipeline example
-must no longer name the old validation processor. No threshold changes.
+### Positive
+
+- The package holds interfaces only, without an exception.
+- The one `toArray()` and the last mutable result of the package are gone in
+  3.0.0.
+
+### Negative
+
+- A static analyser gives no warning before 3.0.0. The README's upgrade
+  section and the table above are the guide.
+
+## ARFA 1.3
+
+- **P1 Immutable State Transformation:** results are built once and read;
+  processors keep no state between two calls.
 
 ## References
 
-Specification 4.11.0 §§18, 32.3; Contract ADR-002, ADR-009, ADR-010.
+- KaririCode Specification 4.11.1, §18, §32.3, §32.4, E-001, E-102.
+- ADR-002 (inherited code), ADR-009 (compatibility promise), ADR-010 (result
+  contracts).

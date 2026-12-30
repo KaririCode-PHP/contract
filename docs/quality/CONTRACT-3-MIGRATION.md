@@ -1,72 +1,83 @@
-# Contract 3.0 migration ledger
+# Contract 3.0: the consumers of what it removes
 
-Status: **in progress; not admitted**.
+KaririCode Specification §32.4 (E-102) lets 3.0.0 remove 21 types without a
+deprecation of their own. In return it asks for a current search of the
+consumers, a decision on each one, a review of the names that are put together
+at run time and the exact difference between the APIs. This document has them,
+and adds the four DI contracts and the four collection getters.
 
-Baseline: signed v2.17.4, main `6b29e4867a790b0f839bce9e68ac81180f7e7f8a`.
-Specification 4.11.0; DevKit 1.15.0.
+## The search
 
-| Workstream | Disposition |
-|---|---|
-| ADR-005 deprecated DI contracts | Removed; historical API snapshots retained and exact removal tested |
-| ADR-015 (supersedes ADR-014) | All 16 logging contracts removed in the candidate; consumer migration pending |
-| ADR-016 | Five superseded processor contracts removed in the candidate; consumer migration pending |
-| ADR-002 inherited collection deviations | Collection items and B+ tree queries migrated; order exposed as a read-only property contract; consumer validation pending |
-| ADR-002 other inherited deviations | Remaining deviations require explicit disposition; only authorized removals implemented |
-| Exception 3.x | Pending Contract 3.0 candidate validation |
-| Parser | Pending Contract ^3.0 and Exception ^3.0 integration, including competitive performance gates |
-| §32.3 collection deprecation | Compatible 2.18.0 bridge proposed in [#63](https://github.com/KaririCode-PHP/contract/pull/63); the exact candidate `2747083` passed hosted CI and local checks; successor `59c6106` records all approved deprecations but has 15 Psalm DeprecatedInterface findings on unchanged cross-family signatures; admission and publication remain pending |
-| Remaining consumers | Inventory, migrate in dependency order, test and admit each package; the four-library parallel workstream is recorded below |
-| G1–G6 | Not yet established for 3.0 |
+On 2026-12-30, on the default branch of every repository of the KaririCode-PHP
+organization, at the commit that GitHub served that day. It read every text
+file: source, tests, examples, documents, configuration and lock files. It
+looked for:
 
-No 3.0 tag, release, or admission is implied. The historical 2.x quality
-record is not evidence of admission for this candidate. Keep this branch
-unmerged until the full candidate and its consumer migrations are validated.
+- the namespaces of the removed types, with one or two backslashes, also in
+  group imports and in imports of a namespace;
+- the short names of the types, alone;
+- the four getters, and the names of the collection contracts;
+- class names built from the prefix `KaririCode\Contract\`, and class aliases;
+- the constraint on `kariricode/contract` in each `composer.json`.
 
-## Candidate verification on 2026-12-29
+Packagist listed 45 packages that depend on this one, all of them KaririCode's.
 
-The major candidate `8e920efe85e81d370ccdb37dbbe0663bb6351da8`
-(tree `94d13962239ebf9a2e62e686fc46ed727e64dbe1`) passed
-[hosted CI](https://github.com/KaririCode-PHP/contract/actions/runs/52544172007).
-A fresh local checkout using PHP 8.4.29 and DevKit 1.15.0
-also passed 343 tests, 4,177 assertions, 106 executable examples,
-style, PHPStan, Psalm, mutation, specification, algorithmic cost and
-complexity checks (159 methods within budget).
-The separate minor candidate `2747083a061594dcca9fcc09df6f71b4220c48b9`
-passed [hosted CI](https://github.com/KaririCode-PHP/contract/actions/runs/52548413186)
-and a fresh local run with 368 tests, 4,252 assertions, style, PHPStan,
-Psalm and seven of seven mutants killed. Neither result establishes admission.
+## Who uses them
 
-## Parallel consumer handoff
+| Repository, revision | What it uses | Decision |
+|---|---|---|
+| dataflow `1fe60165` | `ProcessorPipelineBridge` unwraps a `ProcessingResult`, and one test implements it | [dataflow #19](https://github.com/KaririCode-PHP/dataflow/pull/19) reads the result by its methods and names the type no more. Its constraint stays `^2.13` until 3.0.0 is published |
+| data-structure `913b69ba` | `ArrayList` and `LinkedList` implement `Structural\Collection` with `getItems()`; its other structures offer the same method | stays on 2.x until a release has `items()`; it implements neither `BPlusTreeCollection` nor `Structural\Serializable` |
+| processor-pipeline `465acd41` | the docblocks of two classes and its ADR-005 name `ValidatableProcessor` or `ProcessingResult` | no code uses them; the text changes in its next release |
+| devkit `cb92e257` | its PHAR carries the source of this package, required as `~2.17.2`; its copy of the Specification manifest lists the 21 types as data | stays on 2.17 until it chooses 3.0; its code uses none of them |
+| examples `35bcac2b` | the recorded data of four experiments name them | kept: they describe 2.x |
+| specification `3e349ea8` | the text of E-102 | kept |
 
-The following consumer PR heads and successful hosted CI runs were
-independently checked on 2026-12-29. All target main and remain drafts.
-The final column records the parallel worker's experimental compatibility
-report against the major candidate above; it is not independent admission
-evidence or a published dependency constraint.
+One internal repository calls `getItems()` on collections of data-structure and
+follows its release. The `getItems()` of cache is the one of PSR-6.
 
-| Consumer candidate | Head | Hosted CI | Contract 3.0 laboratory result (reported) |
-|---|---|---|---|
-| [Data Structure #32](https://github.com/KaririCode-PHP/data-structure/pull/32) | `521b1b0` | [52573294201](https://github.com/KaririCode-PHP/data-structure/actions/runs/52573294201) | Incompatible as submitted; separate `items()` migration reportedly passes 246 tests |
-| [Property Inspector #37](https://github.com/KaririCode-PHP/property-inspector/pull/37) | `366b154` | [52573280079](https://github.com/KaririCode-PHP/property-inspector/actions/runs/52573280079) | 118 tests passed |
-| [Class Discovery #30](https://github.com/KaririCode-PHP/class-discovery/pull/30) | `bd638cb` | [52574676490](https://github.com/KaririCode-PHP/class-discovery/actions/runs/52574676490) | 413 tests passed |
-| [Processor Pipeline #33](https://github.com/KaririCode-PHP/processor-pipeline/pull/33) | `9d38843` | [52573287471](https://github.com/KaririCode-PHP/processor-pipeline/actions/runs/52573287471) | 309 tests passed |
+No repository uses the sixteen logging types, the four DI contracts,
+`Structural\BPlusTreeCollection` or the three attribute types.
 
-The reported Data Structure patch has not been merged into its compatibility
-release. Coordinate migration after the approved Contract version is published.
-The other three reports are promising but must be repeated against the final
-major release and their exact consumer candidates. ADR-015 and ADR-016 were approved by the maintainer on 2026-12-29.
-The candidate removes the exact approved families; prior release history is
-preserved. No unapproved public API removal is authorized.
+## Names put together at run time
 
+Three places use the prefix `KaririCode\Contract\`, and none of them names a
+removed type:
 
-## Major candidate gates after removal
+- the conformance test of console (`f7c81c45`) looks at the names of the types
+  that are already loaded;
+- `bin/build-phar.php` of devkit maps the prefix to the folder of the source;
+- `labs/ecosystem-integration/checks/composition.php` of examples groups loaded
+  types by the prefix.
 
-PHP 8.4.29 and signed DevKit 1.15.0: 284 tests and 4,049 assertions;
-PHPStan, Psalm, coding style, complexity (104 methods), specification
-checks (8/8), and algorithmic audit (68 files; zero findings) passed.
-All 68 production files declare interfaces. Infection exits nonzero
-with `No source code was executed by the test framework`: there are no
-implementation bodies left to mutate. No mutation score is asserted,
-no configuration or threshold is altered, and G1 remains blocked until
-the applicability is resolved through the official engineering workflow.
-The minor-bridge analyzer findings remain separate and unresolved.
+## The difference between the APIs
+
+| Change | Types | Decision |
+|---|---|---|
+| Removed | the four DI contracts deprecated in 2.11.0 | ADR-005, Specification §32.3 |
+| Removed | the sixteen types of `Logging` | ADR-015, Specification §32.4 |
+| Removed | five types of `Processor` | ADR-016, Specification §32.4 |
+| Renamed, deprecated in 2.18.0 | `getItems()`, `getMinimum()`, `getMaximum()` and `getOrder()` | Specification §32.3 |
+
+`BackwardCompatibilityTest::onlyTheAuthorizedMajorVersionChangesArePresent`
+compares 3.0.0 with the unchanged snapshots of nine 2.x releases. It fails when
+a change of this list is missing and when there is any other.
+
+## What this means for a release
+
+- **Merging 3.0.0 changes nothing for a consumer.** Every repository that
+  requires this package asks for `^2.x`, or `~2.17.2` in devkit, so Composer
+  keeps each of them on 2.x.
+- **2.18.0 comes first.** Specification §32.3 asks for one minor release
+  between the deprecation of the getters and their removal.
+- **The components follow one by one.** ADR-002 publishes 3.0.0 together with
+  the migration of its dependents. dataflow and data-structure change code; the
+  others only widen their constraint, after their tests pass with 3.0.0.
+
+## What the search cannot see
+
+- Applications and private packages outside the organization. Packagist lists
+  packages, not applications.
+- Branches other than the default one.
+- GitHub's code search returned nothing, not even the uses listed above, so it
+  is not counted as evidence.
