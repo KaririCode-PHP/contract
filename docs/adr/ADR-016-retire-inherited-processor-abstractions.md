@@ -17,10 +17,10 @@ configurator implement none of them. Their attributes are final and readonly,
 and their processors return immutable results. The pipeline has a result
 collection of its own, keyed by processor.
 
-On 2026-12-30 the main branches of the organization's 81 repositories held
-one use outside this package: the `ProcessorPipelineBridge` of
-kariricode/dataflow unwraps a `ProcessingResult`. Its next release reads such
-a result by its methods and names the type no more
+On 2026-12-30 one use was left in the KaririCode-PHP organization outside this
+package: the `ProcessorPipelineBridge` of kariricode/dataflow unwraps a
+`ProcessingResult`. Its next release reads such a result by its methods and
+names the type no more
 ([dataflow #19](https://github.com/KaririCode-PHP/dataflow/pull/19)). Every
 package that Packagist lists as a dependent belongs to KaririCode. Private
 users may still exist.

@@ -16,10 +16,9 @@ extension ports that the component owns.
 
 The logging component (main `b3027ee`) uses the configuration, processor and
 exception contracts of this package, and none of its logging contracts. On
-2026-12-30 the main branches of the organization's 81 repositories held no
-use of the sixteen types outside this package, and every package that
-Packagist lists as a dependent belongs to KaririCode. Private users may still
-exist.
+2026-12-30 no repository of the KaririCode-PHP organization used any of the
+sixteen types outside this package, and every package that Packagist lists as
+a dependent belongs to KaririCode. Private users may still exist.
 
 ## Decision
 
