@@ -929,7 +929,7 @@ renumbering.
 
 | Rule | How this package meets it | Verified by |
 |---|---|---|
-| P1 Immutable State Transformation | no mutable state in contracts; the one property is read-only | conformance (E-013); unit tests |
+| P1 Immutable State Transformation | no mutable state in contracts; every property is read-only | conformance (E-013); unit tests |
 | P2 Reactive Flow Composition | not required at level 1; contracts are synchronous | code review (§6) |
 | P3 Adaptive Context Awareness | not required at level 1; `CallNotPermittedException` lets callers choose a fallback | `CircuitBreakerTest` |
 | P4 Protocol Agnosticism | no transport data: a rejection carries seconds, not an HTTP status | `theContractAddsOnlyTheDelayToThrowable` |
