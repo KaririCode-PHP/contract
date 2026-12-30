@@ -735,9 +735,10 @@ releases and of the 2.11.0 commit; any difference in an earlier type fails. A ty
 the supertype brings no member (`CallNotPermittedException` gained
 `Exception\Runtime` that way). Since 2.11.0, `DI\Provider`,
 `DI\Container`, `DI\Definition` and `DI\Compiler` are deprecated, for
-removal in 3.0.0; use `DI\ServiceProvider` with `DI\BindableContainer`.
-Since 2.17.0, `Logging\LoggerExtendedInterface` is deprecated too, and
-since 2.18.0 four collection getters are.
+removal in 3.0.0. Since 2.17.0, `Logging\LoggerExtendedInterface` is
+deprecated too, and since 2.18.0 four collection getters are.
+[Upgrade to Contract 3.0](#upgrade-to-contract-30) says what takes their
+place.
 
 | Namespace | Purpose |
 |---|---|
@@ -768,16 +769,19 @@ works as before.
 | `Collection::getItems()` | `items()` |
 | `BPlusTreeCollection::getMinimum()` and `getMaximum()` | `minimum()` and `maximum()` |
 | `BPlusTreeCollection::getOrder()` | the read-only property `$order` |
-| `DI\Container`, `DI\Definition`, `DI\Compiler` and `DI\Provider` | `DI\BindableContainer` and `DI\ServiceProvider` ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)) |
+| `DI\Provider` | `DI\ServiceProvider` ([ADR-005](docs/adr/ADR-005-shared-cross-cutting-contracts.md)) |
+| `DI\Container` | `DI\BindableContainer` in a provider, PSR-11 to resolve a service (ADR-005) |
+| `DI\Definition` and `DI\Compiler` | nothing: they are internal to the container (ADR-005) |
 | the 16 types of `Logging` | PSR-3, and the types of kariricode/logging for its extension points ([ADR-015](docs/adr/ADR-015-retire-legacy-logging-contracts.md)) |
 | the three types of `Processor\Attribute`, `Processor\ProcessingResult` and `Processor\ValidatableProcessor` | the attributes of each component and the [result contracts](#results) ([ADR-016](docs/adr/ADR-016-retire-inherited-processor-abstractions.md)) |
 
 ADR-015 and ADR-016 name what to use instead of each type.
 
 1. Search your code for the names of the table. Psalm, and PHPStan with
-   `phpstan/phpstan-deprecation-rules`, report the collection getters, the DI
-   contracts and `LoggerExtendedInterface`. The other types carry no
-   `@deprecated` tag, so no analyser reports them.
+   `phpstan/phpstan-deprecation-rules`, report calls to the collection
+   getters, and uses of the DI contracts and of `LoggerExtendedInterface`.
+   They do not report a class that implements `Collection`, nor the other
+   types, which carry no `@deprecated` tag.
 2. A class that implements `Collection` or `BPlusTreeCollection` gets the new
    names in the same change that moves it to 3.0.
 3. Keep `^2.17` in your `composer.json` until every KaririCode package you
@@ -905,7 +909,7 @@ This revision declares KaririCode Specification 4.12.0, ARFA 1.3 level 1 and ASV
 |---|---|
 | KaririCode Specification | 4.12.0 |
 | ARFA | 1.3, level 1 |
-| OWASP ASVS | 5.0, level 1 |
+| OWASP ASVS | [5.0, level 1](SECURITY.md#asvs-50-and-verification) |
 
 ### ARFA 1.3 compliance
 
@@ -986,7 +990,7 @@ composer sbom               # CycloneDX 1.5 SBOM
 
 ## Security
 
-Report a vulnerability privately through
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes, through
 [GitHub security advisories](https://github.com/KaririCode-PHP/contract/security/advisories/new);
 please do not open a public issue.
 
@@ -1002,4 +1006,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework
+[MIT](LICENSE) © Walmir Silva / KaririCode Framework

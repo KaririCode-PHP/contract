@@ -37,7 +37,11 @@ instead. No type is added or removed, and no signature changes.
   them with what to use instead. They get no `@deprecated` tag, so no analyser
   reports their use: Specification §32.4 (E-102) allows this once, for these
   types only.
-- The README has a table with everything that 3.0.0 removes or renames.
+- The README has a table with everything that 3.0.0 removes or renames, and with
+  what takes its place. It links `SECURITY.md` from *Conformance* and
+  *Security*.
+- SPEC-001 no longer lists two defects that earlier releases had corrected: a
+  wrong docblock type and the baselines of the static analysis.
 
 ## [2.17.4] — 2026-12-28
 
